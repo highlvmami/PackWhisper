@@ -113,4 +113,4 @@ jobs:
           $ghArgs = @("release", "create", $env:TAG, "--repo", "${{ github.repository }}", "--title", "PackWhisper ${{ steps.ver.outputs.full }}")
           if (Test-Path $notes) { $ghArgs += @("--notes-file", $notes) } else { $ghArgs += @("--generate-notes") }
           if ("${{ steps.ver.outputs.prerelease }}" -eq "true") { $ghArgs += "--prerelease" }
-          gh @args (Get-ChildItem artifacts/release/* | ForEach-Object FullName)
+          gh @ghArgs (Get-ChildItem artifacts/release/* | ForEach-Object FullName)
