@@ -11,9 +11,10 @@ anlaşılır hale getirmeyi hedefler: protokolleri katman katman açıklar, TCP 
 kontrolü/yönlendirme/NAT gibi konuları simülasyonlarla öğretir, yerleşik ağ araçları,
 görevler, mini CTF ve hoca modu içerir.
 
-> **Durum:** Aşama 1 / 14 — iskelet ve yakalama. Tam yol haritası aşağıda.
+> **Durum:** Aşama 2 / 14 — güncelleme sistemi ve kurulum sihirbazı. Tam yol haritası aşağıda.
 
 ## İçindekiler
+- [Aşama 2'de neler var](#aşama-2de-neler-var)
 - [Aşama 1'de neler var](#aşama-1de-neler-var)
 - [Hızlı başlangıç](#hızlı-başlangıç)
 - [Mimari](#mimari)
@@ -22,6 +23,21 @@ görevler, mini CTF ve hoca modu içerir.
 - [Bilinen sınırlamalar](#bilinen-sınırlamalar)
 - [Yol haritası](#yol-haritası)
 - [Lisanslar](#lisanslar)
+
+## Aşama 2'de neler var
+
+| ID | Özellik | Durum |
+|---|---|---|
+| O3 | Açılışta sürüm kontrolü ("Sürüm kontrol ediliyor…", en fazla 3 sn bekler; internet yoksa sessizce geçer) | ✅ |
+| O3 | Ayarlar → Güncellemeler: mevcut sürüm, son kontrol zamanı, otomatik kontrol, Kararlı/Beta kanalı, "Sürümü kontrol et" | ✅ |
+| O3 | Güncelleme penceresi: Şimdi güncelle / Daha sonra / Bu sürümü atla; `minSupportedVersion` altında zorunlu | ✅ |
+| O3 | Yalnızca değişen bileşenler indirilir; ilerleme, hız, kalan süre; SHA-256 doğrulaması; yakalama sürerken güncelleme yok | ✅ |
+| O3 | `PackWhisper.Updater`: eski dosyaları yedekler, yenilerini kurar, uygulamayı yeniden açar, hata olursa geri alır; açılışta "Yenilikler" | ✅ |
+| — | Kurulum sihirbazı (10 adım): dil, lisans + gizlilik, kurulum türü, bileşenler (canlı toplam + tahmini süre), konum (boş alan kontrolü, tüm kullanıcılar / yalnızca ben), seçenekler, Npcap, özet, ilerleme (iptal = geri alma), bitiş | ✅ derleniyor, Windows'ta denenmedi |
+| — | Kurulum kendi sürümünü kontrol eder ve kendini günceller; internet yoksa çevrimdışı paketi önerir | ✅ |
+| — | Mevcut kurulumda Güncelle / Onar / Bileşen ekle-kaldır / Kaldır; Uygulamalar ve Özellikler kaydı; kaldırırken "Ayarlarımı ve verilerimi de sil"; Npcap'e dokunulmaz | ✅ |
+| H5 | Taşınabilir ZIP (`portable.flag`, veriler `data\` içinde, kendini güncelleyebilir) ve çevrimdışı tam paket | ✅ |
+| — | GitHub Actions sürüm iş akışı (`v*` etiketi) + `manifest.json`; isteğe bağlı kod imzalama | ✅ — ayrıntılar [docs/RELEASE.md](docs/RELEASE.md) |
 
 ## Aşama 1'de neler var
 
@@ -119,12 +135,12 @@ dosyalar değişir (`scripts/make_icon.py` .ico dosyasını yeniden üretir).
 ## Testler
 
 ```powershell
-dotnet test                     # Core, Dissectors, Capture, Server, Simulation, Tools
+dotnet test                     # Core, Dissectors, Capture, Server, Deployment, Simulation, Tools
 cd frontend; npm test           # Vitest: biçimlendirme, i18n, hex dökümü
 python scripts/fixtures/make_fixtures.py   # tests/fixtures dosyalarını yeniden üretir
 ```
 
-Aşama 1 sonunda: **94 .NET testi** ve **10 Vitest testi** geçiyor. Önemli olanlar:
+Aşama 2 sonunda: **134 .NET testi** ve **11 Vitest testi** geçiyor. Önemli olanlar:
 - `CaptureFileTests.Pcap_handshake_shows_syn_synack_ack_in_order` — kabul kriterinin otomatik hali.
 - `ServerTests` — gerçek sunucuyu rastgele portta başlatır; belirteçsiz istek 401, yabancı Host başlığı 403 (DNS rebinding), başlatma URL'si HttpOnly + SameSite=Strict çerez, dosya yükleme ve ayarlar.
 - `NpcapStatusEvaluatorTests` — kurulu değil / eski / yalnızca yönetici / yüklenemedi durumları.
@@ -143,7 +159,7 @@ Fixture'lar belgeleme için ayrılmış adres aralıklarını (192.0.2.0/24, 198
 - Duraklatma canlı yakalamada paketleri atar (sayısı durum çubuğunda gösterilir); dosya okumada hiçbir şey kaybolmaz.
 - Bellek sınırı (halka tampon, A6) Aşama 5'te; şimdilik uzun yakalamalar belleği büyütür.
 - Paket listesi arayüzde son 5.000 satırı tutar (ayarlanabilir); tüm paketler sunucu belleğinde durur.
-- Npcap'in asgari sürümü şimdilik 1.70 olarak sabit; Aşama 2'de `manifest.json` üzerinden yönetilecek.
+- Npcap'in asgari sürümü şimdilik 1.70; sürümler `manifest.json` içindeki `npcap.minVersion` ile duyurulur.
 
 ## Yol haritası
 1. ✅ İskelet ve yakalama

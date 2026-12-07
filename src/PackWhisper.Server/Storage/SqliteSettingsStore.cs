@@ -135,6 +135,20 @@ public sealed class SqliteSettingsStore : ISettingsStore, IDisposable
         finally { _lock.Release(); }
     }
 
+    /// <summary>True once the active profile has been saved at least once (first start detection).</summary>
+    public bool HasSavedSettings()
+    {
+        _lock.Wait();
+        try
+        {
+            using var command = _connection.CreateCommand();
+            command.CommandText = "SELECT COUNT(*) FROM settings_profiles WHERE name = $p;";
+            command.Parameters.AddWithValue("$p", GetActiveProfile());
+            return Convert.ToInt64(command.ExecuteScalar()) > 0;
+        }
+        finally { _lock.Release(); }
+    }
+
     public async Task<AppSettings> ResetAsync(CancellationToken ct = default)
     {
         await SaveAsync(AppSettings.Defaults, ct);

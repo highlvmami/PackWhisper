@@ -1,0 +1,51 @@
+{
+  "$comment": "Installable components (section 15). 'paths' are relative to the install folder; the first matching component owns a file. 'core' takes everything not claimed by another component.",
+  "components": [
+    {
+      "id": "core",
+      "name": { "tr": "PackWhisper uygulaması", "en": "PackWhisper application" },
+      "description": { "tr": "Masaüstü uygulaması, yerel sunucu, arayüz ve güncelleyici.", "en": "Desktop app, local server, user interface and updater." },
+      "required": true,
+      "recommended": true,
+      "paths": ["*"]
+    },
+    {
+      "id": "lessons",
+      "name": { "tr": "Dersler ve sözlük", "en": "Lessons and glossary" },
+      "description": { "tr": "Eğitim içerikleri, quizler ve terimler sözlüğü.", "en": "Lessons, quizzes and the glossary." },
+      "recommended": true,
+      "paths": ["content/lessons/", "content/quizzes/", "content/glossary/"]
+    },
+    {
+      "id": "demo",
+      "name": { "tr": "Demo kayıtları ve senaryolar", "en": "Demo captures and scenarios" },
+      "description": { "tr": "Npcap olmadan denemek için örnek pcap dosyaları ve simülasyon senaryoları.", "en": "Sample pcap files and simulation scenarios to try without Npcap." },
+      "recommended": true,
+      "paths": ["content/demo-pcaps/", "content/scenarios/"]
+    },
+    {
+      "id": "ctf",
+      "name": { "tr": "CTF görevleri", "en": "CTF challenges" },
+      "description": { "tr": "Ağ analizi pratik görevleri.", "en": "Network analysis practice challenges." },
+      "paths": ["content/ctf/"]
+    },
+    {
+      "id": "geoip",
+      "name": { "tr": "GeoIP veritabanı", "en": "GeoIP database" },
+      "description": { "tr": "IP adreslerinin ülke bilgisini çevrimdışı gösterir.", "en": "Shows the country of IP addresses offline." },
+      "paths": ["content/geoip/"]
+    },
+    {
+      "id": "cli",
+      "name": { "tr": "Komut satırı aracı (pwhisper)", "en": "Command-line tool (pwhisper)" },
+      "description": { "tr": "Kayıt dosyalarını terminalden okumak ve betiklerde kullanmak için.", "en": "Read captures from a terminal and use them in scripts." },
+      "paths": ["pwhisper.exe"]
+    },
+    {
+      "id": "plugin-sample",
+      "name": { "tr": "Örnek eklenti", "en": "Sample plugin" },
+      "description": { "tr": "Kendi protokol çözücünü yazmak için örnek.", "en": "A sample to write your own protocol dissector." },
+      "paths": ["plugins/sample/"]
+    }
+  ]
+}

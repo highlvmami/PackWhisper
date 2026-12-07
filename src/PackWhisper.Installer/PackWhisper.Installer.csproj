@@ -1,10 +1,26 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- WPF setup wizard (section 15). All steps are implemented in stage 2. -->
+  <!--
+    WPF setup wizard (section 15): 10 steps, self-update, offline package, Npcap step,
+    maintenance (update / repair / modify / uninstall). Published as a single self-contained exe.
+  -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <AssemblyName>PackWhisper.Installer</AssemblyName>
     <ApplicationIcon>..\..\assets\branding\logo.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PackWhisper.Deployment\PackWhisper.Deployment.csproj" />
+    <ProjectReference Include="..\PackWhisper.Capture\PackWhisper.Capture.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- One source for all texts (E5): the same i18n files as the app, embedded. -->
+    <EmbeddedResource Include="..\..\content\i18n\*.json" LogicalName="i18n.%(Filename).json" />
+    <EmbeddedResource Include="..\..\THIRD_PARTY_NOTICES.md" LogicalName="docs.THIRD_PARTY_NOTICES.md" />
+    <EmbeddedResource Include="..\..\PRIVACY.md" LogicalName="docs.PRIVACY.md" />
+    <EmbeddedResource Include="..\..\LICENSE" LogicalName="docs.LICENSE" Condition="Exists('..\..\LICENSE')" />
+    <Resource Include="..\..\assets\branding\logo-256.png" Link="logo-256.png" />
+  </ItemGroup>
 </Project>

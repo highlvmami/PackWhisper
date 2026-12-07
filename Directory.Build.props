@@ -21,7 +21,8 @@
     <Company>$(PwPublisher)</Company>
     <Copyright>© $([System.DateTime]::Now.Year) $(PwPublisher)</Copyright>
     <Version>$(PwVersion)</Version>
-    <InformationalVersion>$(PwVersion)-$(PwVersionSuffix)</InformationalVersion>
+    <InformationalVersion>$(PwVersion)</InformationalVersion>
+    <InformationalVersion Condition="'$(PwVersionSuffix)' != ''">$(PwVersion)-$(PwVersionSuffix)</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 
     <LangVersion>latest</LangVersion>

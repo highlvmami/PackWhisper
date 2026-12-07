@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PackWhisper.Deployment\PackWhisper.Deployment.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,8 +1,0 @@
-<Window x:Class="PackWhisper.Installer.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PackWhisper Kurulum" Width="640" Height="420" Background="#0B1020"
-        WindowStartupLocation="CenterScreen">
-  <TextBlock Foreground="#E5E9F2" FontSize="18" VerticalAlignment="Center" HorizontalAlignment="Center"
-             Text="Kurulum sihirbazı Aşama 2'de yapılacak." />
-</Window>

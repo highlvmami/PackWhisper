@@ -71,6 +71,13 @@ public sealed class PackWhisperServer : IAsyncDisposable
             ? SqliteSettingsStore.OpenInMemory()
             : SqliteSettingsStore.OpenFile(EnsureDirectory(options.Paths).DatabasePath);
         var settings = await settingsStore.LoadAsync(cancellationToken);
+        if (!settingsStore.HasSavedSettings()
+            && PackWhisper.Deployment.InstallState.TryLoad(options.InstallDirectory ?? AppContext.BaseDirectory)?.Preferences is { } prefs)
+        {
+            // First start after setup: apply the language and update-check choice from the wizard.
+            settings = (settings with { Language = prefs.Language, AutoUpdateCheck = prefs.AutoUpdateCheck }).Normalize();
+            await settingsStore.SaveAsync(settings, cancellationToken);
+        }
 
         var pluginLog = logger ?? Log.Logger;
         var catalog = PluginCatalog.Load(

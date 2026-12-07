@@ -1,5 +1,89 @@
+using System.Diagnostics;
+using System.Windows;
+using PackWhisper.Installer.Setup;
+using PackWhisper.Installer.UI;
+using PackWhisper.Installer.Windows;
+
 namespace PackWhisper.Installer;
 
-public partial class App : System.Windows.Application
+/// <summary>
+/// Command line:
+///   (none)                 install / maintenance wizard
+///   --uninstall            uninstall page (from "Apps &amp; Features")
+///   --state &lt;file&gt;         continue after the elevated relaunch
+///   --offline &lt;dir&gt;        use an offline full package from another folder
+/// </summary>
+public partial class App : Application
 {
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        var args = e.Args;
+        var uninstall = args.Contains("--uninstall");
+        var state = Arg(args, "--state") is { } statePath ? WizardState.TryLoad(statePath) : null;
+        state ??= new WizardState();
+        if (Arg(args, "--offline") is { } offline) state.OfflineDirectory = offline;
+        InstallerText.Language = state.Language;
+
+        // The uninstaller lives in the folder it deletes: run from a temporary copy instead.
+        if (uninstall && RunsFromInstallFolder())
+        {
+            var temp = Path.Combine(Path.GetTempPath(), $"PackWhisper-uninstall-{Guid.NewGuid():N}.exe");
+            File.Copy(Environment.ProcessPath!, temp);
+            if (SetupContext.Relaunch(args, elevate: false, executable: temp))
+            {
+                Shutdown();
+                return;
+            }
+        }
+
+        var context = new SetupContext { State = state };
+        context.Log.Write($"Setup {PackWhisper.Core.Branding.AppInfo.DisplayVersion} started: {string.Join(' ', args)} elevated={WindowsIntegration.IsElevated()}");
+        var window = new WizardWindow(context, args);
+        MainWindow = window;
+        window.Show();
+        if (uninstall)
+        {
+            context.DetectExisting();
+            context.State.Mode = WizardMode.Uninstall;
+            window.ShowUninstall();
+        }
+        else
+        {
+            window.Start(state.ResumeAtPage);
+        }
+    }
+
+    private static string? Arg(string[] args, string name)
+    {
+        var index = Array.IndexOf(args, name);
+        return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+    }
+
+    private static bool RunsFromInstallFolder()
+    {
+        var self = Environment.ProcessPath;
+        return self is not null && WindowsIntegration.FindExisting() is { } existing
+            && string.Equals(Path.GetDirectoryName(Path.GetFullPath(self))?.TrimEnd('\\'), existing.Directory.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// After uninstall: removes the installed copy of setup (and this temporary copy) a few seconds
+    /// after exit, plus the install folder if it is empty by then.
+    /// </summary>
+    public static void ScheduleInstallerCleanup(string installDir)
+    {
+        var installed = Path.Combine(installDir, WindowsIntegration.InstallerExe);
+        var self = Environment.ProcessPath ?? "";
+        var script = $"/c ping 127.0.0.1 -n 4 > nul & del /f /q \"{installed}\" & del /f /q \"{Path.Combine(installDir, SetupContext.OptionsFile)}\" & rd \"{installDir}\"";
+        if (self.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase)) script += $" & del /f /q \"{self}\"";
+        try
+        {
+            Process.Start(new ProcessStartInfo("cmd.exe", script) { CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden });
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // leftovers are harmless
+        }
+    }
 }

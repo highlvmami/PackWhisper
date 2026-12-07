@@ -25,4 +25,7 @@ public sealed class ServerOptions
 
     /// <summary>Use an in-memory SQLite database (tests).</summary>
     public bool InMemoryDatabase { get; init; }
+
+    /// <summary>Folder holding install.json; defaults to the executable's folder.</summary>
+    public string? InstallDirectory { get; init; }
 }

@@ -18,6 +18,7 @@ public sealed record UpdateManifest
     {
         WriteIndented = true,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Converters = { new JsonStringEnumConverter() },
     };
 
     public static UpdateManifest Parse(string json)
@@ -99,6 +100,11 @@ public sealed record ComponentRelease : IDownloadable
     public long SizeBytes { get; init; }
     public long InstalledSizeBytes { get; init; }
     public required string Sha256 { get; init; }
+    /// <summary>
+    /// Hash over the component's file contents. The release script keeps the previous version
+    /// number when it is unchanged, so updates download only components that really changed.
+    /// </summary>
+    public string? ContentHash { get; init; }
 }
 
 public sealed record NpcapRequirement(string MinVersion, string DownloadPage);

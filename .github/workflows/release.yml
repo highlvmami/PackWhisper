@@ -1,0 +1,116 @@
+name: Release
+
+# Pushing a tag like v0.3.0 (stable) or v0.3.0-beta.1 (beta channel) builds every component,
+# writes manifest.json and publishes the GitHub release the app, updater and setup read (O3, H5).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)build, e.g. v0.3.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      SIGNING_CERT: ${{ secrets.SIGNING_CERT_BASE64 }}
+      SIGNING_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Version from tag
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = $env:TAG
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+)(?:-(.+))?$') { throw "Tag must look like v1.2.3 or v1.2.3-beta.1: $tag" }
+          "version=$($Matches[1])" >> $env:GITHUB_OUTPUT
+          "suffix=$($Matches[2])" >> $env:GITHUB_OUTPUT
+          $full = if ($Matches[2]) { "$($Matches[1])-$($Matches[2])" } else { $Matches[1] }
+          "full=$full" >> $env:GITHUB_OUTPUT
+          "prerelease=$([bool]$Matches[2])".ToLower() >> $env:GITHUB_OUTPUT
+
+      - name: Frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Test
+        run: dotnet test PackWhisper.sln -c Release -p:SkipFrontend=true
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $v = "-p:PwVersion=${{ steps.ver.outputs.version }}", "-p:PwVersionSuffix=${{ steps.ver.outputs.suffix }}", "-p:SkipFrontend=true"
+          $single = "-r", "win-x64", "--self-contained", "true", "-p:PublishSingleFile=true", "-p:EnableCompressionInSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true"
+          # App: self-contained so users need no .NET runtime (WebView2 ships with Windows 10/11).
+          dotnet publish src/PackWhisper.Desktop -c Release -r win-x64 --self-contained true @v -o artifacts/layout
+          # Updater and CLI: single files; the updater runs from a temporary copy outside the app folder.
+          dotnet publish src/PackWhisper.Updater -c Release @single @v -o artifacts/updater
+          dotnet publish src/PackWhisper.Cli -c Release @single @v -o artifacts/cli
+          dotnet publish src/PackWhisper.Installer -c Release @single @v -o artifacts/installer
+          Copy-Item artifacts/updater/PackWhisper.Updater.exe artifacts/layout/
+          Copy-Item artifacts/cli/pwhisper.exe artifacts/layout/
+          New-Item -ItemType Directory -Force artifacts/layout/content | Out-Null
+          Copy-Item content/* artifacts/layout/content/ -Recurse -Force
+          Get-ChildItem artifacts/layout -Recurse -Include *.pdb, .gitkeep | Remove-Item
+
+      # Optional code signing (docs/RELEASE.md). Unsigned builds work; Windows SmartScreen just warns.
+      - name: Sign
+        if: ${{ env.SIGNING_CERT != '' }}
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP cert.pfx
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_CERT))
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          $files = @("artifacts/layout/PackWhisper.exe", "artifacts/layout/PackWhisper.Updater.exe", "artifacts/layout/pwhisper.exe", "artifacts/installer/PackWhisper.Installer.exe")
+          & $signtool.FullName sign /f $pfx /p $env:SIGNING_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $files
+          Remove-Item $pfx
+
+      - name: Previous manifest
+        shell: pwsh
+        run: gh release download --repo ${{ github.repository }} --pattern manifest.json --dir artifacts/previous 2>$null; exit 0
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $full = "${{ steps.ver.outputs.full }}"
+          python scripts/release/package.py `
+            --layout artifacts/layout --installer artifacts/installer/PackWhisper.Installer.exe `
+            --version $full --repo ${{ github.repository }} --tag $env:TAG --out artifacts/release `
+            --previous-manifest artifacts/previous/manifest.json `
+            --changelog-tr "docs/changelog/$full.tr.md" --changelog-en "docs/changelog/$full.en.md"
+
+      - name: Publish release
+        shell: pwsh
+        run: |
+          $notes = "docs/changelog/${{ steps.ver.outputs.full }}.tr.md"
+          $ghArgs = @("release", "create", $env:TAG, "--repo", "${{ github.repository }}", "--title", "PackWhisper ${{ steps.ver.outputs.full }}")
+          if (Test-Path $notes) { $ghArgs += @("--notes-file", $notes) } else { $ghArgs += @("--generate-notes") }
+          if ("${{ steps.ver.outputs.prerelease }}" -eq "true") { $ghArgs += "--prerelease" }
+          gh @args (Get-ChildItem artifacts/release/* | ForEach-Object FullName)

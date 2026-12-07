@@ -17,6 +17,8 @@ public sealed record InstallState
     public bool AllUsers { get; init; }
     public DateTimeOffset InstalledAt { get; init; } = DateTimeOffset.UtcNow;
     public List<InstalledComponent> Components { get; init; } = new();
+    /// <summary>Choices made in the setup wizard that the app applies to its first settings profile.</summary>
+    public SetupPreferences? Preferences { get; init; }
 
     public InstalledComponent? Component(string id) =>
         Components.FirstOrDefault(c => string.Equals(c.Id, id, StringComparison.OrdinalIgnoreCase));
@@ -46,3 +48,6 @@ public sealed record InstallState
 
 /// <param name="Files">Paths relative to the install folder, with '/' separators.</param>
 public sealed record InstalledComponent(string Id, string Version, List<string> Files);
+
+/// <summary>Language and automatic update check chosen during setup (section 15, steps 1 and 6).</summary>
+public sealed record SetupPreferences(string Language, bool AutoUpdateCheck);
