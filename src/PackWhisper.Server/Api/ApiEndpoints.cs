@@ -130,6 +130,8 @@ public static class ApiEndpoints
                 : Results.NotFound(new ApiError("errors.packet.notFound")));
 
         // ---- Settings (O4) & plugins (O1) ----
+        api.MapTrackingApi();
+
         api.MapGet("/settings", async (ISettingsStore store) => Results.Ok(await store.LoadAsync()));
         api.MapPut("/settings", async (AppSettings settings, ISettingsStore store) =>
         {

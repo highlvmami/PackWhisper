@@ -82,6 +82,17 @@ public static class PacketBuilder
     public static RawPacket Raw(byte[] data, LinkType linkType = LinkType.Ethernet, int secondsOffset = 0) =>
         new(DateTimeOffset.FromUnixTimeSeconds(1_767_225_600 + secondsOffset), linkType, data, data.Length);
 
+    /// <summary>Packet at a millisecond offset, for RTT and response-time tests.</summary>
+    public static RawPacket RawAt(byte[] data, double milliseconds, LinkType linkType = LinkType.Ethernet) =>
+        new(DateTimeOffset.FromUnixTimeSeconds(1_767_225_600).AddTicks((long)(milliseconds * TimeSpan.TicksPerMillisecond)), linkType, data, data.Length);
+
+    public static byte[] Ipv4Tcp(string src, string dst, ushort srcPort, ushort dstPort, uint seq, uint ack, byte flags,
+        byte[]? payload = null, ushort window = 64240, byte[]? options = null) =>
+        Ethernet(0x0800, Ipv4(src, dst, 6, Tcp(srcPort, dstPort, seq, ack, flags, options, payload, window)));
+
+    public static byte[] Ipv4Udp(string src, string dst, ushort srcPort, ushort dstPort, byte[] payload) =>
+        Ethernet(0x0800, Ipv4(src, dst, 17, Udp(srcPort, dstPort, payload)));
+
     public const byte Fin = 0x01, Syn = 0x02, Rst = 0x04, Psh = 0x08, Ack = 0x10;
 }
 

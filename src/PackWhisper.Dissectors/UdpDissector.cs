@@ -44,9 +44,9 @@ public sealed class UdpDissector : IProtocolDissector
         var layer = new ProtocolLayer(ProtocolIds.Udp, "UDP", o, HeaderLength, HeaderLength + payloadLength,
             $"{sourcePort} → {destinationPort} Len={payloadLength}", fields);
 
-        // DNS, DHCP, QUIC dissectors (stage 3) will claim UDP payloads; until then it's "Data".
+        // DNS, DHCP, QUIC ... claim "udp.payload" by port and content; otherwise it is shown as Data.
         return payloadLength > 0
-            ? new DissectionResult(layer, ProtocolIds.Data, o + HeaderLength, payloadLength)
+            ? new DissectionResult(layer, ProtocolIds.UdpPayload, o + HeaderLength, payloadLength)
             : DissectionResult.Final(layer);
     }
 }

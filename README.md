@@ -11,9 +11,10 @@ anlaşılır hale getirmeyi hedefler: protokolleri katman katman açıklar, TCP 
 kontrolü/yönlendirme/NAT gibi konuları simülasyonlarla öğretir, yerleşik ağ araçları,
 görevler, mini CTF ve hoca modu içerir.
 
-> **Durum:** Aşama 2 / 14 — güncelleme sistemi ve kurulum sihirbazı. Tam yol haritası aşağıda.
+> **Durum:** Aşama 3 / 14 — protokol çözümleme ve bağlantı takibi. Tam yol haritası aşağıda.
 
 ## İçindekiler
+- [Aşama 3'te neler var](#aşama-3te-neler-var)
 - [Aşama 2'de neler var](#aşama-2de-neler-var)
 - [Aşama 1'de neler var](#aşama-1de-neler-var)
 - [Hızlı başlangıç](#hızlı-başlangıç)
@@ -23,6 +24,26 @@ görevler, mini CTF ve hoca modu içerir.
 - [Bilinen sınırlamalar](#bilinen-sınırlamalar)
 - [Yol haritası](#yol-haritası)
 - [Lisanslar](#lisanslar)
+
+## Aşama 3'te neler var
+
+| ID | Özellik | Durum |
+|---|---|---|
+| B1 | TCP bağlantı takibi: iki uç için tam durum makinesi (LISTEN … TIME_WAIT, eşzamanlı kapanış dahil), göreli seq/ack, ortasından yakalanan bağlantılar | ✅ |
+| B2 | DNS: sorgu/cevap eşleme ve süre, A/AAAA/CNAME/MX/TXT/NS/PTR/SOA, NOERROR/NXDOMAIN/SERVFAIL, TTL, sıkıştırılmış adlar; **IP → alan adı** eşlemesi bağlantılarda ve paket listesinde | ✅ |
+| B3 | TLS: ClientHello (SNI, sürüm, şifre takımları, ALPN) ve ServerHello; iki segmente bölünmüş hello'lar akış birleştirmeyle okunur; içerik çözülmez | ✅ |
+| B4 | QUIC tespiti (UDP 443), uzun başlıktan sürüm (v1/v2), akış başına tek olay | ✅ |
+| B5 | Şifresiz HTTP/1.x: TCP akışından istek/yanıt birleştirme, Content-Length ve chunked gövde, başlıklar; gövde yalnızca ekranda, 4 KB önizleme | ✅ |
+| B6 | ARP istek/cevap eşleme ("192.168.1.1 kimde?") | ✅ |
+| B7 | ICMP ve ICMPv6: echo eşleme ve süre, time exceeded, destination unreachable (alıntılanan paketin hedefiyle) | ✅ |
+| B8 | DHCP DORA: verilen IP, ağ geçidi, DNS sunucuları, kira süresi | ✅ |
+| B9 | Yeniden gönderim, hızlı yeniden gönderim, yinelenen ACK, sıra dışı segment, sıfır pencere, pencere güncellemesi, RST | ✅ |
+| B10 | RTT: el sıkışma RTT'si ve segment-ACK eşlemesiyle örnekler (Karn kuralı), bağlantı başına ortalama/min/maks | ✅ (grafik Aşama 6'da) |
+| O1 | Akış çözümleyicileri (`IStreamAnalyzer`) de eklenti; uygulama mesajları `PacketFacts.Messages` ile olaylara dönüşür | ✅ |
+
+Sunucu API'si: `/api/connections`, `/api/connections/{key}`, `/api/events?kind=&connection=`, `/api/names`.
+Paket listesi artık göreli seq/ack gösterir, sorunlu paketleri turuncu işaretler ("[Yeniden gönderim]") ve hedefin alan adını yazar.
+Bağlantı listesi, ok diyagramı ve olay paneli Aşama 4'te bu verileri kullanacak.
 
 ## Aşama 2'de neler var
 
@@ -140,7 +161,9 @@ cd frontend; npm test           # Vitest: biçimlendirme, i18n, hex dökümü
 python scripts/fixtures/make_fixtures.py   # tests/fixtures dosyalarını yeniden üretir
 ```
 
-Aşama 2 sonunda: **134 .NET testi** ve **11 Vitest testi** geçiyor. Önemli olanlar:
+Aşama 3 sonunda: **174 .NET testi** ve **13 Vitest testi** geçiyor. Önemli olanlar:
+- `ConnectionTrackingTests` — el sıkışma ve dört yönlü kapanış durumları, eşzamanlı kapanış, RST, yeniden gönderim, 3 yinelenen ACK + hızlı yeniden gönderim, sıra dışı segment, sıfır pencere, RTT istatistikleri, bölünmüş TLS ClientHello, HTTP birleştirme, DNS → alan adı.
+- `ProtocolMixFixtureTests` — `protocol-mix.pcap` içindeki tüm protokollerin olaylarını uçtan uca doğrular.
 - `CaptureFileTests.Pcap_handshake_shows_syn_synack_ack_in_order` — kabul kriterinin otomatik hali.
 - `ServerTests` — gerçek sunucuyu rastgele portta başlatır; belirteçsiz istek 401, yabancı Host başlığı 403 (DNS rebinding), başlatma URL'si HttpOnly + SameSite=Strict çerez, dosya yükleme ve ayarlar.
 - `NpcapStatusEvaluatorTests` — kurulu değil / eski / yalnızca yönetici / yüklenemedi durumları.
@@ -154,8 +177,9 @@ Fixture'lar belgeleme için ayrılmış adres aralıklarını (192.0.2.0/24, 198
 - Telemetri yoktur. Ayrıntılar: [PRIVACY.md](PRIVACY.md)
 
 ## Bilinen sınırlamalar
-- Aşama 1'de TCP sıra numaraları **ham** gösterilir; ders kitabındaki gibi göreli numaralar (`seq=0`) bağlantı takibiyle Aşama 3'te gelir.
-- Uygulama katmanı (DNS, TLS, HTTP …) çözücüleri Aşama 3'te; şimdilik yükler "Data" olarak görünür.
+- TLS ve QUIC içerikleri şifrelidir; yalnızca el sıkışma meta verisi gösterilir. HTTP/2 ve HTTP/3 çerçeveleri çözülmez.
+- Yakalama bir bağlantının ortasından başladıysa göreli numaralar ilk görülen bayttan sayılır ve HTTP/TLS mesajları kaçabilir.
+- QUIC'te el sıkışmanın ayrıntıları (SNI dahil) şifreli Initial paketinde olduğu için şimdilik yalnızca sürüm gösterilir.
 - Duraklatma canlı yakalamada paketleri atar (sayısı durum çubuğunda gösterilir); dosya okumada hiçbir şey kaybolmaz.
 - Bellek sınırı (halka tampon, A6) Aşama 5'te; şimdilik uzun yakalamalar belleği büyütür.
 - Paket listesi arayüzde son 5.000 satırı tutar (ayarlanabilir); tüm paketler sunucu belleğinde durur.
@@ -163,8 +187,8 @@ Fixture'lar belgeleme için ayrılmış adres aralıklarını (192.0.2.0/24, 198
 
 ## Yol haritası
 1. ✅ İskelet ve yakalama
-2. Güncelleme ve kurulum altyapısı (GitHub Actions, manifest, Updater, WPF kurulum sihirbazı, portable ZIP)
-3. Protokol çözümleme (B1–B10)
+2. ✅ Güncelleme ve kurulum altyapısı (GitHub Actions, manifest, Updater, WPF kurulum sihirbazı, portable ZIP)
+3. ✅ Protokol çözümleme (B1–B10)
 4. Ana arayüz ve temel görselleştirme (C1, C2, C9, G1–G3, G6, E1, H1)
 5. Yakalama ileri özellikleri (A3–A6, G4)
 6. Grafikler ve harita (C3–C8, G5, H6)

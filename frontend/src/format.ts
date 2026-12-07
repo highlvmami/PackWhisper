@@ -44,6 +44,13 @@ export function rowClass(proto: string, flags: readonly string[] | null | undefi
       return 'row-tcp';
     case 'UDP':
       return 'row-udp';
+    case 'DNS':
+      return 'row-dns';
+    case 'TLS':
+    case 'QUIC':
+      return 'row-tls';
+    case 'HTTP':
+      return 'row-http';
     case 'IPv6':
     case 'IPv4':
       return 'row-ip';
@@ -64,4 +71,20 @@ export function formatDuration(seconds: number): string {
   const en = language() === 'en';
   if (m === 0) return en ? `${s} s` : `${s} sn`;
   return en ? `${m} min ${s} s` : `${m} dk ${s} sn`;
+}
+
+/** Translated analysis notes, e.g. ["tcp.dupAck#2"] → "[Yinelenen ACK #2] ". */
+export function notesPrefix(notes: string[] | null | undefined, translate: (key: string) => string): string {
+  if (!notes || notes.length === 0) return '';
+  return notes
+    .map((note) => {
+      const [key, count] = note.split('#');
+      return `[${translate(`analysis.${key}`)}${count ? ` #${count}` : ''}] `;
+    })
+    .join('');
+}
+
+/** Problems (retransmission, zero window …) get the warning row colour like Wireshark's black rows. */
+export function hasProblem(notes: string[] | null | undefined): boolean {
+  return !!notes?.some((n) => !n.startsWith('tcp.windowUpdate') && !n.startsWith('tcp.keepAlive'));
 }

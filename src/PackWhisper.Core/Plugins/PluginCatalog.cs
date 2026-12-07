@@ -4,7 +4,7 @@ using PackWhisper.Plugin.Abstractions;
 
 namespace PackWhisper.Core.Plugins;
 
-public enum PluginKind { Dissector, Analyzer }
+public enum PluginKind { Dissector, Analyzer, StreamAnalyzer }
 
 /// <param name="Source">"builtin" or the DLL path.</param>
 public sealed record PluginEntry(string Id, string Name, string Version, PluginKind Kind, string Source, bool Enabled);
@@ -18,10 +18,13 @@ public sealed class PluginCatalog
 {
     private readonly List<PluginEntry> _entries = new();
     private readonly List<IProtocolDissector> _dissectors = new();
+    private readonly List<IStreamAnalyzer> _streamAnalyzers = new();
     private readonly List<IInsightAnalyzer> _analyzers = new();
 
     public IReadOnlyList<PluginEntry> Entries => _entries;
     public IReadOnlyList<IProtocolDissector> EnabledDissectors => _dissectors;
+    /// <summary>TCP stream analyzers (TLS hellos, HTTP) used by connection tracking.</summary>
+    public IReadOnlyList<IStreamAnalyzer> EnabledStreamAnalyzers => _streamAnalyzers;
     public IReadOnlyList<IInsightAnalyzer> EnabledAnalyzers => _analyzers;
 
     public static PluginCatalog Load(
@@ -73,6 +76,14 @@ public sealed class PluginCatalog
                     var enabled = !disabledIds.Contains(d.Id);
                     _entries.Add(new PluginEntry(d.Id, d.Name, d.Version, PluginKind.Dissector, source, enabled));
                     if (enabled) _dissectors.Add(dissector);
+                }
+                else if (typeof(IStreamAnalyzer).IsAssignableFrom(type))
+                {
+                    var analyzer = (IStreamAnalyzer)Activator.CreateInstance(type)!;
+                    var d = analyzer.Descriptor;
+                    var enabled = !disabledIds.Contains(d.Id);
+                    _entries.Add(new PluginEntry(d.Id, d.Name, d.Version, PluginKind.StreamAnalyzer, source, enabled));
+                    if (enabled) _streamAnalyzers.Add(analyzer);
                 }
                 else if (typeof(IInsightAnalyzer).IsAssignableFrom(type))
                 {

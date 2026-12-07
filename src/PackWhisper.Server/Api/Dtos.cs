@@ -15,7 +15,10 @@ public sealed record PacketRowDto(
     string Info,
     int? SrcPort,
     int? DstPort,
-    IReadOnlyList<string>? Flags)
+    IReadOnlyList<string>? Flags,
+    IReadOnlyList<string>? Notes = null,
+    string? Domain = null,
+    string? Conn = null)
 {
     public static PacketRowDto From(PacketInfo p) => new(
         p.Number,
@@ -24,10 +27,13 @@ public sealed record PacketRowDto(
         p.Destination,
         p.Protocol,
         p.Raw.OriginalLength,
-        p.Info,
+        p.Summary,
         p.Facts.SourcePort,
         p.Facts.DestinationPort,
-        p.Facts.TcpFlags is { } f ? TcpFlagsFormatter.Names(f) : null);
+        p.Facts.TcpFlags is { } f ? TcpFlagsFormatter.Names(f) : null,
+        p.Analysis.Notes.Count > 0 ? p.Analysis.Notes.ToArray() : null,
+        p.Analysis.Domain,
+        p.Analysis.ConnectionKey);
 }
 
 /// <summary>Full packet for the detail view (layers now; packet onion C2 and hex view C9 build on it).</summary>
@@ -54,7 +60,9 @@ public sealed record SessionStatusDto(
     long ManagedMemoryBytes,
     string? ErrorCode,
     string? ErrorDetail,
-    bool Truncated)
+    bool Truncated,
+    long Events = 0,
+    int Connections = 0)
 {
     public static SessionStatusDto Idle(long memory) =>
         new(null, "idle", null, null, 0, 0, 0, null, 0, memory, null, null, false);

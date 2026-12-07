@@ -164,6 +164,7 @@ function renderStatus(): void {
     `<span class="state state-${stateName}">${escapeHtml(t(`status.state.${stateName}`))}${s?.sourceName ? ` · ${escapeHtml(s.sourceName)}` : ''}</span>`,
     `<span>${escapeHtml(t('status.packets', { count: formatNumber(s?.packets ?? 0) }))} (${formatBytes(s?.bytes ?? 0)})</span>`,
     `<span>${escapeHtml(t('status.rate', { rate: formatNumber(s?.packetsPerSecond ?? 0) }))}</span>`,
+    `<span>${escapeHtml(t('status.tracking', { connections: formatNumber(s?.connections ?? 0), events: formatNumber(s?.events ?? 0) }))}</span>`,
     `<span>${escapeHtml(t('status.memory', { mb: formatNumber((s?.managedMemoryBytes ?? 0) / 1048576) }))}</span>`,
   ];
   if (s && s.dropped > 0) parts.push(`<span class="warn">${escapeHtml(t('status.dropped', { count: formatNumber(s.dropped) }))}</span>`);

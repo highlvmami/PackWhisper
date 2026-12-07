@@ -2,7 +2,7 @@
 // packets per second do not freeze the UI. Older rows beyond `limit` scroll out of the
 // list (they stay in server memory and can be fetched again).
 import { t } from '../i18n';
-import { escapeHtml, flagBadge, relativeTime, rowClass } from '../format';
+import { escapeHtml, flagBadge, hasProblem, notesPrefix, relativeTime, rowClass } from '../format';
 import type { PacketRow } from '../types';
 
 const ROW_HEIGHT = 24;
@@ -146,15 +146,17 @@ export class PacketList {
     for (let i = start; i < end; i++) {
       const r = this.rows[i];
       const badge = flagBadge(r.flags);
-      const cls = rowClass(r.proto, r.flags) + (r.n === this.selected ? ' selected' : '');
+      const cls = rowClass(r.proto, r.flags) + (hasProblem(r.notes) ? ' row-problem' : '') + (r.n === this.selected ? ' selected' : '');
+      const info = notesPrefix(r.notes, (k) => t(k)) + r.info;
+      const dst = r.domain && r.domain !== r.dst ? `${r.dst} (${r.domain})` : r.dst;
       html += `<div class="pl-row ${cls}" data-n="${r.n}" style="top:${i * ROW_HEIGHT}px">
         <div class="pl-cell pl-no">${r.n}</div>
         <div class="pl-cell pl-time">${relativeTime(r.t, first)}</div>
         <div class="pl-cell pl-source" title="${escapeHtml(r.src)}">${escapeHtml(r.src)}</div>
-        <div class="pl-cell pl-destination" title="${escapeHtml(r.dst)}">${escapeHtml(r.dst)}</div>
+        <div class="pl-cell pl-destination" title="${escapeHtml(dst)}">${escapeHtml(dst)}</div>
         <div class="pl-cell pl-protocol">${escapeHtml(r.proto)}</div>
         <div class="pl-cell pl-length">${r.len}</div>
-        <div class="pl-cell pl-info">${badge ? `<span class="flag-badge">${escapeHtml(badge)}</span>` : ''}${escapeHtml(r.info)}</div>
+        <div class="pl-cell pl-info">${badge ? `<span class="flag-badge">${escapeHtml(badge)}</span>` : ''}${escapeHtml(info)}</div>
       </div>`;
     }
     this.body.innerHTML = html;

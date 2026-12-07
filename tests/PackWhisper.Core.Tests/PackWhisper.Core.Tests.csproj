@@ -2,6 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PackWhisper.Core\PackWhisper.Core.csproj" />
     <ProjectReference Include="..\..\src\PackWhisper.Dissectors\PackWhisper.Dissectors.csproj" />
+    <ProjectReference Include="..\..\src\PackWhisper.Capture\PackWhisper.Capture.csproj" />
     <ProjectReference Include="..\PackWhisper.TestSupport\PackWhisper.TestSupport.csproj" />
   </ItemGroup>
   <ItemGroup>

@@ -77,7 +77,8 @@
     "npcapOk": "Npcap {version}",
     "npcapMissing": "Npcap yok",
     "connected": "Bağlı",
-    "disconnected": "Bağlantı koptu, yeniden deneniyor…"
+    "disconnected": "Bağlantı koptu, yeniden deneniyor…",
+    "tracking": "{connections} bağlantı · {events} olay"
   },
   "npcap": {
     "notInstalled": {
@@ -212,7 +213,61 @@
     "udp.dstport": "Hedef port",
     "udp.length": "Uzunluk",
     "udp.checksum": "Sağlama toplamı",
-    "data.bytes": "Veri"
+    "data.bytes": "Veri",
+    "arp.hw.type": "Donanım türü",
+    "arp.proto.type": "Protokol türü",
+    "arp.hw.size": "Donanım adresi uzunluğu",
+    "arp.proto.size": "Protokol adresi uzunluğu",
+    "arp.opcode": "İşlem",
+    "arp.src.hw_mac": "Gönderen MAC",
+    "arp.src.proto_ipv4": "Gönderen IP",
+    "arp.dst.hw_mac": "Hedef MAC",
+    "arp.dst.proto_ipv4": "Hedef IP",
+    "icmp.type": "Tür",
+    "icmp.code": "Kod",
+    "icmp.checksum": "Sağlama toplamı",
+    "icmp.ident": "Tanımlayıcı",
+    "icmp.seq": "Sıra numarası",
+    "icmp.data": "Veri",
+    "icmp.original.dst": "Asıl hedef (alıntılanan paket)",
+    "dns.length": "Mesaj uzunluğu (TCP)",
+    "dns.id": "İşlem kimliği",
+    "dns.flags": "Bayraklar",
+    "dns.flags.response": "Cevap mı?",
+    "dns.flags.opcode": "İşlem kodu",
+    "dns.flags.authoritative": "Yetkili cevap",
+    "dns.flags.truncated": "Kesilmiş",
+    "dns.flags.recdesired": "Özyineleme isteniyor",
+    "dns.flags.recavail": "Özyineleme mevcut",
+    "dns.flags.rcode": "Yanıt kodu",
+    "dns.count.queries": "Soru sayısı",
+    "dns.count.answers": "Cevap sayısı",
+    "dns.count.auth_rr": "Yetkili kayıt sayısı",
+    "dns.count.add_rr": "Ek kayıt sayısı",
+    "dns.qry": "Soru",
+    "dns.answer": "Cevap",
+    "dns.authority": "Yetkili kayıt",
+    "dns.additional": "Ek kayıt",
+    "dhcp.type": "Mesaj türü",
+    "dhcp.id": "İşlem kimliği",
+    "dhcp.ip.client": "İstemci IP",
+    "dhcp.ip.your": "Verilen IP (yiaddr)",
+    "dhcp.ip.server": "Sunucu IP",
+    "dhcp.hw.mac_addr": "İstemci MAC",
+    "dhcp.option": "Seçenek",
+    "quic.header_form": "Başlık biçimi",
+    "quic.long.packet_type": "Paket türü",
+    "quic.version": "Sürüm",
+    "quic.dcid": "Hedef bağlantı kimliği",
+    "quic.short": "Şifreli yük",
+    "tls.record": "TLS kaydı",
+    "tls.record.content_type": "İçerik türü",
+    "tls.record.version": "Sürüm",
+    "tls.record.length": "Uzunluk",
+    "tls.continuation": "Önceki kaydın devamı",
+    "http.line": "İstek / durum satırı",
+    "http.header": "Başlık",
+    "http.data": "Veri"
   },
   "update": {
     "checking": "Sürüm kontrol ediliyor…",
@@ -425,6 +480,18 @@
       "noManifest": "Kurulacak bileşenlerin bilgisi alınamadı. İnternet bağlantını kontrol et ya da çevrimdışı paketi kullan.",
       "checksum": "İndirilen dosya doğrulanamadı (SHA-256 uyuşmadı).",
       "appRunning": "{product} çalışıyor. Devam etmeden önce kapat."
+    }
+  },
+  "analysis": {
+    "tcp": {
+      "retransmission": "Yeniden gönderim",
+      "fastRetransmission": "Hızlı yeniden gönderim",
+      "outOfOrder": "Sıra dışı",
+      "lostSegment": "Önceki segment yakalanmadı",
+      "dupAck": "Yinelenen ACK",
+      "zeroWindow": "Sıfır pencere",
+      "windowUpdate": "Pencere güncellemesi",
+      "keepAlive": "Canlı tutma"
     }
   }
 }

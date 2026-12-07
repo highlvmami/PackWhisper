@@ -5,6 +5,8 @@ using PackWhisper.Core.Dissection;
 using PackWhisper.Core.Packets;
 using PackWhisper.Core.Sessions;
 using PackWhisper.Core.Sources;
+using PackWhisper.Core.Tracking;
+using PackWhisper.Core.Plugins;
 using PackWhisper.Server.Api;
 
 namespace PackWhisper.Server.Sessions;
@@ -24,10 +26,13 @@ public sealed class SessionManager : IAsyncDisposable
     private CaptureSession? _current;
     private RateMeter _rate = new();
 
-    public SessionManager(DissectionPipeline pipeline, LiveCaptureService live, ILogger<SessionManager> logger)
+    private readonly PluginCatalog _catalog;
+
+    public SessionManager(DissectionPipeline pipeline, LiveCaptureService live, PluginCatalog catalog, ILogger<SessionManager> logger)
     {
         _pipeline = pipeline;
         _live = live;
+        _catalog = catalog;
         _logger = logger;
     }
 
@@ -42,7 +47,12 @@ public sealed class SessionManager : IAsyncDisposable
     {
         var source = _live.CreateSource(interfaceId);
         _logger.LogInformation("Starting live capture on {Interface}", source.DisplayName);
-        return await StartAsync(source);
+        // Directions (inbound/outbound) come from this interface's own addresses.
+        var addresses = _live.ListInterfaces().FirstOrDefault(i => i.Id == interfaceId)?.Addresses
+            .Select(a => System.Net.IPAddress.TryParse(a.Split('%')[0], out var ip) ? ip : null)
+            .OfType<System.Net.IPAddress>()
+            .ToArray();
+        return await StartAsync(source, new LocalAddressPolicy(addresses));
     }
 
     /// <summary>Opens a capture file from a stream and waits until it is fully read (or cancelled).</summary>
@@ -59,7 +69,7 @@ public sealed class SessionManager : IAsyncDisposable
         return session;
     }
 
-    public async Task<CaptureSession> StartAsync(IPacketSource source)
+    public async Task<CaptureSession> StartAsync(IPacketSource source, LocalAddressPolicy? local = null)
     {
         await _switchLock.WaitAsync();
         try
@@ -69,7 +79,8 @@ public sealed class SessionManager : IAsyncDisposable
                 await _current.DisposeAsync();
             }
 
-            var session = new CaptureSession(source, _pipeline);
+            var session = new CaptureSession(source, _pipeline,
+                id => new NetEventEngine(id, local ?? new LocalAddressPolicy(), _catalog.EnabledStreamAnalyzers));
             session.PacketDecoded += (s, packet) => _outbound.Writer.TryWrite(new OutboundPacket(s.Id, packet));
             session.StateChanged += (s, state) =>
             {
@@ -134,7 +145,9 @@ public sealed class SessionManager : IAsyncDisposable
             memory,
             code,
             detail,
-            session.Source is FilePacketSource { Truncated: true });
+            session.Source is FilePacketSource { Truncated: true },
+            session.Events.Count,
+            session.Tracker?.Connections.Count ?? 0);
     }
 
     private int _disposed;

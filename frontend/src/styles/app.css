@@ -85,6 +85,11 @@ button.icon { padding: 4px 8px; }
 .row-rst .flag-badge { background: var(--c-rst); }
 .row-tcp { border-left-color: var(--c-data); }
 .row-udp { border-left-color: var(--c-dns); }
+.row-dns { border-left-color: var(--c-dns); }
+.row-tls { border-left-color: var(--c-tls); }
+.row-http { border-left-color: var(--c-ack); }
+.pl-row.row-problem { border-left-color: var(--c-retrans); }
+.pl-row.row-problem .pl-info { color: var(--c-retrans); }
 .flag-badge { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; background: var(--c-ack); color: #fff; font-weight: 700; font-size: 11px; line-height: 18px; }
 
 .detail { max-height: 45vh; overflow: auto; border-top: 2px solid var(--border); background: var(--panel); padding: 8px 16px; }

@@ -117,6 +117,100 @@ def tcp_conversation_v4():
     ]
 
 
+def dns_name(name: str) -> bytes:
+    return b"".join(bytes([len(label)]) + label.encode() for label in name.split(".")) + b"\0"
+
+
+def tls_client_hello(sni: str, pad: int) -> bytes:
+    """ClientHello with SNI, ALPN h2, supported_versions TLS 1.3, padded so it spans two segments."""
+    def ext(t: int, data: bytes) -> bytes:
+        return struct.pack("!HH", t, len(data)) + data
+    host = sni.encode()
+    exts = ext(0, struct.pack("!HBH", len(host) + 3, 0, len(host)) + host)
+    exts += ext(16, struct.pack("!H", 3) + b"\x02h2")
+    exts += ext(43, b"\x02\x03\x04")
+    exts += ext(21, b"\0" * pad)
+    body = struct.pack("!H", 0x0303) + bytes(32) + b"\0" + struct.pack("!H", 4) + b"\x13\x01\x13\x02" + b"\x01\x00"
+    body += struct.pack("!H", len(exts)) + exts
+    hs = b"\x01" + len(body).to_bytes(3, "big") + body
+    return b"\x16\x03\x01" + struct.pack("!H", len(hs)) + hs
+
+
+def tls_server_hello() -> bytes:
+    exts = struct.pack("!HHH", 43, 2, 0x0304) + struct.pack("!HHHB", 16, 5, 3, 2) + b"h2"
+    body = struct.pack("!H", 0x0303) + bytes(32) + b"\0" + struct.pack("!H", 0x1301) + b"\0" + struct.pack("!H", len(exts)) + exts
+    hs = b"\x02" + len(body).to_bytes(3, "big") + body
+    return b"\x16\x03\x03" + struct.pack("!H", len(hs)) + hs + b"\x14\x03\x03\x00\x01\x01" + b"\x17\x03\x03\x00\x04abcd"
+
+
+def dhcp(op: int, msg_type: int, xid: int, yiaddr: str = "0.0.0.0", options: bytes = b"") -> bytes:
+    m = struct.pack("!BBBBIHH", op, 1, 6, 0, xid, 0, 0) + bytes(4) + bytes(map(int, yiaddr.split("."))) + bytes(8)
+    m += CLIENT_MAC + bytes(10) + bytes(192) + struct.pack("!I", 0x63825363)
+    return m + bytes([53, 1, msg_type]) + options + b"\xff"
+
+
+def protocol_mix_v4():
+    """One small capture with every stage-3 protocol: ARP, DHCP DORA, DNS (answer + NXDOMAIN), ICMP echo and
+    time exceeded, TCP + TLS 1.3 hellos (ClientHello split over two segments), a retransmission and QUIC."""
+    c, gw, s, dns_srv, quic = "192.0.2.10", "192.0.2.1", "198.51.100.20", "192.0.2.53", "198.51.100.30"
+    frames = []
+
+    def v4(src, dst, proto, payload, src_mac=CLIENT_MAC, dst_mac=SERVER_MAC, ttl=64):
+        return ether(src_mac, dst_mac, 0x0800, ipv4(src, dst, proto, payload, ttl=ttl))
+
+    def u(src, dst, sport, dport, payload, **kw):
+        return v4(src, dst, 17, udp(sport, dport, payload, pseudo4(src, dst, 17, 8 + len(payload))), **kw)
+
+    # ARP: who has the gateway?
+    arp_req = struct.pack("!HHBBH", 1, 0x0800, 6, 4, 1) + CLIENT_MAC + bytes(map(int, c.split("."))) + bytes(6) + bytes(map(int, gw.split(".")))
+    arp_rep = struct.pack("!HHBBH", 1, 0x0800, 6, 4, 2) + SERVER_MAC + bytes(map(int, gw.split("."))) + CLIENT_MAC + bytes(map(int, c.split(".")))
+    frames += [ether(CLIENT_MAC, b"\xff" * 6, 0x0806, arp_req), ether(SERVER_MAC, CLIENT_MAC, 0x0806, arp_rep)]
+    # DHCP DORA
+    opts = bytes([1, 4, 255, 255, 255, 0, 3, 4, *map(int, gw.split(".")), 6, 4, *map(int, dns_srv.split(".")),
+                  51, 4, 0, 0, 0x0e, 0x10, 54, 4, *map(int, gw.split("."))])
+    frames += [u("0.0.0.0", "255.255.255.255", 68, 67, dhcp(1, 1, 0x1234)),
+               u(gw, "255.255.255.255", 67, 68, dhcp(2, 2, 0x1234, c, opts), src_mac=SERVER_MAC),
+               u("0.0.0.0", "255.255.255.255", 68, 67, dhcp(1, 3, 0x1234)),
+               u(gw, "255.255.255.255", 67, 68, dhcp(2, 5, 0x1234, c, opts), src_mac=SERVER_MAC)]
+    # DNS: A answer and NXDOMAIN
+    q = dns_name("www.example.test") + b"\x00\x01\x00\x01"
+    frames.append(u(c, dns_srv, 53001, 53, b"\xab\xcd\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00" + q))
+    answer = b"\xc0\x0c\x00\x01\x00\x01" + struct.pack("!IH", 300, 4) + bytes(map(int, s.split(".")))
+    frames.append(u(dns_srv, c, 53, 53001, b"\xab\xcd\x81\x80\x00\x01\x00\x01\x00\x00\x00\x00" + q + answer, src_mac=SERVER_MAC))
+    nq = dns_name("missing.example.test") + b"\x00\x01\x00\x01"
+    frames.append(u(c, dns_srv, 53002, 53, b"\x00\x07\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00" + nq))
+    frames.append(u(dns_srv, c, 53, 53002, b"\x00\x07\x81\x83\x00\x01\x00\x00\x00\x00\x00\x00" + nq, src_mac=SERVER_MAC))
+    # ICMP echo + time exceeded (traceroute's first hop)
+    echo = lambda t: bytes([t, 0, 0, 0]) + struct.pack("!HH", 1, 1) + b"abcdefgh"
+    frames += [v4(c, s, 1, echo(8)), v4(s, c, 1, echo(0), src_mac=SERVER_MAC, ttl=57)]
+    quoted = ipv4(c, s, 17, udp(40000, 33434, b""), ttl=1)
+    frames.append(v4(gw, c, 1, bytes([11, 0, 0, 0, 0, 0, 0, 0]) + quoted, src_mac=SERVER_MAC))
+    # TCP + TLS with a split ClientHello and one retransmitted segment
+    cport, cseq, sseq = 52345, 2_000_000, 7_000_000
+
+    def c2s(seq, ack, flags, payload=b""):
+        return v4(c, s, 6, tcp(cport, 443, seq, ack, flags, payload=payload, pseudo=pseudo4(c, s, 6, 20 + len(payload))))
+
+    def s2c(seq, ack, flags, payload=b""):
+        return v4(s, c, 6, tcp(443, cport, seq, ack, flags, window=65160, payload=payload,
+                               pseudo=pseudo4(s, c, 6, 20 + len(payload))), src_mac=SERVER_MAC, ttl=57)
+
+    hello = tls_client_hello("www.example.test", 1700)
+    sh = tls_server_hello()
+    a, b = hello[:1200], hello[1200:]
+    frames += [
+        c2s(cseq, 0, SYN), s2c(sseq, cseq + 1, SYN | ACK), c2s(cseq + 1, sseq + 1, ACK),
+        c2s(cseq + 1, sseq + 1, ACK, a), c2s(cseq + 1 + len(a), sseq + 1, PSH | ACK, b),
+        c2s(cseq + 1 + len(a), sseq + 1, PSH | ACK, b),   # retransmission of the second part
+        s2c(sseq + 1, cseq + 1 + len(hello), PSH | ACK, sh),
+        c2s(cseq + 1 + len(hello), sseq + 1 + len(sh), RST | ACK),
+    ]
+    # QUIC Initial (HTTP/3)
+    initial = b"\xc3" + struct.pack("!I", 1) + b"\x08" + bytes(range(8)) + b"\x00" + bytes(1200)
+    frames.append(u(c, quic, 50000, 443, initial))
+    return frames
+
+
 def tcp_handshake_v6():
     c, s = "2001:db8::10", "2001:db8:1::20"
     cport, sport = 50000, 443
@@ -172,6 +266,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     write_pcap(OUT / "tcp-http-ipv4.pcap", tcp_conversation_v4())
     write_pcapng(OUT / "tcp-handshake-ipv6.pcapng", tcp_handshake_v6())
+    write_pcap(OUT / "protocol-mix.pcap", protocol_mix_v4())
     # Loopback capture (Npcap Loopback Adapter uses DLT_NULL): 4-byte family header, AF_INET = 2.
     loop = [struct.pack("<I", 2) + ipv4("127.0.0.1", "127.0.0.1", 6,
             tcp(60000, 8080, 1, 0, SYN, pseudo=pseudo4("127.0.0.1", "127.0.0.1", 6, 20)))]

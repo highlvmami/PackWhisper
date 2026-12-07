@@ -19,6 +19,17 @@ public static class ProtocolIds
     public const string Icmpv6 = "icmpv6";
     public const string Tcp = "tcp";
     public const string Udp = "udp";
+    /// <summary>
+    /// TCP / UDP payload. Application dissectors claim these and decide in <c>CanDissect</c> by port
+    /// and by looking at the bytes, so e.g. TLS is found on any port. Nothing matching → "Data".
+    /// </summary>
+    public const string TcpPayload = "tcp.payload";
+    public const string UdpPayload = "udp.payload";
+    public const string Dns = "dns";
+    public const string Dhcp = "dhcp";
+    public const string Tls = "tls";
+    public const string Quic = "quic";
+    public const string Http = "http";
     /// <summary>Bytes no dissector understood. Shown as "unknown protocol" in the UI.</summary>
     public const string Data = "data";
 }

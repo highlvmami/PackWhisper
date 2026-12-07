@@ -58,6 +58,12 @@ public sealed class PacketFacts
     /// <summary>Highest-level protocol identified so far (used for the "Protocol" column).</summary>
     public string? TopProtocol { get; set; }
 
+    /// <summary>
+    /// Application messages decoded from this packet (a DNS answer, an ARP request ...).
+    /// Core turns each into a <see cref="MessageEvent"/>; plugins can add their own message types.
+    /// </summary>
+    public List<IProtocolMessage> Messages { get; } = new();
+
     /// <summary>Free-form facts contributed by plugins. Key convention: <c>pluginId.name</c>.</summary>
     public Dictionary<string, object> Extra { get; } = new(StringComparer.Ordinal);
 }

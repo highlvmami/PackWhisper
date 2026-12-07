@@ -23,7 +23,8 @@ PackWhisper.Desktop (WPF + WebView2)      PackWhisper.Cli
 3. Çözücüler `PacketFacts` içine tipli bilgileri (adresler, portlar, TCP bayrakları …) yazar; böylece üst katmanlar metin ayrıştırmaz.
 4. **`CaptureSession`** paketi numaralandırır, `PacketStore`'a (yalnızca bellek) ekler ve `PacketDecoded` olayını yayar.
 5. **`SessionManager` → `PacketBroadcaster`** paketleri 50 ms'lik gruplar halinde SignalR ile arayüze iter; durum (sayaçlar, ilerleme, bellek) saniyede iki kez gider.
-6. Aşama 3'te araya `ConnectionTracker` girer ve `NetEvent` akışını üretir; analizörler, görev ve rozet motorları bu akışı dinler.
+6. **`NetEventEngine`** (Core/Tracking) her paketi yayından önce işler: TCP durum makineleri (B1), sorun tespiti (B9), RTT (B10), DNS sorgu/cevap eşleme ve IP → ad haritası (B2), ICMP/ARP istek-cevap eşleme. TCP yükleri sıraya konup `IStreamAnalyzer` eklentilerine verilir (TLS hello'ları, HTTP). Sonuç `NetEvent` akışıdır (`TcpEvent`, `RttSampleEvent`, `MessageEvent`, `UdpDatagramEvent`); `EventStore`'da yalnızca bellekte tutulur. Analizörler, görev ve rozet motorları ileride bu akışı dinler.
+7. Takip, paketin `Analysis` alanına göreli seq/ack ve not anahtarlarını (`tcp.retransmission` …) yazar; arayüz bunları çevirerek gösterir.
 
 ## Yerel sunucu güvenliği
 - Kestrel yalnızca `IPAddress.Loopback` üzerinde, rastgele boş portta dinler.

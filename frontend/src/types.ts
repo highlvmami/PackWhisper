@@ -22,6 +22,11 @@ export interface PacketRow {
   srcPort?: number | null;
   dstPort?: number | null;
   flags?: string[] | null;
+  /** Analysis note keys from connection tracking, e.g. "tcp.retransmission", "tcp.dupAck#2". */
+  notes?: string[] | null;
+  /** Remote domain from DNS answers / TLS SNI. */
+  domain?: string | null;
+  conn?: string | null;
 }
 
 export interface PacketBatch {
@@ -74,6 +79,8 @@ export interface SessionStatus {
   errorCode: string | null;
   errorDetail: string | null;
   truncated: boolean;
+  events?: number;
+  connections?: number;
 }
 
 export type NpcapState = 'ready' | 'notInstalled' | 'versionTooOld' | 'adminRequired' | 'loadFailed';

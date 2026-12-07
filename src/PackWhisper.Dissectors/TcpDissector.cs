@@ -78,9 +78,9 @@ public sealed class TcpDissector : IProtocolDissector
         var layer = new ProtocolLayer(ProtocolIds.Tcp, "TCP", o, dataOffset, context.Length,
             Summary(sourcePort, destinationPort, flags, sequence, acknowledgment, window, payloadLength), fields);
 
-        // Application protocols over TCP (HTTP, TLS ...) arrive in stage 3; until then the payload is "Data".
+        // TLS, HTTP, DNS-over-TCP ... claim "tcp.payload" by port and content; otherwise it is shown as Data.
         return payloadLength > 0
-            ? new DissectionResult(layer, ProtocolIds.Data, o + dataOffset, payloadLength)
+            ? new DissectionResult(layer, ProtocolIds.TcpPayload, o + dataOffset, payloadLength)
             : DissectionResult.Final(layer);
     }
 

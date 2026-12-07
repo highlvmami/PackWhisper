@@ -14,7 +14,21 @@ public static class BuiltInDissectors
         new Ipv6Dissector(),
         new TcpDissector(),
         new UdpDissector(),
+        new ArpDissector(),
+        new IcmpDissector(),
+        new DnsDissector(),
+        new DhcpDissector(),
+        new QuicDissector(),
+        new TlsDissector(),
+        new HttpDissector(),
     ];
 
-    internal const string Version = "1.0.0";
+    /// <summary>Stream analyzers for protocols spread over several TCP segments (TLS hellos, HTTP).</summary>
+    public static IReadOnlyList<IStreamAnalyzer> CreateStreamAnalyzers() =>
+    [
+        new TlsStreamAnalyzer(),
+        new HttpStreamAnalyzer(),
+    ];
+
+    internal const string Version = "1.1.0";
 }

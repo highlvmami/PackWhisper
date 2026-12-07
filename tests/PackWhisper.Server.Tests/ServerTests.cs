@@ -113,6 +113,29 @@ public class ServerTests(ServerFixture fixture) : IClassFixture<ServerFixture>
     }
 
     [Fact]
+    public async Task Uploaded_pcap_produces_connections_and_events()
+    {
+        using var client = fixture.Client();
+        var content = new StreamContent(File.OpenRead(Fixtures.Path("tcp-http-ipv4.pcap")));
+        (await client.PostAsync("/api/capture/file?name=tcp-http-ipv4.pcap", content)).EnsureSuccessStatusCode();
+
+        var connections = await client.GetFromJsonAsync<JsonElement[]>("/api/connections");
+        var tcp = Assert.Single(connections!, c => c.GetProperty("transport").GetString() == "tcp");
+        Assert.Equal("example.test", tcp.GetProperty("domain").GetString());
+        Assert.Contains("http", tcp.GetProperty("protocols").EnumerateArray().Select(p => p.GetString()));
+
+        var http = await client.GetFromJsonAsync<JsonElement[]>("/api/events?kind=HttpRequest");
+        var request = Assert.Single(http!);
+        Assert.Equal("GET", request.GetProperty("details").GetProperty("message").GetProperty("method").GetString());
+
+        var detail = await client.GetFromJsonAsync<JsonElement>("/api/connections/" + Uri.EscapeDataString(tcp.GetProperty("key").GetString()!));
+        Assert.True(detail.GetProperty("tcp").GetProperty("handshakeComplete").GetBoolean());
+
+        var rows = await client.GetFromJsonAsync<JsonElement[]>("/api/packets?from=1&count=100");
+        Assert.Contains(rows!, r => r.GetProperty("info").GetString()!.Contains("[ACK] Seq=1 Ack=1"));
+    }
+
+    [Fact]
     public async Task Npcap_status_never_fails()
     {
         using var client = fixture.Client();

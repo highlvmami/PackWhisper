@@ -77,7 +77,8 @@
     "npcapOk": "Npcap {version}",
     "npcapMissing": "No Npcap",
     "connected": "Connected",
-    "disconnected": "Connection lost, retrying…"
+    "disconnected": "Connection lost, retrying…",
+    "tracking": "{connections} connections · {events} events"
   },
   "npcap": {
     "notInstalled": {
@@ -212,7 +213,61 @@
     "udp.dstport": "Destination port",
     "udp.length": "Length",
     "udp.checksum": "Checksum",
-    "data.bytes": "Data"
+    "data.bytes": "Data",
+    "arp.hw.type": "Hardware type",
+    "arp.proto.type": "Protocol type",
+    "arp.hw.size": "Hardware size",
+    "arp.proto.size": "Protocol size",
+    "arp.opcode": "Opcode",
+    "arp.src.hw_mac": "Sender MAC",
+    "arp.src.proto_ipv4": "Sender IP",
+    "arp.dst.hw_mac": "Target MAC",
+    "arp.dst.proto_ipv4": "Target IP",
+    "icmp.type": "Type",
+    "icmp.code": "Code",
+    "icmp.checksum": "Checksum",
+    "icmp.ident": "Identifier",
+    "icmp.seq": "Sequence number",
+    "icmp.data": "Data",
+    "icmp.original.dst": "Original destination (quoted packet)",
+    "dns.length": "Message length (TCP)",
+    "dns.id": "Transaction ID",
+    "dns.flags": "Flags",
+    "dns.flags.response": "Response",
+    "dns.flags.opcode": "Opcode",
+    "dns.flags.authoritative": "Authoritative",
+    "dns.flags.truncated": "Truncated",
+    "dns.flags.recdesired": "Recursion desired",
+    "dns.flags.recavail": "Recursion available",
+    "dns.flags.rcode": "Reply code",
+    "dns.count.queries": "Questions",
+    "dns.count.answers": "Answer RRs",
+    "dns.count.auth_rr": "Authority RRs",
+    "dns.count.add_rr": "Additional RRs",
+    "dns.qry": "Query",
+    "dns.answer": "Answer",
+    "dns.authority": "Authority",
+    "dns.additional": "Additional",
+    "dhcp.type": "Message type",
+    "dhcp.id": "Transaction ID",
+    "dhcp.ip.client": "Client IP",
+    "dhcp.ip.your": "Your IP (yiaddr)",
+    "dhcp.ip.server": "Server IP",
+    "dhcp.hw.mac_addr": "Client MAC",
+    "dhcp.option": "Option",
+    "quic.header_form": "Header form",
+    "quic.long.packet_type": "Packet type",
+    "quic.version": "Version",
+    "quic.dcid": "Destination connection ID",
+    "quic.short": "Protected payload",
+    "tls.record": "TLS record",
+    "tls.record.content_type": "Content type",
+    "tls.record.version": "Version",
+    "tls.record.length": "Length",
+    "tls.continuation": "Continuation of a previous record",
+    "http.line": "Request / status line",
+    "http.header": "Header",
+    "http.data": "Data"
   },
   "update": {
     "checking": "Checking for updates…",
@@ -425,6 +480,18 @@
       "noManifest": "Could not get component information. Check your internet connection or use the offline package.",
       "checksum": "A downloaded file could not be verified (SHA-256 mismatch).",
       "appRunning": "{product} is running. Close it before continuing."
+    }
+  },
+  "analysis": {
+    "tcp": {
+      "retransmission": "Retransmission",
+      "fastRetransmission": "Fast retransmission",
+      "outOfOrder": "Out-of-order",
+      "lostSegment": "Previous segment not captured",
+      "dupAck": "Duplicate ACK",
+      "zeroWindow": "Zero window",
+      "windowUpdate": "Window update",
+      "keepAlive": "Keep-alive"
     }
   }
 }

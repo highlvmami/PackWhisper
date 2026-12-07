@@ -37,3 +37,19 @@ describe('format', () => {
     expect(formatDuration(75)).toBe('1 dk 15 sn');
   });
 });
+
+import { hasProblem, notesPrefix } from '../src/format';
+
+describe('analysis notes', () => {
+  it('translates note keys and keeps counts', () => {
+    const dict: Record<string, string> = { 'analysis.tcp.dupAck': 'Yinelenen ACK', 'analysis.tcp.retransmission': 'Yeniden gönderim' };
+    expect(notesPrefix(['tcp.retransmission', 'tcp.dupAck#2'], (k) => dict[k] ?? k)).toBe('[Yeniden gönderim] [Yinelenen ACK #2] ');
+    expect(notesPrefix(null, (k) => k)).toBe('');
+  });
+
+  it('marks problems but not window updates', () => {
+    expect(hasProblem(['tcp.retransmission'])).toBe(true);
+    expect(hasProblem(['tcp.windowUpdate'])).toBe(false);
+    expect(hasProblem(undefined)).toBe(false);
+  });
+});
