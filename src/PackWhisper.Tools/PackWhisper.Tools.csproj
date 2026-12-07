@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Built-in network tools: ping, traceroute, DNS resolver, LAN discovery, subnet calculator, IP info (J1-J6). Stage 10. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PackWhisper.Core\PackWhisper.Core.csproj" />
+  </ItemGroup>
+</Project>

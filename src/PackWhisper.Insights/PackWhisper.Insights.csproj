@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Analyzers (F1-F5, N1-N5) implemented as IInsightAnalyzer plugins. Filled in stage 7. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PackWhisper.Core\PackWhisper.Core.csproj" />
+  </ItemGroup>
+</Project>

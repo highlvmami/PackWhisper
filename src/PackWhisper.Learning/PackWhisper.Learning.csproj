@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lessons, quizzes, glossary, quests, badges, CTF, teacher mode (E, L, M groups). Stages 11-13. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PackWhisper.Core\PackWhisper.Core.csproj" />
+  </ItemGroup>
+</Project>

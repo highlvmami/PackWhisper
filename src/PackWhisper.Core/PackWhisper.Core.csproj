@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Models, dissection pipeline, sessions. Pure C#: no I/O drivers, no UI, fully unit-testable. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PackWhisper.Plugin.Abstractions\PackWhisper.Plugin.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PackWhisper.Core.Tests" />
+  </ItemGroup>
+</Project>

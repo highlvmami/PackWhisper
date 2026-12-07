@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PackWhisper">
+  <!-- Placeholder logo: two endpoints exchanging an arrow, like a textbook sequence diagram. -->
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>
+  <line x1="16" y1="12" x2="16" y2="52" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <line x1="48" y1="12" x2="48" y2="52" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M18 20 L44 30" stroke="#a3e635" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M44 30 l-7 -0.5 l3.5 -5.5 z" fill="#a3e635"/>
+  <path d="M46 36 L20 46" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M20 46 l4 -5.8 l3.2 5.5 z" fill="#f472b6"/>
+</svg>

@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+node_modules/
+frontend/dist/
+src/PackWhisper.Server/wwwroot/*
+!src/PackWhisper.Server/wwwroot/.gitkeep
+TestResults/
+*.log
+artifacts/

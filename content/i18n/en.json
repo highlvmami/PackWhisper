@@ -1,0 +1,217 @@
+{
+  "app": {
+    "tagline": "Educational network traffic visualizer",
+    "version": "Version {version}"
+  },
+  "modes": {
+    "live": "Live",
+    "file": "File",
+    "lab": "Lab",
+    "tools": "Tools",
+    "learn": "Learn",
+    "demo": "Demo",
+    "comingSoon": "This mode arrives in a later stage."
+  },
+  "capture": {
+    "interface": "Network interface",
+    "refresh": "Refresh",
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "default": "default",
+    "noAddress": "no IP address",
+    "active": "Traffic",
+    "idle": "Quiet",
+    "noInterfaces": "No capture interface found.",
+    "promiscuousNote": "Only this computer's own traffic is captured (promiscuous mode off)."
+  },
+  "kinds": {
+    "ethernet": "Ethernet",
+    "wiFi": "Wi-Fi",
+    "loopback": "Loopback",
+    "virtual": "Virtual",
+    "other": "Other"
+  },
+  "file": {
+    "open": "Open file",
+    "drop": "Drop a pcap / pcapng file here",
+    "uploading": "Reading {name}… {percent}%",
+    "cancel": "Cancel",
+    "cancelled": "Opening the file was cancelled.",
+    "done": "{name}: {count} packets loaded.",
+    "truncated": "The file seems to be cut off; showing the packets that could be read."
+  },
+  "packets": {
+    "no": "No.",
+    "time": "Time",
+    "source": "Source",
+    "destination": "Destination",
+    "protocol": "Protocol",
+    "length": "Length",
+    "info": "Info",
+    "empty": "No packets yet. Pick an interface and start capturing, or open a file.",
+    "autoScroll": "Auto-scroll",
+    "showing": "Showing last {shown} of {total} packets"
+  },
+  "detail": {
+    "title": "Packet #{n}",
+    "close": "Close",
+    "layers": "Layers",
+    "bytes": "{captured} bytes captured ({original} bytes on wire)"
+  },
+  "status": {
+    "packets": "{count} packets",
+    "rate": "{rate} packets/s",
+    "memory": "Memory: {mb} MB",
+    "dropped": "{count} packets missed",
+    "state": {
+      "idle": "Ready",
+      "created": "Preparing",
+      "running": "Running",
+      "paused": "Paused",
+      "completed": "Completed",
+      "stopped": "Stopped",
+      "failed": "Error"
+    },
+    "npcapOk": "Npcap {version}",
+    "npcapMissing": "No Npcap",
+    "connected": "Connected",
+    "disconnected": "Connection lost, retrying…"
+  },
+  "npcap": {
+    "notInstalled": {
+      "title": "Live capture needs Npcap",
+      "body": "Npcap is a free Windows driver that lets us read packets from your network card. Its license does not allow bundling it with PackWhisper, so please download it from the official site and install it yourself. Restart the app afterwards."
+    },
+    "versionTooOld": {
+      "title": "Your Npcap is outdated",
+      "body": "Installed Npcap is {installed}; at least {minimum} is required. Install the current version from the official site and restart the app."
+    },
+    "adminRequired": {
+      "title": "Npcap is restricted to administrators",
+      "body": "Npcap was installed with the \"administrators only\" option. Restart PackWhisper as administrator to capture, or reinstall Npcap with that option turned off."
+    },
+    "loadFailed": {
+      "title": "Npcap could not be loaded",
+      "body": "Npcap seems installed but its library could not be opened. Try reinstalling Npcap. Details: {detail}"
+    },
+    "download": "Download Npcap (npcap.com)",
+    "restartAdmin": "Restart as administrator",
+    "otherFeatures": "Opening files and the other features work without Npcap."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "themes": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "Follow system"
+    },
+    "openInBrowser": "Open the UI in the browser instead of the app window (after restart)",
+    "autoUpdate": "Check for updates on start",
+    "reset": "Reset to defaults",
+    "saved": "Settings saved.",
+    "profile": "Profile: {name}",
+    "plugins": "Plugins",
+    "pluginBuiltin": "built-in"
+  },
+  "errors": {
+    "generic": "Something unexpected happened.",
+    "network": "Could not reach the app server.",
+    "file": {
+      "unknownFormat": "This file is neither pcap nor pcapng.",
+      "corrupt": "The file looks corrupt: {detail}"
+    },
+    "capture": {
+      "interfaceNotFound": "The selected interface no longer exists. Refresh the list.",
+      "openFailed": "Could not open the interface: {detail}"
+    },
+    "npcap": {
+      "notinstalled": "Npcap is not installed.",
+      "versiontooold": "Npcap is outdated.",
+      "adminrequired": "Npcap requires administrator rights.",
+      "loadfailed": "Npcap could not be loaded."
+    },
+    "session": {
+      "failed": "The session ended with an error: {detail}"
+    },
+    "packet": {
+      "notFound": "The packet is not in memory."
+    },
+    "system": {
+      "restartFailed": "Could not restart as administrator.",
+      "urlNotAllowed": "This address cannot be opened."
+    }
+  },
+  "desktop": {
+    "starting": "Starting PackWhisper…",
+    "webviewMissing": "Microsoft Edge WebView2 Runtime was not found. The UI will open in your default browser. You can install WebView2 from https://go.microsoft.com/fwlink/p/?LinkId=2124703.",
+    "crashTitle": "PackWhisper ran into an unexpected error",
+    "crashBody": "Do you want to save an error report? It is only saved on your computer and never sent anywhere.",
+    "crashSaved": "Error report saved:\n{path}",
+    "serverFailed": "The local server could not start: {detail}"
+  },
+  "fields": {
+    "eth.dst": "Destination MAC",
+    "eth.src": "Source MAC",
+    "eth.type": "EtherType",
+    "eth.vlan": "VLAN tag",
+    "null.family": "Address family",
+    "ip.version": "Version",
+    "ip.hdr_len": "Header length",
+    "ip.dsfield": "Type of service (DSCP/ECN)",
+    "ip.len": "Total length",
+    "ip.id": "Identification",
+    "ip.flags": "Flags",
+    "ip.frag_offset": "Fragment offset",
+    "ip.ttl": "TTL (time to live)",
+    "ip.proto": "Protocol",
+    "ip.checksum": "Header checksum",
+    "ip.src": "Source address",
+    "ip.dst": "Destination address",
+    "ip.options": "Options",
+    "ipv6.version": "Version",
+    "ipv6.tclass": "Traffic class",
+    "ipv6.flow": "Flow label",
+    "ipv6.plen": "Payload length",
+    "ipv6.nxt": "Next header",
+    "ipv6.hlim": "Hop limit",
+    "ipv6.src": "Source address",
+    "ipv6.dst": "Destination address",
+    "ipv6.ext": "Extension header",
+    "tcp.srcport": "Source port",
+    "tcp.dstport": "Destination port",
+    "tcp.seq_raw": "Sequence number (raw)",
+    "tcp.ack_raw": "Acknowledgment number (raw)",
+    "tcp.hdr_len": "Header length",
+    "tcp.flags": "Flags",
+    "tcp.window_size_value": "Window",
+    "tcp.checksum": "Checksum",
+    "tcp.urgent_pointer": "Urgent pointer",
+    "tcp.options": "Options",
+    "tcp.flags.ns": "NS",
+    "tcp.flags.cwr": "CWR (window reduced)",
+    "tcp.flags.ece": "ECE (ECN echo)",
+    "tcp.flags.urg": "URG (urgent)",
+    "tcp.flags.ack": "ACK (acknowledgment)",
+    "tcp.flags.push": "PSH (push)",
+    "tcp.flags.reset": "RST (reset)",
+    "tcp.flags.syn": "SYN (synchronize)",
+    "tcp.flags.fin": "FIN (finish)",
+    "tcp.option.mss": "MSS",
+    "tcp.option.wscale": "Window scale",
+    "tcp.option.sack_perm": "SACK permitted",
+    "tcp.option.sack": "SACK blocks",
+    "tcp.option.timestamp": "Timestamps",
+    "tcp.option.nop": "NOP",
+    "tcp.option.eol": "End of options",
+    "tcp.option.unknown": "Unknown option",
+    "udp.srcport": "Source port",
+    "udp.dstport": "Destination port",
+    "udp.length": "Length",
+    "udp.checksum": "Checksum",
+    "data.bytes": "Data"
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "app": {
+    "tagline": "Eğitsel ağ trafiği görselleştirici",
+    "version": "Sürüm {version}"
+  },
+  "modes": {
+    "live": "Canlı",
+    "file": "Dosya",
+    "lab": "Laboratuvar",
+    "tools": "Araçlar",
+    "learn": "Öğren",
+    "demo": "Demo",
+    "comingSoon": "Bu mod sonraki aşamalarda gelecek."
+  },
+  "capture": {
+    "interface": "Ağ arayüzü",
+    "refresh": "Yenile",
+    "start": "Başlat",
+    "pause": "Duraklat",
+    "resume": "Devam",
+    "stop": "Durdur",
+    "default": "varsayılan",
+    "noAddress": "IP adresi yok",
+    "active": "Trafik var",
+    "idle": "Sessiz",
+    "noInterfaces": "Yakalama yapılabilecek arayüz bulunamadı.",
+    "promiscuousNote": "Yalnızca bu bilgisayarın kendi trafiği dinlenir (promiscuous mod kapalı)."
+  },
+  "kinds": {
+    "ethernet": "Ethernet",
+    "wiFi": "Wi-Fi",
+    "loopback": "Geri döngü",
+    "virtual": "Sanal",
+    "other": "Diğer"
+  },
+  "file": {
+    "open": "Dosya aç",
+    "drop": "pcap / pcapng dosyasını buraya bırak",
+    "uploading": "{name} okunuyor… %{percent}",
+    "cancel": "İptal",
+    "cancelled": "Dosya açma iptal edildi.",
+    "done": "{name}: {count} paket yüklendi.",
+    "truncated": "Dosya yarıda kesilmiş görünüyor; okunabilen paketler gösteriliyor."
+  },
+  "packets": {
+    "no": "No",
+    "time": "Zaman",
+    "source": "Kaynak",
+    "destination": "Hedef",
+    "protocol": "Protokol",
+    "length": "Uzunluk",
+    "info": "Bilgi",
+    "empty": "Henüz paket yok. Bir arayüz seçip yakalamayı başlat ya da bir dosya aç.",
+    "autoScroll": "Otomatik kaydır",
+    "showing": "Son {shown} / {total} paket gösteriliyor"
+  },
+  "detail": {
+    "title": "Paket #{n}",
+    "close": "Kapat",
+    "layers": "Katmanlar",
+    "bytes": "{captured} bayt yakalandı ({original} bayt hatta)"
+  },
+  "status": {
+    "packets": "{count} paket",
+    "rate": "{rate} paket/sn",
+    "memory": "Bellek: {mb} MB",
+    "dropped": "{count} paket kaçırıldı",
+    "state": {
+      "idle": "Hazır",
+      "created": "Hazırlanıyor",
+      "running": "Çalışıyor",
+      "paused": "Duraklatıldı",
+      "completed": "Tamamlandı",
+      "stopped": "Durduruldu",
+      "failed": "Hata"
+    },
+    "npcapOk": "Npcap {version}",
+    "npcapMissing": "Npcap yok",
+    "connected": "Bağlı",
+    "disconnected": "Bağlantı koptu, yeniden deneniyor…"
+  },
+  "npcap": {
+    "notInstalled": {
+      "title": "Canlı yakalama için Npcap gerekiyor",
+      "body": "Npcap, Windows'ta ağ kartından paketleri okuyabilmemizi sağlayan ücretsiz bir sürücüdür. Lisansı nedeniyle PackWhisper'ın içine gömülemez; resmi sitesinden indirip kendin kurmalısın. Kurulumdan sonra uygulamayı yeniden başlat."
+    },
+    "versionTooOld": {
+      "title": "Npcap sürümün eski",
+      "body": "Kurulu Npcap {installed}, en az {minimum} gerekiyor. Resmi siteden güncel sürümü kurup uygulamayı yeniden başlat."
+    },
+    "adminRequired": {
+      "title": "Npcap yalnızca yöneticilere izin veriyor",
+      "body": "Npcap \"yalnızca yöneticiler\" seçeneğiyle kurulmuş. Yakalama için PackWhisper'ı yönetici olarak yeniden başlatabilir ya da Npcap'i bu seçenek kapalı olarak yeniden kurabilirsin."
+    },
+    "loadFailed": {
+      "title": "Npcap yüklenemedi",
+      "body": "Npcap kurulu görünüyor ama kitaplığı açılamadı. Npcap'i yeniden kurmayı dene. Ayrıntı: {detail}"
+    },
+    "download": "Npcap'i indir (npcap.com)",
+    "restartAdmin": "Yönetici olarak yeniden başlat",
+    "otherFeatures": "Dosya açma ve diğer özellikler Npcap olmadan da çalışır."
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "language": "Dil",
+    "theme": "Tema",
+    "themes": {
+      "dark": "Koyu",
+      "light": "Açık",
+      "system": "Sistemi takip et"
+    },
+    "openInBrowser": "Arayüzü uygulama penceresi yerine tarayıcıda aç (yeniden başlatınca)",
+    "autoUpdate": "Açılışta güncellemeleri kontrol et",
+    "reset": "Varsayılanlara dön",
+    "saved": "Ayarlar kaydedildi.",
+    "profile": "Profil: {name}",
+    "plugins": "Eklentiler",
+    "pluginBuiltin": "yerleşik"
+  },
+  "errors": {
+    "generic": "Beklenmeyen bir hata oluştu.",
+    "network": "Uygulama sunucusuna ulaşılamadı.",
+    "file": {
+      "unknownFormat": "Bu dosya pcap ya da pcapng değil.",
+      "corrupt": "Dosya bozuk görünüyor: {detail}"
+    },
+    "capture": {
+      "interfaceNotFound": "Seçilen arayüz artık yok. Listeyi yenile.",
+      "openFailed": "Arayüz açılamadı: {detail}"
+    },
+    "npcap": {
+      "notinstalled": "Npcap kurulu değil.",
+      "versiontooold": "Npcap sürümü eski.",
+      "adminrequired": "Npcap yönetici izni istiyor.",
+      "loadfailed": "Npcap yüklenemedi."
+    },
+    "session": {
+      "failed": "Oturum hata ile bitti: {detail}"
+    },
+    "packet": {
+      "notFound": "Paket bellekte yok."
+    },
+    "system": {
+      "restartFailed": "Yönetici olarak yeniden başlatılamadı.",
+      "urlNotAllowed": "Bu adres açılamaz."
+    }
+  },
+  "desktop": {
+    "starting": "PackWhisper başlatılıyor…",
+    "webviewMissing": "Microsoft Edge WebView2 Runtime bulunamadı. Arayüz varsayılan tarayıcında açılacak. WebView2'yi https://go.microsoft.com/fwlink/p/?LinkId=2124703 adresinden kurabilirsin.",
+    "crashTitle": "PackWhisper beklenmedik bir hatayla karşılaştı",
+    "crashBody": "Hata raporunu kaydetmek ister misin? Rapor yalnızca bilgisayarına kaydedilir, hiçbir yere gönderilmez.",
+    "crashSaved": "Hata raporu kaydedildi:\n{path}",
+    "serverFailed": "Yerel sunucu başlatılamadı: {detail}"
+  },
+  "fields": {
+    "eth.dst": "Hedef MAC",
+    "eth.src": "Kaynak MAC",
+    "eth.type": "EtherType",
+    "eth.vlan": "VLAN etiketi",
+    "null.family": "Adres ailesi",
+    "ip.version": "Sürüm",
+    "ip.hdr_len": "Başlık uzunluğu",
+    "ip.dsfield": "Hizmet türü (DSCP/ECN)",
+    "ip.len": "Toplam uzunluk",
+    "ip.id": "Kimlik",
+    "ip.flags": "Bayraklar",
+    "ip.frag_offset": "Parça ofseti",
+    "ip.ttl": "TTL (yaşam süresi)",
+    "ip.proto": "Protokol",
+    "ip.checksum": "Başlık sağlama toplamı",
+    "ip.src": "Kaynak adres",
+    "ip.dst": "Hedef adres",
+    "ip.options": "Seçenekler",
+    "ipv6.version": "Sürüm",
+    "ipv6.tclass": "Trafik sınıfı",
+    "ipv6.flow": "Akış etiketi",
+    "ipv6.plen": "Yük uzunluğu",
+    "ipv6.nxt": "Sonraki başlık",
+    "ipv6.hlim": "Atlama sınırı",
+    "ipv6.src": "Kaynak adres",
+    "ipv6.dst": "Hedef adres",
+    "ipv6.ext": "Uzantı başlığı",
+    "tcp.srcport": "Kaynak port",
+    "tcp.dstport": "Hedef port",
+    "tcp.seq_raw": "Sıra numarası (ham)",
+    "tcp.ack_raw": "Onay numarası (ham)",
+    "tcp.hdr_len": "Başlık uzunluğu",
+    "tcp.flags": "Bayraklar",
+    "tcp.window_size_value": "Pencere",
+    "tcp.checksum": "Sağlama toplamı",
+    "tcp.urgent_pointer": "Acil işaretçisi",
+    "tcp.options": "Seçenekler",
+    "tcp.flags.ns": "NS",
+    "tcp.flags.cwr": "CWR (pencere azaltıldı)",
+    "tcp.flags.ece": "ECE (ECN yankısı)",
+    "tcp.flags.urg": "URG (acil)",
+    "tcp.flags.ack": "ACK (onay)",
+    "tcp.flags.push": "PSH (hemen ilet)",
+    "tcp.flags.reset": "RST (sıfırla)",
+    "tcp.flags.syn": "SYN (eşzamanla)",
+    "tcp.flags.fin": "FIN (bitir)",
+    "tcp.option.mss": "MSS",
+    "tcp.option.wscale": "Pencere ölçeği",
+    "tcp.option.sack_perm": "SACK izni",
+    "tcp.option.sack": "SACK blokları",
+    "tcp.option.timestamp": "Zaman damgası",
+    "tcp.option.nop": "NOP",
+    "tcp.option.eol": "Seçenek sonu",
+    "tcp.option.unknown": "Bilinmeyen seçenek",
+    "udp.srcport": "Kaynak port",
+    "udp.dstport": "Hedef port",
+    "udp.length": "Uzunluk",
+    "udp.checksum": "Sağlama toplamı",
+    "data.bytes": "Veri"
+  }
+}
