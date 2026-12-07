@@ -52,6 +52,11 @@ export class Timeline {
     this.renderControls();
   }
 
+  /** Canvas colours come from CSS variables, so a theme switch needs a repaint (G3). */
+  redraw(): void {
+    this.queue();
+  }
+
   stepBack(): void { this.playback.step(this.stepTimes(), -1); }
   stepForward(): void { this.playback.step(this.stepTimes(), 1); }
 

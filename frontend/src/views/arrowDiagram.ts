@@ -191,7 +191,7 @@ export class ArrowDiagram {
     }
 
     const markers = CATEGORIES.map(
-      (cat) => `<marker id="ah-${cat}" class="cat-${cat}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" /></marker>`,
+      (cat) => `<marker id="ah-${cat}" class="cat-${cat}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" /></marker>`,
     ).join('');
     const clientName = `${c.client.address}:${c.client.port}`;
     const serverName = displayName(c);

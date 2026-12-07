@@ -1,132 +1,105 @@
-<p align="center"><img src="assets/branding/logo-256.png" width="96" alt="PackWhisper logo" /></p>
+<p align="center">
+  <img src="docs/images/banner.png" alt="PackWhisper: ağ trafiğini ders kitabı gibi anlatan görselleştirici" width="100%" />
+</p>
 
-<h1 align="center">PackWhisper</h1>
-<p align="center"><b>Eğitsel ağ trafiği görselleştirici ve ağ laboratuvarı</b><br/>
-<i>An educational, student-friendly Wireshark + network lab for Windows</i></p>
+<p align="center">
+  <a href="https://github.com/highlvmami/PackWhisper/releases/latest/download/PackWhisper-Setup.exe"><b>⬇️ Kurulum sihirbazını indir (Windows, ~0,7 MB)</b></a>
+  &nbsp;·&nbsp;
+  <a href="#-özellikler">Özellikler</a>
+  &nbsp;·&nbsp;
+  <a href="#-ekran-görüntüleri">Ekran görüntüleri</a>
+  &nbsp;·&nbsp;
+  <a href="#-gizlilik-ve-güvenlik">Gizlilik</a>
+</p>
 
----
+<p align="center">
+  <a href="https://github.com/highlvmami/PackWhisper/releases/latest"><img alt="Son sürüm" src="https://img.shields.io/github/v/release/highlvmami/PackWhisper?label=s%C3%BCr%C3%BCm&color=3b82f6" /></a>
+  <a href="https://github.com/highlvmami/PackWhisper/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/highlvmami/PackWhisper/actions/workflows/ci.yml/badge.svg" /></a>
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0ea5e9" />
+  <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-512bd4" />
+  <img alt="Dil" src="https://img.shields.io/badge/aray%C3%BCz-T%C3%BCrk%C3%A7e%20%7C%20English-22c55e" />
+</p>
 
-PackWhisper bilgisayarın gerçek ağ trafiğini yakalar ve Kurose & Ross'taki çizimler gibi
-anlaşılır hale getirmeyi hedefler: protokolleri katman katman açıklar, TCP tıkanıklık
-kontrolü/yönlendirme/NAT gibi konuları simülasyonlarla öğretir, yerleşik ağ araçları,
-görevler, mini CTF ve hoca modu içerir.
+**PackWhisper**, bilgisayarının gerçek ağ trafiğini yakalayıp Kurose & Ross'taki çizimler gibi
+anlaşılır hâle getiren, öğrenci dostu bir ağ görselleştiricisi ve laboratuvarıdır.
+Bir siteye girdiğinde TCP el sıkışmasını oklarla, bir paketin katmanlarını iç içe bir soğan gibi,
+her alanın ne işe yaradığını da sade bir Türkçeyle görürsün. Paket içeriği hiçbir yere kaydedilmez,
+telemetri yoktur, her şey kendi bilgisayarında kalır.
 
-> **Durum:** Aşama 4 / 14 — ana arayüz ve temel görselleştirme. Tam yol haritası aşağıda.
+> [!NOTE]
+> Proje 14 aşamada geliştiriliyor; şu an **Aşama 4 / 14** tamam (ana arayüz ve temel görselleştirme).
+> Grafikler, harita, analizler ve laboratuvar sekmeleri sonraki aşamalarda doluyor. Ayrıntılar [yol haritasında](#️-yol-haritası).
 
-## İçindekiler
-- [Aşama 4'te neler var](#aşama-4te-neler-var)
-- [Aşama 3'te neler var](#aşama-3te-neler-var)
-- [Aşama 2'de neler var](#aşama-2de-neler-var)
-- [Aşama 1'de neler var](#aşama-1de-neler-var)
-- [Hızlı başlangıç](#hızlı-başlangıç)
-- [Mimari](#mimari)
-- [Testler](#testler)
-- [Güvenlik ve gizlilik](#güvenlik-ve-gizlilik)
-- [Bilinen sınırlamalar](#bilinen-sınırlamalar)
-- [Yol haritası](#yol-haritası)
-- [Lisanslar](#lisanslar)
+## ✨ Özellikler
 
-## Aşama 4'te neler var
+- 🎯 **Ok diyagramı (C1):** Her bağlantı istemci ve sunucu çizgileri arasında, ders kitabındaki gibi oklarla çizilir: `SYN seq=0`, `ACK ack=1`, `[Yeniden gönderim]`. Uzun veri dizileri özetlenir, tek tıkla açılır.
+- 🧅 **Paket soğanı + hex (C2, C9):** Ethernet → IP → TCP → HTTP katmanları iç içe renkli kutular olarak açılır. Bir alana tıkla, hex görünümünde baytları yanar; bir bayta tıkla, ait olduğu alan seçilir.
+- 💡 **"Bu ne demek?" paneli (E1):** Seçtiğin paket, alan, olay veya bağlantının sade bir açıklaması, neden önemli olduğu ve Kurose & Ross'taki bölümü.
+- 🔎 **Kolay filtre (G1):** `dns`, `port:443`, `host:google.com`, `event:retransmission`, `!` ve `or`. Hazır filtreler menüsü var, hatalı ifadede neyin yanlış olduğunu söyler.
+- ⏯️ **Zaman yolculuğu (G2):** Yakalamayı 0,25x ile 2x arasında yeniden oynat, adım adım ilerle, paket yoğunluğu çizelgesinde sürükle, "canlıya dön".
+- 🧠 **Protokolleri anlar (B1–B10):** TCP durum makinesi ve göreli seq/ack, DNS sorgu-cevap eşleme ve IP → alan adı, TLS ClientHello (SNI, ALPN), QUIC, şifresiz HTTP, ARP, ICMP, DHCP. Yeniden gönderim, yinelenen ACK, sıfır pencere ve RTT kendiliğinden işaretlenir.
+- 📂 **Canlı yakalama veya dosya (A1, A2):** Npcap ile canlı yakala ya da `.pcap` / `.pcapng` dosyasını sürükle-bırak. Npcap yoksa uygulama çökmez, dosya açma çalışmaya devam eder.
+- 🔄 **Kendini günceller (O3):** Açılışta yeni sürümü kontrol eder, yalnızca değişen bileşenleri indirir, SHA-256 ile doğrular, sorun çıkarsa eski hâline döner.
+- 🌗 **Koyu / açık tema (G3), klavye kısayolları (G6), Türkçe ve İngilizce arayüz (E5).**
+- 🧩 **Eklenti mimarisi (O1):** Yerleşik çözücüler de eklentidir; kendi protokol çözücünü aynı arayüzle yazabilirsin ([docs/PLUGINS.md](docs/PLUGINS.md)).
 
-| ID | Özellik | Durum |
-|---|---|---|
-| — | Pencere düzeni: üst çubuk, sol bağlantı listesi, sekmeli orta alan, sağda "Bu ne demek?", altta zaman çizelgesi, durum çubuğu | ✅ |
-| — | Bağlantı listesi: alan adı veya IP:port, durum rozeti, protokol rozetleri, veri miktarı, uygulamaya / alan adına göre gruplama | ✅ (uygulama adı A5 ile Aşama 5'te) |
-| H1 | Sunucu paketleri, olayları ve değişen bağlantıları 50 ms gruplar hâlinde gönderir; saniyede 10.000 satırın üstünde sıradan paketleri örnekler, el sıkışma/RST/sorunlu paketleri asla atlamaz | ✅ (5.000 paket/sn ölçümü Aşama 14'te) |
-| C1 | Animasyonlu ok diyagramı: istemci/sunucu çizgileri, `SYN seq=0`, `ACK ack=1`, `[Yeniden gönderim]` etiketleri, spec renkleri, uzun veri dizilerini özetleme/açma, yakınlaştırma | ✅ |
-| C2 | Paket soğanı: iç içe renkli katman kutuları, her alanın adı, değeri, kısa açıklaması ve Kurose bölümü | ✅ |
-| C9 | Hex görünümü, C2 ile çift yönlü vurgulama | ✅ |
-| G1 | Görüntüleme filtresi: `dns`, `port:443`, `host:google.com`, `ip:`, `app:`, `event:retransmission`, `!`, `or`; hazır filtreler; hatalı ifadede açıklama | ✅ |
-| G2 | Oynat/duraklat, 0,25x–2x, ileri/geri adım, sürüklenebilir zaman ekseni (paket yoğunluğu histogramı), "canlıya dön" | ✅ |
-| G3 | Koyu (varsayılan) / açık / sistemi takip et, üst çubuktan tek tıkla | ✅ |
-| G6 | Klavye kısayolları ve `?` listesi | ✅ |
-| E1 | "Bu ne demek?" paneli; içerik `content/explain/tr.json` ve `en.json` içinde | ✅ |
+## 🖼️ Ekran görüntüleri
 
-Grafikler, Harita, Ağ grafiği ve Analizler sekmeleri şimdilik "Aşama 6/7'de geliyor" yazar.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/arrows.png" alt="Ok diyagramı" /><p align="center"><b>Ok diyagramı:</b> el sıkışmadan kapanışa bir HTTP bağlantısı</p></td>
+    <td width="50%"><img src="docs/images/onion.png" alt="Paket soğanı ve hex" /><p align="center"><b>Paket soğanı + hex:</b> alan ve baytlar birlikte vurgulanır</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/packets.png" alt="Paket listesi" /><p align="center"><b>Paket listesi:</b> filtre, olay rozetleri, zaman çizelgesi</p></td>
+    <td width="50%"><img src="docs/images/light.png" alt="Açık tema" /><p align="center"><b>Açık tema:</b> üst çubuktan tek tıkla</p></td>
+  </tr>
+</table>
 
-## Aşama 3'te neler var
+## ⬇️ Kurulum
 
-| ID | Özellik | Durum |
-|---|---|---|
-| B1 | TCP bağlantı takibi: iki uç için tam durum makinesi (LISTEN … TIME_WAIT, eşzamanlı kapanış dahil), göreli seq/ack, ortasından yakalanan bağlantılar | ✅ |
-| B2 | DNS: sorgu/cevap eşleme ve süre, A/AAAA/CNAME/MX/TXT/NS/PTR/SOA, NOERROR/NXDOMAIN/SERVFAIL, TTL, sıkıştırılmış adlar; **IP → alan adı** eşlemesi bağlantılarda ve paket listesinde | ✅ |
-| B3 | TLS: ClientHello (SNI, sürüm, şifre takımları, ALPN) ve ServerHello; iki segmente bölünmüş hello'lar akış birleştirmeyle okunur; içerik çözülmez | ✅ |
-| B4 | QUIC tespiti (UDP 443), uzun başlıktan sürüm (v1/v2), akış başına tek olay | ✅ |
-| B5 | Şifresiz HTTP/1.x: TCP akışından istek/yanıt birleştirme, Content-Length ve chunked gövde, başlıklar; gövde yalnızca ekranda, 4 KB önizleme | ✅ |
-| B6 | ARP istek/cevap eşleme ("192.168.1.1 kimde?") | ✅ |
-| B7 | ICMP ve ICMPv6: echo eşleme ve süre, time exceeded, destination unreachable (alıntılanan paketin hedefiyle) | ✅ |
-| B8 | DHCP DORA: verilen IP, ağ geçidi, DNS sunucuları, kira süresi | ✅ |
-| B9 | Yeniden gönderim, hızlı yeniden gönderim, yinelenen ACK, sıra dışı segment, sıfır pencere, pencere güncellemesi, RST | ✅ |
-| B10 | RTT: el sıkışma RTT'si ve segment-ACK eşlemesiyle örnekler (Karn kuralı), bağlantı başına ortalama/min/maks | ✅ (grafik Aşama 6'da) |
-| O1 | Akış çözümleyicileri (`IStreamAnalyzer`) de eklenti; uygulama mesajları `PacketFacts.Messages` ile olaylara dönüşür | ✅ |
+1. **[PackWhisper-Setup.exe](https://github.com/highlvmami/PackWhisper/releases/latest/download/PackWhisper-Setup.exe)** dosyasını indir (yaklaşık 0,7 MB).
+2. Çalıştır. Sihirbaz önce kendi sürümünü kontrol eder, sonra seçtiğin bileşenleri GitHub'dan indirip doğrular ve kurar. Yalnızca seçtiklerin iner.
+3. Canlı yakalama için sihirbaz seni [Npcap](https://npcap.com/#download) sayfasına yönlendirir. Npcap'in lisansı birlikte dağıtılmasına izin vermediği için onu sen kurarsın; dosya açma Npcap olmadan da çalışır.
+4. PackWhisper'ı başlat menüsünden aç. Her açılışta yeni sürüm var mı diye bakar ve varsa tek tıkla günceller.
 
-Sunucu API'si: `/api/connections`, `/api/connections/{key}`, `/api/events?kind=&connection=`, `/api/names`.
-Paket listesi artık göreli seq/ack gösterir, sorunlu paketleri turuncu işaretler ("[Yeniden gönderim]") ve hedefin alan adını yazar.
-Bağlantı listesi, ok diyagramı ve olay paneli Aşama 4'te bu verileri kullanacak.
+Sihirbazı yeniden çalıştırınca **Güncelle / Onar / Bileşen ekle-kaldır / Kaldır** seçenekleri çıkar.
 
-## Aşama 2'de neler var
+**Diğer seçenekler** ([son sürüm sayfası](https://github.com/highlvmami/PackWhisper/releases/latest)):
+- `PackWhisper-Portable-x.y.z.zip`: kurulum gerektirmez, verilerini kendi `data\` klasöründe tutar ve kendini güncelleyebilir.
+- `PackWhisper-Offline-x.y.z.zip`: internet olmayan bilgisayarlar için tüm bileşenleri içeren tam paket.
 
-| ID | Özellik | Durum |
-|---|---|---|
-| O3 | Açılışta sürüm kontrolü ("Sürüm kontrol ediliyor…", en fazla 3 sn bekler; internet yoksa sessizce geçer) | ✅ |
-| O3 | Ayarlar → Güncellemeler: mevcut sürüm, son kontrol zamanı, otomatik kontrol, Kararlı/Beta kanalı, "Sürümü kontrol et" | ✅ |
-| O3 | Güncelleme penceresi: Şimdi güncelle / Daha sonra / Bu sürümü atla; `minSupportedVersion` altında zorunlu | ✅ |
-| O3 | Yalnızca değişen bileşenler indirilir; ilerleme, hız, kalan süre; SHA-256 doğrulaması; yakalama sürerken güncelleme yok | ✅ |
-| O3 | `PackWhisper.Updater`: eski dosyaları yedekler, yenilerini kurar, uygulamayı yeniden açar, hata olursa geri alır; açılışta "Yenilikler" | ✅ |
-| — | Kurulum sihirbazı (10 adım): dil, lisans + gizlilik, kurulum türü, bileşenler (canlı toplam + tahmini süre), konum (boş alan kontrolü, tüm kullanıcılar / yalnızca ben), seçenekler, Npcap, özet, ilerleme (iptal = geri alma), bitiş | ✅ derleniyor, Windows'ta denenmedi |
-| — | Kurulum kendi sürümünü kontrol eder ve kendini günceller; internet yoksa çevrimdışı paketi önerir | ✅ |
-| — | Mevcut kurulumda Güncelle / Onar / Bileşen ekle-kaldır / Kaldır; Uygulamalar ve Özellikler kaydı; kaldırırken "Ayarlarımı ve verilerimi de sil"; Npcap'e dokunulmaz | ✅ |
-| H5 | Taşınabilir ZIP (`portable.flag`, veriler `data\` içinde, kendini güncelleyebilir) ve çevrimdışı tam paket | ✅ |
-| — | GitHub Actions sürüm iş akışı (`v*` etiketi) + `manifest.json`; isteğe bağlı kod imzalama | ✅ — ayrıntılar [docs/RELEASE.md](docs/RELEASE.md) |
+**Gereksinimler:** Windows 10 veya 11 (x64). Sihirbaz Windows'ta hazır gelen .NET Framework 4.8 ile çalışır; uygulamanın ihtiyaç duyduğu her şey indirilen paketin içindedir. Arayüz Microsoft Edge WebView2 ile açılır (Windows 11'de hazır gelir, yoksa varsayılan tarayıcında açılır).
 
-## Aşama 1'de neler var
+> [!NOTE]
+> Sürümler henüz kod imzalı değil. Windows SmartScreen "Windows bilgisayarınızı korudu" derse **Ek bilgi → Yine de çalıştır**'a tıkla.
 
-| ID | Özellik | Durum |
-|---|---|---|
-| O1 | Eklenti mimarisi iskeleti: `IProtocolDissector`, `IInsightAnalyzer`, `plugins/` klasöründen DLL yükleme; yerleşik çözücüler de eklenti | ✅ iskelet |
-| A1 | Canlı yakalama (Npcap + SharpPcap), kullanıcı dostu arayüz adları, IP ve etkinlik göstergesi, internete çıkan arayüzün otomatik seçimi, başlat/duraklat/durdur | ✅ |
-| A2 | `.pcap` / `.pcapng` açma (düğme veya sürükle-bırak), ilerleme çubuğu ve iptal; dosya diske kopyalanmadan akış halinde okunur | ✅ |
-| A7 | Ethernet II (+VLAN), BSD loopback, IPv4, IPv6 (+uzantı başlıkları), TCP (+seçenekler), UDP çözücüleri | ✅ temel |
-| H2 | Npcap kurulu mu / sürümü yeterli mi / "yalnızca yönetici" modunda mı kontrolü; Türkçe yönlendirme, yönetici olarak yeniden başlatma; Npcap yokken her şey çökmeden çalışır | ✅ |
-| — | WPF + WebView2 kabuğu, `127.0.0.1` üzerinde ASP.NET Core sunucu, her açılışta rastgele erişim belirteci, SignalR ile canlı akış | ✅ |
-| — | Paket listesi (sanallaştırılmış), paket katmanları ve hex dökümü | ✅ basit |
-| O4 | SQLite'ta ayar profilleri altyapısı (dil, tema, tarayıcıda açma, son arayüz …) | ✅ iskelet |
-| E5 | i18n: tüm metinler `content/i18n/{tr,en}.json` içinde, varsayılan Türkçe, anında dil değişimi | ✅ iskelet |
-| — | Serilog ile dönen log dosyaları (paket içeriği asla loglanmaz), çökmede "Hata raporunu kaydet" | ✅ |
-| O2 | `pwhisper` CLI: `version`, `npcap`, `read <dosya>` | ✅ başlangıç |
+## 🛠️ Geliştirme
 
-## Hızlı başlangıç
+**Gerekenler:** [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), [Node.js 20+](https://nodejs.org/), canlı yakalama için [Npcap](https://npcap.com/#download).
 
-### Gereksinimler
-- Windows 10/11 x64
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- [Node.js 20+](https://nodejs.org/) (arayüzü derlemek için)
-- Canlı yakalama için [Npcap](https://npcap.com/#download) (dosya açma ve diğer özellikler Npcap olmadan da çalışır)
-- Microsoft Edge WebView2 Runtime (Windows 11'de hazır gelir; yoksa uygulama arayüzü tarayıcıda açar)
-
-### Derle ve çalıştır
 ```powershell
-git clone https://github.com/highlvmami/packwhisper
-cd packwhisper
+git clone https://github.com/highlvmami/PackWhisper
+cd PackWhisper
 cd frontend; npm ci; npm run build; cd ..
 dotnet run --project src/PackWhisper.Desktop
 ```
-`dotnet build` ilk derlemede arayüz eksikse `npm ci && npm run build` komutunu kendisi de çalıştırır.
 
-### Aşama 1 kabul testi
-1. Uygulamayı aç; üst çubuktan arayüzünü seç (internete çıkan arayüz zaten seçili gelir) ve **Başlat**'a bas.
-2. Tarayıcıda bir siteye gir. Listede `SYN` → `SYN-ACK` → `ACK` rozetli üç paketi göreceksin; bir satıra tıklayınca katmanlar ve baytlar açılır.
-3. **Dosya aç** ile (veya pencereye sürükleyerek) `tests/fixtures/tcp-http-ipv4.pcap` dosyasını aç.
-4. Npcap'i kaldırırsan uygulama çökmez; üstte indirme yönlendirmesi çıkar ve dosya açma çalışmaya devam eder.
-5. `dotnet test` ve `cd frontend; npm test` geçer.
+`dotnet build` ilk derlemede arayüz eksikse `npm ci && npm run build` komutunu kendisi çalıştırır.
 
-### CLI
+**Testler:**
+
 ```powershell
-dotnet run --project src/PackWhisper.Cli -- read tests/fixtures/tcp-http-ipv4.pcap
-dotnet run --project src/PackWhisper.Cli -- npcap
+dotnet test                   # 179 test: çözücüler, bağlantı takibi, sunucu, güncelleme, kurulum planlayıcı
+cd frontend; npm test         # 43 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, açıklamalar
 ```
 
-## Mimari
+Test dosyaları (`tests/fixtures`) belgeleme için ayrılmış adres aralıklarını kullanır ve betikle üretilir (`python scripts/fixtures/make_fixtures.py`); kişisel veri içermez.
+
+**Komut satırı:** `dotnet run --project src/PackWhisper.Cli -- read tests/fixtures/tcp-http-ipv4.pcap`
+
+<details>
+<summary><b>Mimari</b></summary>
 
 ```mermaid
 flowchart LR
@@ -139,89 +112,76 @@ flowchart LR
   Raw --> Pipe["Çözücü zinciri<br/>(eklentiler)"]
   Pipe --> Info["PacketInfo"]
   Info --> Store["PacketStore<br/>(yalnızca bellek)"]
-  Info --> Track["ConnectionTracker → NetEvent<br/>(Aşama 3)"]
+  Info --> Track["ConnectionTracker → NetEvent"]
   Track --> Analyzers["Analizörler, görevler, rozetler"]
   Info --> Hub["SignalR (50 ms gruplar)"]
   Hub --> UI["TypeScript arayüz<br/>WebView2 içinde"]
 ```
 
 - **Core paketin nereden geldiğini bilmez.** Canlı yakalama, dosya, demo ve testler aynı `IPacketSource` arayüzünü kullanır.
-- **Yerleşik çözücüler de eklentidir.** `PackWhisper.Dissectors` yalnızca `PackWhisper.Plugin.Abstractions`'a bağlıdır; üçüncü taraf eklentiler de aynı arayüzle yazılır.
-- **Her alan baytlarıyla birlikte gelir.** `ProtocolField` mutlak bayt ofseti taşır; paket soğanı (C2) ve hex görünümü (C9) bunun üzerine kurulacak.
+- **Her alan baytlarıyla gelir.** `ProtocolField` mutlak bayt ofseti taşır; paket soğanı ve hex görünümü bunun üstüne kurulu.
+- **Yoğun trafikte arayüz donmaz (H1).** Sunucu her 50 ms'de bir grup gönderir; saniyede 10.000 satırın üstünde sıradan paketler örneklenir, el sıkışma, RST ve sorunlu paketler asla atlanmaz.
 
-Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Eklenti yazma: [docs/PLUGINS.md](docs/PLUGINS.md)
+| Klasör | İçerik |
+|---|---|
+| `src/PackWhisper.Core` | Modeller, çözücü zinciri, oturum, ayar ve i18n altyapısı |
+| `src/PackWhisper.Dissectors` | Yerleşik protokol çözücüleri (eklenti olarak) |
+| `src/PackWhisper.Capture` | Npcap/SharpPcap canlı yakalama, saf C# pcap/pcapng okuyucu |
+| `src/PackWhisper.Server` | `127.0.0.1` üzerinde ASP.NET Core API + SignalR, SQLite ayarlar |
+| `src/PackWhisper.Desktop` | WPF + WebView2 ana pencere |
+| `src/PackWhisper.Installer` | 0,7 MB kurulum sihirbazı (.NET Framework 4.8) |
+| `src/PackWhisper.Updater` | Güncellemeyi uygulayan, hata olursa geri alan yardımcı |
+| `frontend/` | TypeScript + Vite arayüz |
+| `content/` | Arayüz metinleri ve "Bu ne demek?" açıklamaları (Türkçe / İngilizce) |
 
-### Klasörler
-```
-src/PackWhisper.Plugin.Abstractions  Eklenti sözleşmesi (bağımlılıksız)
-src/PackWhisper.Core                 Modeller, çözücü zinciri, oturum, ayar ve i18n altyapısı
-src/PackWhisper.Dissectors           Yerleşik çözücüler (eklenti olarak)
-src/PackWhisper.Capture              Npcap/SharpPcap canlı yakalama, saf C# pcap/pcapng okuyucu
-src/PackWhisper.Server               127.0.0.1 ASP.NET Core API + SignalR, SQLite ayarlar, loglama
-src/PackWhisper.Desktop              WPF + WebView2 ana pencere
-src/PackWhisper.Cli                  pwhisper komut satırı aracı
-src/PackWhisper.{Insights,Simulation,Tools,Learning,Updater,Installer}  Sonraki aşamaların iskeletleri
-frontend/                            TypeScript + Vite arayüz (çıktı Server/wwwroot'a gider)
-content/i18n/                        Türkçe / İngilizce metinler
-tests/                               xUnit testleri + fixtures (betikle üretilmiş küçük pcap'ler)
-scripts/                             Fixture ve simge üretim betikleri
-```
+Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma: [docs/RELEASE.md](docs/RELEASE.md)
+</details>
 
-### Marka tek noktadan
-Uygulama adı, yayımcı ve sürüm `Directory.Build.props` içindeki `PwProductName`, `PwPublisher`,
-`PwVersion` özelliklerinden gelir; logo `assets/branding/` klasöründedir. İsim değişirse yalnızca bu
-dosyalar değişir (`scripts/make_icon.py` .ico dosyasını yeniden üretir).
+## 🗺️ Yol haritası
 
-## Testler
+| # | Aşama | Özellikler | Durum |
+|---|---|---|---|
+| 1 | İskelet ve yakalama | O1, A1, A2, A7, H2, O4, E5, O2 | ✅ |
+| 2 | Güncelleme ve kurulum | O3, H5, kurulum sihirbazı | ✅ |
+| 3 | Protokol çözümleme | B1–B10 | ✅ |
+| 4 | Ana arayüz ve temel görselleştirme | C1, C2, C9, G1–G3, G6, E1, H1 | ✅ |
+| 5 | Yakalama ileri özellikleri | A3–A6, G4 | ⏳ sırada |
+| 6 | Grafikler ve harita | C3–C8, G5, H6 | |
+| 7 | Analizler | F1–F5, N1–N5 | |
+| 8 | Laboratuvar I | D1–D7 | |
+| 9 | Laboratuvar II | K1–K6 | |
+| 10 | Ağ araçları | J1–J6 | |
+| 11 | Öğrenme | E2–E5 | |
+| 12 | Oyunlaştırma ve CTF | L1–L4 | |
+| 13 | Sınıf ve paylaşım | M1–M4 | |
+| 14 | CLI, eklentiler ve cila | O2, O1, O4, I1, I2 | |
 
-```powershell
-dotnet test                     # Core, Dissectors, Capture, Server, Deployment, Simulation, Tools
-cd frontend; npm test           # Vitest: biçimlendirme, i18n, filtre, ok diyagramı, soğan/hex, oynatma, kısayollar
-python scripts/fixtures/make_fixtures.py   # tests/fixtures dosyalarını yeniden üretir
-```
+Her sürümün değişiklikleri: [docs/changelog](docs/changelog).
 
-Aşama 4 sonunda: **179 .NET testi** ve **43 Vitest testi** geçiyor (filtre, ok diyagramı, soğan↔hex eşlemesi, oynatma, kısayollar, açıklama içeriğinin iki dilde eksiksizliği, H1 örnekleme). Önemli olanlar:
-- `ConnectionTrackingTests` — el sıkışma ve dört yönlü kapanış durumları, eşzamanlı kapanış, RST, yeniden gönderim, 3 yinelenen ACK + hızlı yeniden gönderim, sıra dışı segment, sıfır pencere, RTT istatistikleri, bölünmüş TLS ClientHello, HTTP birleştirme, DNS → alan adı.
-- `ProtocolMixFixtureTests` — `protocol-mix.pcap` içindeki tüm protokollerin olaylarını uçtan uca doğrular.
-- `CaptureFileTests.Pcap_handshake_shows_syn_synack_ack_in_order` — kabul kriterinin otomatik hali.
-- `ServerTests` — gerçek sunucuyu rastgele portta başlatır; belirteçsiz istek 401, yabancı Host başlığı 403 (DNS rebinding), başlatma URL'si HttpOnly + SameSite=Strict çerez, dosya yükleme ve ayarlar.
-- `NpcapStatusEvaluatorTests` — kurulu değil / eski / yalnızca yönetici / yüklenemedi durumları.
+<details>
+<summary><b>Bilinen sınırlamalar</b></summary>
 
-Fixture'lar belgeleme için ayrılmış adres aralıklarını (192.0.2.0/24, 198.51.100.0/24, 2001:db8::/32) kullanır; kişisel veri içermez.
+- TLS ve QUIC içerikleri şifrelidir; yalnızca el sıkışma bilgileri gösterilir. HTTP/2 ve HTTP/3 çerçeveleri çözülmez.
+- Yakalama bir bağlantının ortasından başladıysa göreli numaralar ilk görülen bayttan sayılır ve bazı HTTP/TLS mesajları kaçabilir.
+- Duraklatma canlı yakalamada paketleri atar (sayısı durum çubuğunda görünür); dosya okumada hiçbir şey kaybolmaz.
+- Bellek sınırı (halka tampon, A6) Aşama 5'te geliyor; şimdilik çok uzun yakalamalar belleği büyütür.
+- Npcap için asgari sürüm 1.70.
+- Kurulum sihirbazı ve güncelleyici henüz kod imzalı değil.
+</details>
 
-## Güvenlik ve gizlilik
-- Paket içerikleri **hiçbir zaman** veritabanına veya loglara yazılmaz; yalnızca oturum boyunca bellekte tutulur (H3).
-- Yerel sunucu yalnızca `127.0.0.1`'e bağlanır; her açılışta 256 bit rastgele belirteç üretilir; Host/Origin denetimi DNS rebinding'e karşı korur.
-- Promiscuous mod kapalıdır: yalnızca bu bilgisayarın kendi trafiği dinlenir.
-- Telemetri yoktur. Ayrıntılar: [PRIVACY.md](PRIVACY.md)
+## 🔒 Gizlilik ve güvenlik
 
-## Bilinen sınırlamalar
-- TLS ve QUIC içerikleri şifrelidir; yalnızca el sıkışma meta verisi gösterilir. HTTP/2 ve HTTP/3 çerçeveleri çözülmez.
-- Yakalama bir bağlantının ortasından başladıysa göreli numaralar ilk görülen bayttan sayılır ve HTTP/TLS mesajları kaçabilir.
-- QUIC'te el sıkışmanın ayrıntıları (SNI dahil) şifreli Initial paketinde olduğu için şimdilik yalnızca sürüm gösterilir.
-- Duraklatma canlı yakalamada paketleri atar (sayısı durum çubuğunda gösterilir); dosya okumada hiçbir şey kaybolmaz.
-- Bellek sınırı (halka tampon, A6) Aşama 5'te; şimdilik uzun yakalamalar belleği büyütür.
-- Çok yoğun trafikte (saniyede 10.000 paketin üstü) listede sıradan paketler örneklenir; durum çubuğu kaç satırın atlandığını gösterir.
-- Paket listesi arayüzde son 5.000 satırı tutar (ayarlanabilir); tüm paketler sunucu belleğinde durur.
-- Npcap'in asgari sürümü şimdilik 1.70; sürümler `manifest.json` içindeki `npcap.minVersion` ile duyurulur.
+- **Paket içerikleri hiçbir zaman** veritabanına veya loglara yazılmaz; yalnızca oturum boyunca bellekte tutulur. Tek istisna, ileride gelecek pcap dışa aktarımı olacak; o da senin isteğinle ve önce bir uyarıyla yapılır.
+- Yerel sunucu yalnızca `127.0.0.1`'e bağlanır, her açılışta rastgele bir erişim belirteci üretir ve DNS rebinding'e karşı Host/Origin denetimi yapar.
+- Promiscuous mod kapalıdır: yalnızca bu bilgisayarın kendi trafiği görülür.
+- Telemetri yoktur. Ağ bağlantısı yalnızca sürüm kontrolü ve güncelleme indirmek için GitHub'a yapılır, bu da ayarlardan kapatılabilir.
+- Npcap asla sessizce kurulmaz veya pakete eklenmez.
 
-## Yol haritası
-1. ✅ İskelet ve yakalama
-2. ✅ Güncelleme ve kurulum altyapısı (GitHub Actions, manifest, Updater, WPF kurulum sihirbazı, portable ZIP)
-3. ✅ Protokol çözümleme (B1–B10)
-4. ✅ Ana arayüz ve temel görselleştirme (C1, C2, C9, G1–G3, G6, E1, H1)
-5. Yakalama ileri özellikleri (A3–A6, G4)
-6. Grafikler ve harita (C3–C8, G5, H6)
-7. Analizler (F1–F5, N1–N5)
-8. Laboratuvar I (D1–D7)
-9. Laboratuvar II (K1–K6)
-10. Ağ araçları (J1–J6)
-11. Öğrenme (E2–E5)
-12. Oyunlaştırma ve CTF (L1–L4)
-13. Sınıf ve paylaşım (M1–M4)
-14. CLI, eklentiler ve cila (O2, O1, O4, I1, I2)
+Ayrıntılar: [PRIVACY.md](PRIVACY.md)
 
-## Lisanslar
+## 📜 Lisanslar
+
 Kullanılan kütüphaneler ve lisansları: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-Npcap'in lisansı uygulamayla birlikte dağıtılmasına izin vermediği için Npcap pakete dahil edilmez;
-kullanıcı resmi siteden kendisi kurar.
+Npcap, [Npcap lisansı](https://npcap.com/oem/redist.html) gereği uygulamayla birlikte dağıtılmaz; kullanıcı resmi siteden kendisi kurar.
+
+<p align="center"><sub>PackWhisper · <a href="https://github.com/highlvmami">highlvmami</a></sub></p>

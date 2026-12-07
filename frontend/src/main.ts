@@ -307,6 +307,7 @@ function showError(error: unknown): void {
 function applyTheme(settings: AppSettings): void {
   const dark = settings.theme === 'system' ? window.matchMedia('(prefers-color-scheme: dark)').matches : settings.theme === 'dark';
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  timeline.redraw();
 }
 
 // ---------- actions ----------
