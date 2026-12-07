@@ -32,6 +32,78 @@ export interface PacketRow {
 export interface PacketBatch {
   sessionId: string;
   rows: PacketRow[];
+  /** Rows sampled away by the server under heavy load (H1). */
+  skipped?: number;
+}
+
+export interface Endpoint {
+  address: string;
+  port: number;
+}
+
+/** Tracked connection (Core/Tracking/Connection), see TrackingEndpoints.cs. */
+export interface ConnectionInfo {
+  key: string;
+  transport: string;
+  client: Endpoint;
+  server: Endpoint;
+  domain: string | null;
+  firstSeen: number;
+  lastSeen: number;
+  packets: number;
+  bytesFromClient: number;
+  bytesFromServer: number;
+  protocols: string[];
+  clientState: string | null;
+  serverState: string | null;
+  midStream: boolean | null;
+  closed: boolean | null;
+  reset: boolean | null;
+  retransmissions: number | null;
+  duplicateAcks: number | null;
+  rttAverageMs: number | null;
+  tlsServerName: string | null;
+  tlsVersion: string | null;
+  quicVersion: string | null;
+  /** Owning application (A5, stage 5). Null = unknown. */
+  app?: string | null;
+}
+
+export interface TcpEventDetails {
+  flags: string[];
+  rawSeq: number;
+  rawAck: number;
+  relativeSeq: number | null;
+  relativeAck: number | null;
+  payloadLength: number;
+  window: number;
+  clientState: string;
+  serverState: string;
+  fromClient: boolean;
+  duplicateAckCount: number;
+}
+
+/** NetEvent as sent by the server (EventDto). */
+export interface NetEventDto {
+  seq: number;
+  kind: string;
+  t: number;
+  connection: string | null;
+  direction: 'unknown' | 'outbound' | 'inbound' | 'local';
+  packets: number[];
+  summary: string;
+  details: (Partial<TcpEventDetails> & { message?: Record<string, unknown>; responseTimeMs?: number | null; rttMs?: number; payloadLength?: number }) | null;
+}
+
+export interface EventBatch {
+  sessionId: string;
+  events: NetEventDto[];
+  skipped?: number;
+}
+
+export interface ConnectionBatch {
+  sessionId: string;
+  connections: ConnectionInfo[];
 }
 
 export interface ProtocolField {

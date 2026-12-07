@@ -1,0 +1,151 @@
+// Left panel: connections (uygulama simgesi, alan adı veya IP:port, durum rozeti, protokol
+// rozeti, veri miktarı) with optional grouping. Application names arrive with A5 (stage 5);
+// until then every connection is in the "unknown application" group.
+import { t } from '../i18n';
+import { escapeHtml, formatBytes } from '../format';
+import type { ConnectionInfo } from '../types';
+
+export type GroupBy = 'none' | 'app' | 'domain';
+const MAX_RENDERED = 600;
+
+export class ConnectionList {
+  private items: ConnectionInfo[] = [];
+  private selected: string | null = null;
+  private groupBy: GroupBy = 'none';
+  private queued = false;
+  private readonly body: HTMLElement;
+  private readonly head: HTMLElement;
+
+  constructor(host: HTMLElement, private readonly onSelect: (key: string) => void) {
+    host.classList.add('connection-list');
+    host.innerHTML = `<div class="cl-head"></div><div class="cl-body" tabindex="0"></div>`;
+    this.head = host.querySelector('.cl-head')!;
+    this.body = host.querySelector('.cl-body')!;
+    this.body.addEventListener('click', (e) => {
+      const item = (e.target as HTMLElement).closest<HTMLElement>('[data-key]');
+      if (item) this.select(item.dataset.key!);
+    });
+    this.body.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const keys = [...this.body.querySelectorAll<HTMLElement>('[data-key]')].map((el) => el.dataset.key!);
+      const i = keys.indexOf(this.selected ?? '');
+      const next = keys[Math.min(keys.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)))];
+      if (next) this.select(next);
+    });
+    this.renderHead();
+  }
+
+  get selectedKey(): string | null {
+    return this.selected;
+  }
+
+  set(items: ConnectionInfo[]): void {
+    this.items = items;
+    this.queue();
+  }
+
+  select(key: string | null, notify = true): void {
+    this.selected = key;
+    this.queue();
+    if (key && notify) this.onSelect(key);
+  }
+
+  retranslate(): void {
+    this.renderHead();
+    this.queue();
+  }
+
+  private renderHead(): void {
+    this.head.innerHTML = `
+      <strong>${escapeHtml(t('connections.title'))}</strong>
+      <label class="muted">${escapeHtml(t('connections.groupBy'))}
+        <select data-group>
+          ${(['none', 'app', 'domain'] as const).map((g) => `<option value="${g}" ${g === this.groupBy ? 'selected' : ''}>${escapeHtml(t(`connections.group.${g}`))}</option>`).join('')}
+        </select>
+      </label>`;
+    this.head.querySelector<HTMLSelectElement>('[data-group]')!.onchange = (e) => {
+      this.groupBy = (e.target as HTMLSelectElement).value as GroupBy;
+      this.queue();
+    };
+  }
+
+  private queue(): void {
+    if (this.queued) return;
+    this.queued = true;
+    requestAnimationFrame(() => {
+      this.queued = false;
+      this.render();
+    });
+  }
+
+  private render(): void {
+    if (this.items.length === 0) {
+      this.body.innerHTML = `<div class="empty">${escapeHtml(t('connections.empty'))}</div>`;
+      return;
+    }
+    // Most recently active first: the student usually looks for what just happened.
+    const sorted = [...this.items].sort((a, b) => b.lastSeen - a.lastSeen).slice(0, MAX_RENDERED);
+    let html = '';
+    if (this.groupBy === 'none') {
+      html = sorted.map((c) => this.item(c)).join('');
+    } else {
+      const groups = new Map<string, ConnectionInfo[]>();
+      for (const c of sorted) {
+        const name = this.groupBy === 'app' ? c.app ?? t('connections.unknownApp') : baseDomain(displayName(c));
+        if (!groups.has(name)) groups.set(name, []);
+        groups.get(name)!.push(c);
+      }
+      for (const [name, list] of groups) {
+        const bytes = list.reduce((s, c) => s + c.bytesFromClient + c.bytesFromServer, 0);
+        html += `<div class="cl-group"><span>${escapeHtml(name)}</span><span class="muted">${list.length} · ${formatBytes(bytes)}</span></div>`;
+        html += list.map((c) => this.item(c)).join('');
+      }
+    }
+    if (this.items.length > MAX_RENDERED) html += `<div class="muted cl-more">${escapeHtml(t('connections.more', { count: this.items.length - MAX_RENDERED }))}</div>`;
+    this.body.innerHTML = html;
+  }
+
+  private item(c: ConnectionInfo): string {
+    const state = connectionState(c);
+    const protocols = c.protocols.filter((p) => p !== c.transport).slice(0, 3);
+    const bytes = c.bytesFromClient + c.bytesFromServer;
+    const app = c.app ?? t('connections.unknownApp');
+    return `<div class="cl-item ${c.key === this.selected ? 'selected' : ''}" data-key="${escapeHtml(c.key)}" title="${escapeHtml(`${c.client.address}:${c.client.port} → ${c.server.address}:${c.server.port}`)}">
+      <span class="app-icon" title="${escapeHtml(app)}">${escapeHtml(app.slice(0, 1).toUpperCase())}</span>
+      <span class="cl-name">${escapeHtml(displayName(c))}</span>
+      <span class="cl-bytes muted">${formatBytes(bytes)}</span>
+      <span class="cl-badges">
+        <span class="badge state-${state}">${escapeHtml(t(`connections.state.${state}`))}</span>
+        <span class="badge proto">${escapeHtml(c.transport.toUpperCase())}</span>
+        ${protocols.map((p) => `<span class="badge proto proto-${escapeHtml(p)}">${escapeHtml(p.toUpperCase())}</span>`).join('')}
+        ${(c.retransmissions ?? 0) > 0 ? `<span class="badge warn" title="${escapeHtml(t('analysis.tcp.retransmission'))}">↻ ${c.retransmissions}</span>` : ''}
+      </span>
+    </div>`;
+  }
+}
+
+export function displayName(c: ConnectionInfo): string {
+  const host = c.domain ?? c.tlsServerName ?? c.server.address;
+  return c.server.port ? `${host}:${c.server.port}` : host;
+}
+
+/** "www.example.co.uk:443" → "example.co.uk" (good enough for grouping, not a public-suffix list). */
+export function baseDomain(name: string): string {
+  const host = name.replace(/:\d+$/, '');
+  if (/^[\d.]+$/.test(host) || host.includes(':')) return host;
+  const parts = host.split('.');
+  const twoLevel = parts.length > 2 && parts[parts.length - 2].length <= 3 && parts[parts.length - 1].length === 2;
+  return parts.slice(twoLevel ? -3 : -2).join('.');
+}
+
+/** Short state for the badge: open / handshake / closing / closed / reset / flow (UDP). */
+export function connectionState(c: ConnectionInfo): 'open' | 'handshake' | 'closing' | 'closed' | 'reset' | 'flow' {
+  if (c.transport !== 'tcp') return 'flow';
+  if (c.reset) return 'reset';
+  if (c.closed) return 'closed';
+  const states = [c.clientState, c.serverState];
+  if (states.some((s) => s && /Fin|Closing|LastAck|CloseWait|TimeWait/.test(s))) return 'closing';
+  if (states.some((s) => s && /Syn/.test(s))) return 'handshake';
+  return 'open';
+}

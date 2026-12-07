@@ -78,7 +78,9 @@
     "npcapMissing": "Npcap yok",
     "connected": "Bağlı",
     "disconnected": "Bağlantı koptu, yeniden deneniyor…",
-    "tracking": "{connections} bağlantı · {events} olay"
+    "tracking": "{connections} bağlantı · {events} olay",
+    "sampled": "{count} satır örneklendi",
+    "sampledHelp": "Yoğun trafikte arayüz akıcı kalsın diye bazı sıradan paketler listede gösterilmedi. Hepsi bellekte duruyor. El sıkışma, RST ve sorunlu paketler asla atlanmaz."
   },
   "npcap": {
     "notInstalled": {
@@ -493,5 +495,164 @@
       "windowUpdate": "Pencere güncellemesi",
       "keepAlive": "Canlı tutma"
     }
+  },
+  "tabs": {
+    "packets": "Paketler",
+    "arrows": "Ok diyagramı",
+    "onion": "Paket soğanı + Hex",
+    "charts": "Grafikler",
+    "map": "Harita",
+    "graph": "Ağ grafiği",
+    "analyses": "Analizler",
+    "later": "Bu görünüm Aşama {stage}'da geliyor."
+  },
+  "filter": {
+    "placeholder": "Filtre: dns · port:443 · host:google.com · event:retransmission",
+    "help": "Görüntüleme filtresi. Protokol (dns, tcp, udp, tls, quic, http, arp, icmp, dhcp, ipv4, ipv6), port:443, host:alanadı, ip:1.2.3.4, app:chrome, event:retransmission. Boşlukla VE, 'or' ile VEYA, '!' ile DEĞİL.",
+    "noMatch": "Filtreye uyan paket yok.",
+    "matching": "Filtre: {shown} / {total} paket",
+    "presets": {
+      "dns": "Sadece DNS",
+      "web": "Sadece web",
+      "tls": "Şifreli (TLS/QUIC)",
+      "problems": "Sorunlar",
+      "handshakes": "El sıkışmalar",
+      "title": "Hazır filtreler"
+    },
+    "errors": {
+      "dangling": "Eksik ifade: '{token}' sonrasında bir koşul bekleniyordu.",
+      "unknownWord": "Bilinmeyen kelime: '{token}'.",
+      "unknownKey": "Bilinmeyen anahtar: '{token}'. port:, host:, ip:, app:, event: kullanılabilir.",
+      "missingValue": "'{token}' için değer eksik.",
+      "badPort": "Geçersiz port: '{token}' (0–65535).",
+      "unknownEvent": "Bilinmeyen olay: '{token}'."
+    }
+  },
+  "theme": {
+    "toggle": "Tema: koyu / açık / sistem (Ctrl+Shift+L)",
+    "now": "Tema: {theme}"
+  },
+  "shortcuts": {
+    "title": "Klavye kısayolları",
+    "captureToggle": "Yakalamayı başlat / durdur",
+    "openFile": "Dosya aç",
+    "playPause": "Oynat / duraklat",
+    "stepBack": "Bir adım geri",
+    "stepForward": "Bir adım ileri",
+    "goLive": "Canlıya dön",
+    "focusFilter": "Filtre kutusuna git",
+    "clearFilter": "Filtreyi temizle / pencereyi kapat",
+    "tab1": "Paketler sekmesi",
+    "tab2": "Ok diyagramı sekmesi",
+    "tab3": "Paket soğanı + hex sekmesi",
+    "tab4": "Grafikler sekmesi",
+    "tab5": "Harita sekmesi",
+    "tab6": "Ağ grafiği sekmesi",
+    "tab7": "Analizler sekmesi",
+    "zoomIn": "Ok diyagramını yakınlaştır",
+    "zoomOut": "Ok diyagramını uzaklaştır",
+    "toggleTheme": "Tema değiştir (koyu / açık / sistem)",
+    "help": "Bu listeyi göster"
+  },
+  "connections": {
+    "title": "Bağlantılar",
+    "groupBy": "Grupla",
+    "group": {
+      "none": "Yok",
+      "app": "Uygulama",
+      "domain": "Alan adı"
+    },
+    "empty": "Henüz bağlantı yok.",
+    "unknownApp": "Bilinmeyen uygulama",
+    "more": "+{count} bağlantı daha (filtreyle daralt)",
+    "state": {
+      "open": "Açık",
+      "handshake": "El sıkışma",
+      "closing": "Kapanıyor",
+      "closed": "Kapandı",
+      "reset": "RST",
+      "flow": "Akış"
+    }
+  },
+  "arrows": {
+    "category": {
+      "handshake": "El sıkışma",
+      "data": "Veri",
+      "ack": "ACK",
+      "retransmission": "Yeniden gönderim",
+      "reset": "Kayıp / RST",
+      "fin": "FIN",
+      "dns": "DNS",
+      "tls": "TLS",
+      "other": "Diğer"
+    },
+    "pickConnection": "Soldaki listeden bir bağlantı seç; paketleri ders kitabındaki gibi oklarla burada görünür.",
+    "count": "{count} paket",
+    "midStream": "yakalama bağlantının ortasında başladı",
+    "beforePlayhead": "Oynatma imleci bu bağlantının ilk paketinden önce.",
+    "noEvents": "Bu bağlantı için henüz olay yok.",
+    "client": "İstemci",
+    "server": "Sunucu",
+    "summaryData": "{count} veri segmenti (aç)",
+    "summaryAck": "{count} ACK (aç)"
+  },
+  "events": {
+    "DnsQuery": "DNS sorgusu",
+    "DnsResponse": "DNS cevabı",
+    "TcpSyn": "SYN",
+    "TcpSynAck": "SYN-ACK",
+    "TcpHandshakeComplete": "El sıkışma tamam",
+    "TcpData": "Veri",
+    "TcpAck": "ACK",
+    "TcpDuplicateAck": "Yinelenen ACK",
+    "TcpRetransmission": "Yeniden gönderim",
+    "TcpZeroWindow": "Sıfır pencere",
+    "TcpWindowUpdate": "Pencere güncellemesi",
+    "TcpFin": "FIN",
+    "TcpReset": "RST",
+    "TcpConnectionClosed": "Bağlantı kapandı",
+    "TcpFastRetransmission": "Hızlı yeniden gönderim",
+    "TcpOutOfOrder": "Sıra dışı",
+    "TlsClientHello": "ClientHello",
+    "TlsServerHello": "ServerHello",
+    "QuicDetected": "QUIC",
+    "HttpRequest": "HTTP isteği",
+    "HttpResponse": "HTTP cevabı",
+    "ArpRequest": "ARP: kimde?",
+    "ArpReply": "ARP cevabı",
+    "IcmpEchoRequest": "Ping isteği",
+    "IcmpEchoReply": "Ping cevabı",
+    "IcmpTimeExceeded": "Süre aşıldı",
+    "IcmpDestinationUnreachable": "Hedefe ulaşılamıyor",
+    "IcmpOther": "ICMP",
+    "DhcpDiscover": "DHCP Discover",
+    "DhcpOffer": "DHCP Offer",
+    "DhcpRequest": "DHCP Request",
+    "DhcpAck": "DHCP Ack",
+    "DhcpOther": "DHCP",
+    "UdpDatagram": "UDP datagramı",
+    "RttSample": "RTT örneği",
+    "SuspiciousActivity": "Dikkat çeken etkinlik"
+  },
+  "onion": {
+    "pickPacket": "Paketler sekmesinden ya da ok diyagramından bir paket seç.",
+    "hint": "Bir alana tıkla: baytları hex görünümünde vurgulanır. Bir bayta tıkla: ait olduğu alan seçilir.",
+    "noBytes": "Bayt yok."
+  },
+  "explain": {
+    "title": "Bu ne demek?",
+    "empty": "Bir paket, alan, ok veya bağlantı seç; burada sade bir açıklaması çıkar.",
+    "why": "Neden önemli?",
+    "kurose": "Kurose & Ross §{section}",
+    "progressTitle": "Görev ve ders ilerlemesi",
+    "progressSoon": "Dersler, görevler ve rozetler Aşama 11–12'de burada görünecek."
+  },
+  "timeline": {
+    "stepBack": "Bir adım geri (←)",
+    "stepForward": "Bir adım ileri (→)",
+    "play": "Oynat (Boşluk)",
+    "pause": "Duraklat (Boşluk)",
+    "speed": "Oynatma hızı",
+    "live": "Canlıya dön"
   }
 }

@@ -78,7 +78,9 @@
     "npcapMissing": "No Npcap",
     "connected": "Connected",
     "disconnected": "Connection lost, retrying…",
-    "tracking": "{connections} connections · {events} events"
+    "tracking": "{connections} connections · {events} events",
+    "sampled": "{count} rows sampled",
+    "sampledHelp": "Under heavy traffic some ordinary packets were not shown so the UI stays fluid. All of them are in memory. Handshakes, resets and problem packets are never skipped."
   },
   "npcap": {
     "notInstalled": {
@@ -493,5 +495,164 @@
       "windowUpdate": "Window update",
       "keepAlive": "Keep-alive"
     }
+  },
+  "tabs": {
+    "packets": "Packets",
+    "arrows": "Arrow diagram",
+    "onion": "Packet onion + Hex",
+    "charts": "Charts",
+    "map": "Map",
+    "graph": "Network graph",
+    "analyses": "Analyses",
+    "later": "This view arrives in stage {stage}."
+  },
+  "filter": {
+    "placeholder": "Filter: dns · port:443 · host:google.com · event:retransmission",
+    "help": "Display filter. Protocol (dns, tcp, udp, tls, quic, http, arp, icmp, dhcp, ipv4, ipv6), port:443, host:domain, ip:1.2.3.4, app:chrome, event:retransmission. Space = AND, 'or' = OR, '!' = NOT.",
+    "noMatch": "No packet matches the filter.",
+    "matching": "Filter: {shown} / {total} packets",
+    "presets": {
+      "dns": "DNS only",
+      "web": "Web only",
+      "tls": "Encrypted (TLS/QUIC)",
+      "problems": "Problems",
+      "handshakes": "Handshakes",
+      "title": "Preset filters"
+    },
+    "errors": {
+      "dangling": "Incomplete expression: a condition was expected after '{token}'.",
+      "unknownWord": "Unknown word: '{token}'.",
+      "unknownKey": "Unknown key: '{token}'. Use port:, host:, ip:, app:, event:.",
+      "missingValue": "Missing value for '{token}'.",
+      "badPort": "Invalid port: '{token}' (0–65535).",
+      "unknownEvent": "Unknown event: '{token}'."
+    }
+  },
+  "theme": {
+    "toggle": "Theme: dark / light / system (Ctrl+Shift+L)",
+    "now": "Theme: {theme}"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "captureToggle": "Start / stop capture",
+    "openFile": "Open file",
+    "playPause": "Play / pause",
+    "stepBack": "Step back",
+    "stepForward": "Step forward",
+    "goLive": "Back to live",
+    "focusFilter": "Focus the filter",
+    "clearFilter": "Clear filter / close dialog",
+    "tab1": "Packets tab",
+    "tab2": "Arrow diagram tab",
+    "tab3": "Packet onion + hex tab",
+    "tab4": "Charts tab",
+    "tab5": "Map tab",
+    "tab6": "Network graph tab",
+    "tab7": "Analyses tab",
+    "zoomIn": "Zoom the arrow diagram in",
+    "zoomOut": "Zoom the arrow diagram out",
+    "toggleTheme": "Switch theme (dark / light / system)",
+    "help": "Show this list"
+  },
+  "connections": {
+    "title": "Connections",
+    "groupBy": "Group",
+    "group": {
+      "none": "None",
+      "app": "Application",
+      "domain": "Domain"
+    },
+    "empty": "No connections yet.",
+    "unknownApp": "Unknown application",
+    "more": "+{count} more connections (narrow with the filter)",
+    "state": {
+      "open": "Open",
+      "handshake": "Handshake",
+      "closing": "Closing",
+      "closed": "Closed",
+      "reset": "Reset",
+      "flow": "Flow"
+    }
+  },
+  "arrows": {
+    "category": {
+      "handshake": "Handshake",
+      "data": "Data",
+      "ack": "ACK",
+      "retransmission": "Retransmission",
+      "reset": "Loss / RST",
+      "fin": "FIN",
+      "dns": "DNS",
+      "tls": "TLS",
+      "other": "Other"
+    },
+    "pickConnection": "Pick a connection on the left; its packets appear here as arrows, like in the textbook.",
+    "count": "{count} packets",
+    "midStream": "capture started mid-connection",
+    "beforePlayhead": "The playhead is before this connection's first packet.",
+    "noEvents": "No events for this connection yet.",
+    "client": "Client",
+    "server": "Server",
+    "summaryData": "{count} data segments (expand)",
+    "summaryAck": "{count} ACKs (expand)"
+  },
+  "events": {
+    "DnsQuery": "DNS query",
+    "DnsResponse": "DNS response",
+    "TcpSyn": "SYN",
+    "TcpSynAck": "SYN-ACK",
+    "TcpHandshakeComplete": "Handshake complete",
+    "TcpData": "Data",
+    "TcpAck": "ACK",
+    "TcpDuplicateAck": "Duplicate ACK",
+    "TcpRetransmission": "Retransmission",
+    "TcpZeroWindow": "Zero window",
+    "TcpWindowUpdate": "Window update",
+    "TcpFin": "FIN",
+    "TcpReset": "RST",
+    "TcpConnectionClosed": "Connection closed",
+    "TcpFastRetransmission": "Fast retransmission",
+    "TcpOutOfOrder": "Out of order",
+    "TlsClientHello": "ClientHello",
+    "TlsServerHello": "ServerHello",
+    "QuicDetected": "QUIC",
+    "HttpRequest": "HTTP request",
+    "HttpResponse": "HTTP response",
+    "ArpRequest": "ARP: who has?",
+    "ArpReply": "ARP reply",
+    "IcmpEchoRequest": "Ping request",
+    "IcmpEchoReply": "Ping reply",
+    "IcmpTimeExceeded": "Time exceeded",
+    "IcmpDestinationUnreachable": "Destination unreachable",
+    "IcmpOther": "ICMP",
+    "DhcpDiscover": "DHCP Discover",
+    "DhcpOffer": "DHCP Offer",
+    "DhcpRequest": "DHCP Request",
+    "DhcpAck": "DHCP Ack",
+    "DhcpOther": "DHCP",
+    "UdpDatagram": "UDP datagram",
+    "RttSample": "RTT sample",
+    "SuspiciousActivity": "Notable activity"
+  },
+  "onion": {
+    "pickPacket": "Pick a packet in the packet list or the arrow diagram.",
+    "hint": "Click a field to highlight its bytes in the hex view. Click a byte to select its field.",
+    "noBytes": "No bytes."
+  },
+  "explain": {
+    "title": "What does this mean?",
+    "empty": "Select a packet, field, arrow or connection to see a plain explanation here.",
+    "why": "Why it matters:",
+    "kurose": "Kurose & Ross §{section}",
+    "progressTitle": "Quests and lesson progress",
+    "progressSoon": "Lessons, quests and badges will appear here in stages 11–12."
+  },
+  "timeline": {
+    "stepBack": "Step back (←)",
+    "stepForward": "Step forward (→)",
+    "play": "Play (Space)",
+    "pause": "Pause (Space)",
+    "speed": "Playback speed",
+    "live": "Back to live"
   }
 }

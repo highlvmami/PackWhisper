@@ -1,15 +1,26 @@
-// PackWhisper web UI — stage 1: interface picker, live capture, file open, packet list.
+// PackWhisper web UI. Stage 1: interface picker, live capture, file open, packet list.
+// Stage 4: window layout (connections | tabbed views | "Bu ne demek?"), arrow diagram (C1),
+// packet onion + hex (C2, C9), display filter (G1), timeline (G2), theme (G3), shortcuts (G6).
 import './styles/app.css';
 import { api, ApiError, uploadCaptureFile } from './api';
 import { connectLive } from './live';
 import { onLanguageChange, setLanguage, t } from './i18n';
 import { escapeHtml, formatBytes, formatNumber } from './format';
 import { PacketList } from './views/packetList';
-import { renderPacketDetail } from './views/packetDetail';
+import { ConnectionList } from './views/connectionList';
+import { ArrowDiagram } from './views/arrowDiagram';
+import { OnionView } from './views/onionView';
+import { renderExplainPanel, type ExplainSubject } from './views/explainPanel';
+import { Timeline } from './views/timeline';
+import { openShortcutsDialog } from './views/shortcutsDialog';
+import { SessionStore } from './store';
+import { Playback } from './playback';
+import { connectionTarget, parseFilter, PRESET_FILTERS, rowTarget, type FilterTarget } from './filter';
+import { matchShortcut } from './shortcuts';
 import { renderNpcapBanner } from './views/npcapBanner';
 import { openSettingsDialog } from './views/settingsDialog';
 import { renderUpdateDialog } from './views/updateDialog';
-import type { AppInfo, AppSettings, CaptureInterface, NpcapStatus, SessionStatus, UpdateStatus } from './types';
+import type { AppInfo, AppSettings, CaptureInterface, NpcapStatus, PacketDetail, SessionStatus, UpdateStatus } from './types';
 
 interface State {
   app: AppInfo | null;
@@ -25,7 +36,19 @@ interface State {
   upload: { name: string; abort: () => void; fraction: number } | null;
   update: UpdateStatus | null;
   message: { text: string; kind: 'info' | 'error' } | null;
+  tab: Tab;
+  selectedConnection: string | null;
+  selectedPacket: number | null;
+  packet: PacketDetail | null;
+  filterText: string;
+  filter: ((t: FilterTarget) => boolean) | null;
+  explain: ExplainSubject | null;
 }
+
+const TABS = ['packets', 'arrows', 'onion', 'charts', 'map', 'graph', 'analyses'] as const;
+type Tab = (typeof TABS)[number];
+/** Tabs whose content arrives in later stages (C3–C8 in stage 6, F/N in stage 7). */
+const LATER: Partial<Record<Tab, string>> = { charts: '6', map: '6', graph: '6', analyses: '7' };
 
 const state: State = {
   app: null,
@@ -41,6 +64,13 @@ const state: State = {
   upload: null,
   update: null,
   message: null,
+  tab: 'packets',
+  selectedConnection: null,
+  selectedPacket: null,
+  packet: null,
+  filterText: '',
+  filter: null,
+  explain: null,
 };
 
 const MODES = ['live', 'file', 'lab', 'tools', 'learn', 'demo'] as const;
@@ -59,19 +89,38 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <button type="button" data-open class="ghost"></button>
       <input type="file" data-file accept=".pcap,.pcapng,.cap" hidden />
     </div>
-    <input class="filter" data-filter disabled />
+    <div class="filter-box">
+      <input class="filter" data-filter spellcheck="false" autocomplete="off" />
+      <select class="filter-presets" data-presets></select>
+    </div>
+    <button type="button" class="ghost icon" data-theme-toggle><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    <button type="button" class="ghost icon" data-help>?</button>
     <button type="button" class="ghost icon" data-settings aria-label="settings">⚙</button>
   </header>
   <section class="banner" data-npcap hidden></section>
   <div class="message" data-message hidden></div>
   <main class="workspace">
-    <section class="list-host" data-list></section>
-    <section class="detail" data-detail hidden></section>
+    <aside class="left-panel" data-connections></aside>
+    <section class="center">
+      <nav class="tabs" data-tabs role="tablist"></nav>
+      <div class="tab-pages">
+        <section class="tab-page list-host" data-page="packets" data-list></section>
+        <section class="tab-page" data-page="arrows" data-arrows hidden></section>
+        <section class="tab-page" data-page="onion" data-onion hidden></section>
+        <section class="tab-page later" data-page="charts" hidden></section>
+        <section class="tab-page later" data-page="map" hidden></section>
+        <section class="tab-page later" data-page="graph" hidden></section>
+        <section class="tab-page later" data-page="analyses" hidden></section>
+      </div>
+    </section>
+    <aside class="right-panel" data-explain></aside>
   </main>
+  <section class="timeline-host" data-timeline></section>
   <div class="drop-overlay" data-drop hidden></div>
   <div class="upload" data-upload hidden></div>
   <footer class="statusbar" data-status></footer>
   <dialog data-dialog></dialog>
+  <dialog data-help-dialog></dialog>
   <dialog data-update-dialog class="update-dialog"></dialog>`;
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -86,18 +135,39 @@ const ui = {
   open: $<HTMLButtonElement>('[data-open]'),
   file: $<HTMLInputElement>('[data-file]'),
   filter: $<HTMLInputElement>('[data-filter]'),
+  presets: $<HTMLSelectElement>('[data-presets]'),
+  themeToggle: $<HTMLButtonElement>('[data-theme-toggle]'),
+  help: $<HTMLButtonElement>('[data-help]'),
   settings: $<HTMLButtonElement>('[data-settings]'),
   npcap: $('[data-npcap]'),
   message: $('[data-message]'),
-  detail: $('[data-detail]'),
+  tabs: $('[data-tabs]'),
+  explain: $('[data-explain]'),
   drop: $('[data-drop]'),
   upload: $('[data-upload]'),
   status: $('[data-status]'),
   dialog: $<HTMLDialogElement>('[data-dialog]'),
+  helpDialog: $<HTMLDialogElement>('[data-help-dialog]'),
   updateDialog: $<HTMLDialogElement>('[data-update-dialog]'),
 };
 
-const list = new PacketList($('[data-list]'), 5000, (n) => void showDetail(n));
+const store = new SessionStore();
+const playback = new Playback();
+const list = new PacketList($('[data-list]'), 5000, (n) => void selectPacket(n, 'list'));
+const connections = new ConnectionList($('[data-connections]'), (key) => void selectConnection(key));
+const arrows = new ArrowDiagram($('[data-arrows]'), {
+  onSelect: (arrow) => {
+    setExplain({ kind: 'arrow', arrow });
+    void selectPacket(arrow.packet, 'arrows');
+  },
+});
+const onion = new OnionView($('[data-onion]'), {
+  onField: (ref, layer) => setExplain({ kind: 'field', field: ref.field, layer }),
+  onLayer: (layer) => setExplain({ kind: 'layer', layer }),
+});
+const timeline = new Timeline($('[data-timeline]'), playback, () =>
+  state.selectedConnection && state.tab === 'arrows' ? arrows.times() : store.packetTimes);
+timeline.setTimes(() => store.packetTimes);
 
 // ---------- rendering ----------
 
@@ -109,7 +179,22 @@ function renderStatic(): void {
   }).join('');
   ui.open.textContent = t('file.open');
   ui.refresh.title = t('capture.refresh');
-  ui.filter.placeholder = 'dns · port:443 · host:example.com';
+  ui.filter.placeholder = t('filter.placeholder');
+  ui.filter.title = t('filter.help');
+  ui.presets.innerHTML = `<option value="">${escapeHtml(t('filter.presets.title'))}</option>` + PRESET_FILTERS.map(
+    (p) => `<option value="${escapeHtml(p.filter)}">${escapeHtml(t(`filter.presets.${p.id}`))} — ${escapeHtml(p.filter)}</option>`,
+  ).join('');
+  ui.themeToggle.title = t('theme.toggle');
+  ui.help.title = t('shortcuts.title');
+  renderTabs();
+  for (const [tab, stage] of Object.entries(LATER)) {
+    $(`[data-page="${tab}"]`).innerHTML = `<div class="empty">${escapeHtml(t('tabs.later', { stage: stage! }))}</div>`;
+  }
+  connections.retranslate();
+  arrows.retranslate();
+  onion.retranslate();
+  timeline.retranslate();
+  renderExplainPanel(ui.explain, state.explain);
   ui.drop.textContent = t('file.drop');
   renderInterfaces();
   renderControls();
@@ -167,6 +252,7 @@ function renderStatus(): void {
     `<span>${escapeHtml(t('status.tracking', { connections: formatNumber(s?.connections ?? 0), events: formatNumber(s?.events ?? 0) }))}</span>`,
     `<span>${escapeHtml(t('status.memory', { mb: formatNumber((s?.managedMemoryBytes ?? 0) / 1048576) }))}</span>`,
   ];
+  if (store.skippedRows > 0) parts.push(`<span class="warn" title="${escapeHtml(t('status.sampledHelp'))}">${escapeHtml(t('status.sampled', { count: formatNumber(store.skippedRows) }))}</span>`);
   if (s && s.dropped > 0) parts.push(`<span class="warn">${escapeHtml(t('status.dropped', { count: formatNumber(s.dropped) }))}</span>`);
   parts.push('<span class="spacer"></span>');
   parts.push(
@@ -250,13 +336,23 @@ async function loadInterfaces(): Promise<void> {
 /** Packet numbers restart in every session: a new session id means a fresh list. */
 function switchSession(id: string | null): void {
   if (id === null || id === state.sessionId) return;
-  if (state.sessionId !== null) resetForNewSession();
+  if (state.sessionId !== null) resetForNewSession(id);
+  else store.reset(id);
   state.sessionId = id;
 }
 
-function resetForNewSession(): void {
+function resetForNewSession(id: string | null = null): void {
   list.clear();
-  ui.detail.hidden = true;
+  store.reset(id);
+  playback.reset();
+  state.selectedConnection = null;
+  state.selectedPacket = null;
+  state.packet = null;
+  connections.select(null, false);
+  connections.set([]);
+  arrows.setConnection(null, []);
+  onion.show(null);
+  setExplain(null);
 }
 
 async function startLive(): Promise<void> {
@@ -284,6 +380,8 @@ async function openFile(file: File): Promise<void> {
     const status = await upload.done;
     state.session = status;
     showMessage(t('file.done', { name: file.name, count: formatNumber(status.packets) }));
+    // The live batches may still be in flight: load the final connection list once.
+    store.upsertConnections(await api.connections());
     if (status.truncated) showMessage(t('file.truncated'), 'error');
   } catch (error) {
     if (error instanceof ApiError && error.status === 499) showMessage(t('file.cancelled'));
@@ -296,13 +394,88 @@ async function openFile(file: File): Promise<void> {
   }
 }
 
-async function showDetail(n: number): Promise<void> {
+// ---------- selection, tabs, filter ----------
+
+function renderTabs(): void {
+  ui.tabs.innerHTML = TABS.map(
+    (tab, i) => `<button type="button" role="tab" class="tab ${tab === state.tab ? 'active' : ''}" data-tab="${tab}" aria-selected="${tab === state.tab}"
+      title="Ctrl+${i + 1}">${escapeHtml(t(`tabs.${tab}`))}</button>`,
+  ).join('');
+}
+
+function showTab(tab: Tab): void {
+  state.tab = tab;
+  renderTabs();
+  document.querySelectorAll<HTMLElement>('[data-page]').forEach((page) => { page.hidden = page.dataset.page !== tab; });
+}
+
+function setExplain(subject: ExplainSubject | null): void {
+  state.explain = subject;
+  renderExplainPanel(ui.explain, subject);
+}
+
+/** Shows packet `n` in the onion/hex view; `from` says which view the click came from. */
+async function selectPacket(n: number, from: 'list' | 'arrows' | 'timeline'): Promise<void> {
+  state.selectedPacket = n;
+  if (from !== 'list') list.reveal(n);
+  if (from !== 'arrows') arrows.selectPacket(n);
+  const row = list.row(n);
   try {
     const packet = await api.packet(n);
-    renderPacketDetail(ui.detail, packet, () => { ui.detail.hidden = true; });
+    if (state.selectedPacket !== n) return;
+    state.packet = packet;
+    onion.show(packet, row?.notes ?? []);
+    if (from !== 'arrows') setExplain({ kind: 'packet', row: row ?? { proto: packet.layers.at(-1)?.displayName ?? '', notes: [] }, layers: packet.layers });
+    // Picking a packet in the list selects its connection for the arrow diagram too.
+    if (from === 'list' && row?.conn && row.conn !== state.selectedConnection) void selectConnection(row.conn, false);
   } catch (error) {
     showError(error);
   }
+}
+
+async function selectConnection(key: string, switchTab = true): Promise<void> {
+  state.selectedConnection = key;
+  connections.select(key, false);
+  const info = store.connections.get(key);
+  if (info) setExplain({ kind: 'connection', connection: info });
+  if (switchTab && state.tab !== 'arrows') showTab('arrows');
+  arrows.setConnection(info ?? null, store.events.get(key) ?? []);
+  // Live batches can be sampled under load (H1): fetch the complete event list once.
+  try {
+    const events = await api.events(key);
+    if (state.selectedConnection !== key) return;
+    store.setConnectionEvents(key, events);
+  } catch (error) {
+    showError(error);
+  }
+}
+
+function applyFilter(text: string): void {
+  state.filterText = text;
+  const parsed = parseFilter(text);
+  ui.filter.classList.toggle('invalid', !parsed.ok);
+  ui.filter.classList.toggle('active', parsed.ok && !parsed.empty);
+  if (!parsed.ok) {
+    ui.filter.title = `${t(parsed.error, { token: parsed.token })} — ${t('filter.help')}`;
+    return;
+  }
+  ui.filter.title = t('filter.help');
+  state.filter = parsed.empty ? null : parsed.test;
+  const test = parsed.test;
+  list.setFilter(parsed.empty ? null : (row) => test(rowTarget(row)));
+  renderConnections();
+}
+
+function renderConnections(): void {
+  const all = [...store.connections.values()];
+  const filter = state.filter;
+  connections.set(filter ? all.filter((c) => filter(connectionTarget(c))) : all);
+}
+
+function syncPlayhead(): void {
+  const replaying = !playback.following;
+  list.setPlayhead(replaying ? playback.position : null);
+  arrows.setPlayhead(playback.position, playback.following);
 }
 
 // ---------- wiring ----------
@@ -331,6 +504,96 @@ ui.file.addEventListener('change', () => {
 ui.settings.addEventListener('click', () => {
   if (state.settings) void openSettingsDialog(ui.dialog, state.settings, onSettingsChanged, onUpdateStatus);
 });
+
+ui.tabs.addEventListener('click', (e) => {
+  const button = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]');
+  if (button) showTab(button.dataset.tab as Tab);
+});
+let filterTimer: number | undefined;
+ui.filter.addEventListener('input', () => {
+  clearTimeout(filterTimer);
+  filterTimer = window.setTimeout(() => applyFilter(ui.filter.value), 150);
+});
+ui.presets.addEventListener('change', () => {
+  ui.filter.value = ui.presets.value;
+  ui.presets.value = '';
+  applyFilter(ui.filter.value);
+});
+ui.themeToggle.addEventListener('click', () => void toggleTheme());
+ui.help.addEventListener('click', () => openShortcutsDialog(ui.helpDialog));
+
+store.onChange((what) => {
+  if (what === 'connections' || what === 'reset') renderConnections();
+  if ((what === 'events' || what === 'connections') && state.selectedConnection) {
+    arrows.setConnection(store.connections.get(state.selectedConnection) ?? null, store.events.get(state.selectedConnection) ?? []);
+  }
+});
+playback.onChange(syncPlayhead);
+let lastStepPacket: number | null = null;
+playback.onChange(() => {
+  // Stepping/scrubbing selects the packet at the playhead so the onion follows along.
+  if (playback.following || playback.playing) return;
+  const row = list.rowAt(playback.position);
+  if (row && row.n !== lastStepPacket) {
+    lastStepPacket = row.n;
+    void selectPacket(row.n, 'timeline');
+  }
+});
+const frame = () => {
+  playback.tick();
+  requestAnimationFrame(frame);
+};
+requestAnimationFrame(frame);
+
+// G6 — keyboard shortcuts.
+window.addEventListener('keydown', (e) => {
+  const target = e.target as HTMLElement;
+  const typing = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement;
+  if (document.querySelector('dialog[open]') && e.key !== 'Escape') return;
+  const action = matchShortcut(e, typing);
+  if (!action) return;
+  // Arrow keys inside the packet/connection lists move the selection instead.
+  if ((action === 'stepBack' || action === 'stepForward') && target.closest('.pl-viewport, .cl-body')) return;
+  e.preventDefault();
+  switch (action) {
+    case 'captureToggle': {
+      const running = state.session?.state === 'running' || state.session?.state === 'paused';
+      if (running) ui.stop.click();
+      else if (!ui.start.disabled) ui.start.click();
+      break;
+    }
+    case 'openFile': ui.open.click(); break;
+    case 'playPause': playback.toggle(); break;
+    case 'stepBack': timeline.stepBack(); break;
+    case 'stepForward': timeline.stepForward(); break;
+    case 'goLive': playback.goLive(); break;
+    case 'focusFilter': ui.filter.focus(); ui.filter.select(); break;
+    case 'clearFilter':
+      if (target === ui.filter || state.filterText) { ui.filter.value = ''; applyFilter(''); ui.filter.blur(); }
+      break;
+    case 'zoomIn': arrows.zoom(1); break;
+    case 'zoomOut': arrows.zoom(-1); break;
+    case 'toggleTheme': void toggleTheme(); break;
+    case 'help': openShortcutsDialog(ui.helpDialog); break;
+    default: {
+      const index = Number(action.slice(3)) - 1;
+      if (TABS[index]) showTab(TABS[index]);
+    }
+  }
+});
+
+/** G3: dark → light → follow the system → dark. Saved like every other setting. */
+async function toggleTheme(): Promise<void> {
+  if (!state.settings) return;
+  const order = ['dark', 'light', 'system'] as const;
+  const next = order[(order.indexOf(state.settings.theme) + 1) % order.length];
+  try {
+    onSettingsChanged(await api.saveSettings({ ...state.settings, theme: next }));
+    showMessage(t('theme.now', { theme: t(`settings.themes.${next}`) }));
+  } catch (error) {
+    showError(error);
+  }
+}
 
 // Drag-and-drop anywhere in the window (A2).
 let dragDepth = 0;
@@ -389,7 +652,11 @@ async function boot(): Promise<void> {
     if (current.packets > 0) {
       const limit = Math.min(state.settings?.uiPacketListLimit ?? 5000, 5000);
       list.total = current.packets;
-      list.append(await api.packets(Math.max(1, current.packets - limit + 1), limit));
+      const rows = await api.packets(Math.max(1, current.packets - limit + 1), limit);
+      list.append(rows);
+      store.addRows(rows);
+      if (rows.length) { playback.extend(rows[0].t); playback.extend(rows[rows.length - 1].t); }
+      store.upsertConnections(await api.connections());
     }
     renderControls();
     renderStatus();
@@ -401,11 +668,26 @@ async function boot(): Promise<void> {
     onPackets: (batch) => {
       switchSession(batch.sessionId);
       list.append(batch.rows);
+      store.addRows(batch.rows, batch.skipped ?? 0);
+      const last = batch.rows[batch.rows.length - 1];
+      if (batch.rows.length) {
+        playback.extend(batch.rows[0].t);
+        playback.extend(last.t);
+      }
+    },
+    onEvents: (batch) => {
+      switchSession(batch.sessionId);
+      store.addEvents(batch.events, batch.skipped ?? 0);
+    },
+    onConnections: (batch) => {
+      switchSession(batch.sessionId);
+      store.upsertConnections(batch.connections);
     },
     onStatus: (status) => {
       switchSession(status.id);
       state.session = status;
       list.total = status.packets;
+      timeline.setLive(status.sourceKind === 'live' && (status.state === 'running' || status.state === 'paused'));
       if (status.state === 'failed' && status.errorCode) showMessage(t(status.errorCode, { detail: status.errorDetail ?? '' }), 'error');
       renderControls();
       renderStatus();

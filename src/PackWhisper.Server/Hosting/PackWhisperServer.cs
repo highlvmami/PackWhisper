@@ -43,6 +43,13 @@ public sealed class PackWhisperServer : IAsyncDisposable
 
     public IServiceProvider Services => _app.Services;
 
+    /// <summary>JSON settings shared by the REST API and the SignalR hub.</summary>
+    public static void ConfigureJson(System.Text.Json.JsonSerializerOptions options)
+    {
+        options.Converters.Add(new JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));
+        options.Converters.Add(new IpAddressJsonConverter());
+    }
+
     public static async Task<PackWhisperServer> StartAsync(ServerOptions options, Serilog.ILogger? logger = null,
         CancellationToken cancellationToken = default)
     {
@@ -58,13 +65,9 @@ public sealed class PackWhisperServer : IAsyncDisposable
         // Section 2: loopback only — the server is unreachable from other machines.
         builder.WebHost.ConfigureKestrel(k => k.Listen(IPAddress.Loopback, options.Port));
 
-        builder.Services.ConfigureHttpJsonOptions(json =>
-        {
-            json.SerializerOptions.Converters.Add(new JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));
-            json.SerializerOptions.Converters.Add(new IpAddressJsonConverter());
-        });
-        builder.Services.AddSignalR().AddJsonProtocol(json =>
-            json.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase)));
+        // REST and SignalR must serialize the same way: events carry IP addresses (ARP, DHCP ...).
+        builder.Services.ConfigureHttpJsonOptions(json => ConfigureJson(json.SerializerOptions));
+        builder.Services.AddSignalR().AddJsonProtocol(json => ConfigureJson(json.PayloadSerializerOptions));
 
         var token = new AccessToken(options.AccessToken);
         var settingsStore = options.InMemoryDatabase

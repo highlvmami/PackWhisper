@@ -11,9 +11,10 @@ anlaşılır hale getirmeyi hedefler: protokolleri katman katman açıklar, TCP 
 kontrolü/yönlendirme/NAT gibi konuları simülasyonlarla öğretir, yerleşik ağ araçları,
 görevler, mini CTF ve hoca modu içerir.
 
-> **Durum:** Aşama 3 / 14 — protokol çözümleme ve bağlantı takibi. Tam yol haritası aşağıda.
+> **Durum:** Aşama 4 / 14 — ana arayüz ve temel görselleştirme. Tam yol haritası aşağıda.
 
 ## İçindekiler
+- [Aşama 4'te neler var](#aşama-4te-neler-var)
 - [Aşama 3'te neler var](#aşama-3te-neler-var)
 - [Aşama 2'de neler var](#aşama-2de-neler-var)
 - [Aşama 1'de neler var](#aşama-1de-neler-var)
@@ -24,6 +25,24 @@ görevler, mini CTF ve hoca modu içerir.
 - [Bilinen sınırlamalar](#bilinen-sınırlamalar)
 - [Yol haritası](#yol-haritası)
 - [Lisanslar](#lisanslar)
+
+## Aşama 4'te neler var
+
+| ID | Özellik | Durum |
+|---|---|---|
+| — | Pencere düzeni: üst çubuk, sol bağlantı listesi, sekmeli orta alan, sağda "Bu ne demek?", altta zaman çizelgesi, durum çubuğu | ✅ |
+| — | Bağlantı listesi: alan adı veya IP:port, durum rozeti, protokol rozetleri, veri miktarı, uygulamaya / alan adına göre gruplama | ✅ (uygulama adı A5 ile Aşama 5'te) |
+| H1 | Sunucu paketleri, olayları ve değişen bağlantıları 50 ms gruplar hâlinde gönderir; saniyede 10.000 satırın üstünde sıradan paketleri örnekler, el sıkışma/RST/sorunlu paketleri asla atlamaz | ✅ (5.000 paket/sn ölçümü Aşama 14'te) |
+| C1 | Animasyonlu ok diyagramı: istemci/sunucu çizgileri, `SYN seq=0`, `ACK ack=1`, `[Yeniden gönderim]` etiketleri, spec renkleri, uzun veri dizilerini özetleme/açma, yakınlaştırma | ✅ |
+| C2 | Paket soğanı: iç içe renkli katman kutuları, her alanın adı, değeri, kısa açıklaması ve Kurose bölümü | ✅ |
+| C9 | Hex görünümü, C2 ile çift yönlü vurgulama | ✅ |
+| G1 | Görüntüleme filtresi: `dns`, `port:443`, `host:google.com`, `ip:`, `app:`, `event:retransmission`, `!`, `or`; hazır filtreler; hatalı ifadede açıklama | ✅ |
+| G2 | Oynat/duraklat, 0,25x–2x, ileri/geri adım, sürüklenebilir zaman ekseni (paket yoğunluğu histogramı), "canlıya dön" | ✅ |
+| G3 | Koyu (varsayılan) / açık / sistemi takip et, üst çubuktan tek tıkla | ✅ |
+| G6 | Klavye kısayolları ve `?` listesi | ✅ |
+| E1 | "Bu ne demek?" paneli; içerik `content/explain/tr.json` ve `en.json` içinde | ✅ |
+
+Grafikler, Harita, Ağ grafiği ve Analizler sekmeleri şimdilik "Aşama 6/7'de geliyor" yazar.
 
 ## Aşama 3'te neler var
 
@@ -157,11 +176,11 @@ dosyalar değişir (`scripts/make_icon.py` .ico dosyasını yeniden üretir).
 
 ```powershell
 dotnet test                     # Core, Dissectors, Capture, Server, Deployment, Simulation, Tools
-cd frontend; npm test           # Vitest: biçimlendirme, i18n, hex dökümü
+cd frontend; npm test           # Vitest: biçimlendirme, i18n, filtre, ok diyagramı, soğan/hex, oynatma, kısayollar
 python scripts/fixtures/make_fixtures.py   # tests/fixtures dosyalarını yeniden üretir
 ```
 
-Aşama 3 sonunda: **174 .NET testi** ve **13 Vitest testi** geçiyor. Önemli olanlar:
+Aşama 4 sonunda: **179 .NET testi** ve **43 Vitest testi** geçiyor (filtre, ok diyagramı, soğan↔hex eşlemesi, oynatma, kısayollar, açıklama içeriğinin iki dilde eksiksizliği, H1 örnekleme). Önemli olanlar:
 - `ConnectionTrackingTests` — el sıkışma ve dört yönlü kapanış durumları, eşzamanlı kapanış, RST, yeniden gönderim, 3 yinelenen ACK + hızlı yeniden gönderim, sıra dışı segment, sıfır pencere, RTT istatistikleri, bölünmüş TLS ClientHello, HTTP birleştirme, DNS → alan adı.
 - `ProtocolMixFixtureTests` — `protocol-mix.pcap` içindeki tüm protokollerin olaylarını uçtan uca doğrular.
 - `CaptureFileTests.Pcap_handshake_shows_syn_synack_ack_in_order` — kabul kriterinin otomatik hali.
@@ -182,6 +201,7 @@ Fixture'lar belgeleme için ayrılmış adres aralıklarını (192.0.2.0/24, 198
 - QUIC'te el sıkışmanın ayrıntıları (SNI dahil) şifreli Initial paketinde olduğu için şimdilik yalnızca sürüm gösterilir.
 - Duraklatma canlı yakalamada paketleri atar (sayısı durum çubuğunda gösterilir); dosya okumada hiçbir şey kaybolmaz.
 - Bellek sınırı (halka tampon, A6) Aşama 5'te; şimdilik uzun yakalamalar belleği büyütür.
+- Çok yoğun trafikte (saniyede 10.000 paketin üstü) listede sıradan paketler örneklenir; durum çubuğu kaç satırın atlandığını gösterir.
 - Paket listesi arayüzde son 5.000 satırı tutar (ayarlanabilir); tüm paketler sunucu belleğinde durur.
 - Npcap'in asgari sürümü şimdilik 1.70; sürümler `manifest.json` içindeki `npcap.minVersion` ile duyurulur.
 
@@ -189,7 +209,7 @@ Fixture'lar belgeleme için ayrılmış adres aralıklarını (192.0.2.0/24, 198
 1. ✅ İskelet ve yakalama
 2. ✅ Güncelleme ve kurulum altyapısı (GitHub Actions, manifest, Updater, WPF kurulum sihirbazı, portable ZIP)
 3. ✅ Protokol çözümleme (B1–B10)
-4. Ana arayüz ve temel görselleştirme (C1, C2, C9, G1–G3, G6, E1, H1)
+4. ✅ Ana arayüz ve temel görselleştirme (C1, C2, C9, G1–G3, G6, E1, H1)
 5. Yakalama ileri özellikleri (A3–A6, G4)
 6. Grafikler ve harita (C3–C8, G5, H6)
 7. Analizler (F1–F5, N1–N5)

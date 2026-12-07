@@ -44,8 +44,14 @@ public sealed record PacketDetailDto(long N, double T, int CapturedLength, int O
         p.Raw.CapturedLength, p.Raw.OriginalLength, p.Raw.LinkType.ToString(), p.Layers, Convert.ToBase64String(p.Raw.Data));
 }
 
-/// <summary>SignalR "packets" message: rows of one session.</summary>
-public sealed record PacketBatchDto(Guid SessionId, IReadOnlyList<PacketRowDto> Rows);
+/// <summary>SignalR "packets" message: rows of one session. <see cref="Skipped"/> rows were sampled away (H1).</summary>
+public sealed record PacketBatchDto(Guid SessionId, IReadOnlyList<PacketRowDto> Rows, int Skipped = 0);
+
+/// <summary>SignalR "events" message: NetEvents of one session (H1 sampled).</summary>
+public sealed record EventBatchDto(Guid SessionId, IReadOnlyList<EventDto> Events, int Skipped = 0);
+
+/// <summary>SignalR "connections" message: connections that changed during the last batch.</summary>
+public sealed record ConnectionBatchDto(Guid SessionId, IReadOnlyList<ConnectionDto> Connections);
 
 public sealed record SessionStatusDto(
     Guid? Id,

@@ -23,6 +23,8 @@ public sealed class SessionManager : IAsyncDisposable
     private readonly SemaphoreSlim _switchLock = new(1, 1);
     private readonly Channel<OutboundPacket> _outbound = Channel.CreateBounded<OutboundPacket>(
         new BoundedChannelOptions(200_000) { SingleReader = true, FullMode = BoundedChannelFullMode.DropOldest });
+    private readonly Channel<OutboundEvents> _outboundEvents = Channel.CreateBounded<OutboundEvents>(
+        new BoundedChannelOptions(50_000) { SingleReader = true, FullMode = BoundedChannelFullMode.DropOldest });
     private CaptureSession? _current;
     private RateMeter _rate = new();
 
@@ -40,6 +42,9 @@ public sealed class SessionManager : IAsyncDisposable
 
     /// <summary>Packets waiting to be pushed to the UI.</summary>
     public ChannelReader<OutboundPacket> Outbound => _outbound.Reader;
+
+    /// <summary>NetEvents waiting to be pushed to the UI (H1 batches them with the packets).</summary>
+    public ChannelReader<OutboundEvents> OutboundEvents => _outboundEvents.Reader;
 
     public event Action? StatusChanged;
 
@@ -82,6 +87,7 @@ public sealed class SessionManager : IAsyncDisposable
             var session = new CaptureSession(source, _pipeline,
                 id => new NetEventEngine(id, local ?? new LocalAddressPolicy(), _catalog.EnabledStreamAnalyzers));
             session.PacketDecoded += (s, packet) => _outbound.Writer.TryWrite(new OutboundPacket(s.Id, packet));
+            session.EventsProduced += (s, events) => _outboundEvents.Writer.TryWrite(new OutboundEvents(s.Id, events));
             session.StateChanged += (s, state) =>
             {
                 if (state == SessionState.Failed)
@@ -187,3 +193,6 @@ public sealed class SessionManager : IAsyncDisposable
 
 /// <summary>A decoded packet tagged with its session, so the UI never mixes two sessions.</summary>
 public readonly record struct OutboundPacket(Guid SessionId, PacketInfo Packet);
+
+/// <summary>NetEvents of one packet, tagged with their session.</summary>
+public sealed record OutboundEvents(Guid SessionId, IReadOnlyList<PackWhisper.Plugin.Abstractions.NetEvent> Events);

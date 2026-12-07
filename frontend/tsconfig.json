@@ -19,6 +19,9 @@
       "vite/client"
     ],
     "paths": {
+      "@explain/*": [
+        "../content/explain/*"
+      ],
       "@i18n/*": [
         "../content/i18n/*"
       ]
@@ -27,6 +30,7 @@
   "include": [
     "src",
     "test",
-    "../content/i18n/*.json"
+    "../content/i18n/*.json",
+    "../content/explain/*.json"
   ]
 }

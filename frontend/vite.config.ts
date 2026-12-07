@@ -10,6 +10,8 @@ export default defineConfig({
     alias: {
       // Single source of truth for all visible texts (E5): content/i18n/*.json
       '@i18n': fileURLToPath(new URL('../content/i18n', import.meta.url)),
+      // Educational texts for the "Bu ne demek?" panel (E1): content/explain/*.json
+      '@explain': fileURLToPath(new URL('../content/explain', import.meta.url)),
     },
   },
   server: {
