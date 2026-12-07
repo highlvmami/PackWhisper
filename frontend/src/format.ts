@@ -1,0 +1,57 @@
+// Pure formatting helpers (unit-tested in test/format.test.ts).
+import { language } from './i18n';
+
+export function formatBytes(bytes: number): string {
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return `${value.toFixed(unit === 0 ? 0 : 1)} ${units[unit]}`;
+}
+
+export function formatNumber(value: number, digits = 0): string {
+  return value.toLocaleString(language() === 'tr' ? 'tr-TR' : 'en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
+/** Seconds since the first packet, Wireshark style: 0.000000, 1.234567 ... */
+export function relativeTime(ms: number, firstMs: number): string {
+  return ((ms - firstMs) / 1000).toFixed(6);
+}
+
+/** TCP flags as a compact badge text, e.g. ["SYN","ACK"] -> "SYN-ACK" for the classic handshake reply. */
+export function flagBadge(flags: readonly string[] | null | undefined): string | null {
+  if (!flags || flags.length === 0) return null;
+  const set = new Set(flags);
+  if (set.size === 2 && set.has('SYN') && set.has('ACK')) return 'SYN-ACK';
+  if (set.size === 2 && set.has('FIN') && set.has('ACK')) return 'FIN-ACK';
+  if (set.size === 2 && set.has('RST') && set.has('ACK')) return 'RST-ACK';
+  return flags.join('-');
+}
+
+/** CSS class for a packet row, following the colour scheme of the spec (C1). */
+export function rowClass(proto: string, flags: readonly string[] | null | undefined): string {
+  if (flags?.includes('RST')) return 'row-rst';
+  if (flags?.includes('SYN')) return 'row-handshake';
+  if (flags?.includes('FIN')) return 'row-fin';
+  switch (proto) {
+    case 'TCP':
+      return 'row-tcp';
+    case 'UDP':
+      return 'row-udp';
+    case 'IPv6':
+    case 'IPv4':
+      return 'row-ip';
+    default:
+      return 'row-other';
+  }
+}
+
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+}

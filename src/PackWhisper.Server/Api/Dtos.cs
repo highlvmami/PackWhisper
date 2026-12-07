@@ -1,0 +1,66 @@
+using PackWhisper.Core.Packets;
+using PackWhisper.Core.Sessions;
+using PackWhisper.Plugin.Abstractions;
+
+namespace PackWhisper.Server.Api;
+
+/// <summary>One row of the packet list. Compact on purpose: thousands are sent per second.</summary>
+public sealed record PacketRowDto(
+    long N,
+    double T,
+    string Src,
+    string Dst,
+    string Proto,
+    int Len,
+    string Info,
+    int? SrcPort,
+    int? DstPort,
+    IReadOnlyList<string>? Flags)
+{
+    public static PacketRowDto From(PacketInfo p) => new(
+        p.Number,
+        p.Timestamp.ToUnixTimeMilliseconds() + p.Timestamp.Ticks % TimeSpan.TicksPerMillisecond / 10_000.0,
+        p.Source,
+        p.Destination,
+        p.Protocol,
+        p.Raw.OriginalLength,
+        p.Info,
+        p.Facts.SourcePort,
+        p.Facts.DestinationPort,
+        p.Facts.TcpFlags is { } f ? TcpFlagsFormatter.Names(f) : null);
+}
+
+/// <summary>Full packet for the detail view (layers now; packet onion C2 and hex view C9 build on it).</summary>
+public sealed record PacketDetailDto(long N, double T, int CapturedLength, int OriginalLength, string LinkType,
+    IReadOnlyList<ProtocolLayer> Layers, string BytesBase64)
+{
+    public static PacketDetailDto From(PacketInfo p) => new(p.Number, p.Timestamp.ToUnixTimeMilliseconds(),
+        p.Raw.CapturedLength, p.Raw.OriginalLength, p.Raw.LinkType.ToString(), p.Layers, Convert.ToBase64String(p.Raw.Data));
+}
+
+/// <summary>SignalR "packets" message: rows of one session.</summary>
+public sealed record PacketBatchDto(Guid SessionId, IReadOnlyList<PacketRowDto> Rows);
+
+public sealed record SessionStatusDto(
+    Guid? Id,
+    string State,
+    string? SourceKind,
+    string? SourceName,
+    long Packets,
+    long Bytes,
+    double PacketsPerSecond,
+    double? Progress,
+    long Dropped,
+    long ManagedMemoryBytes,
+    string? ErrorCode,
+    string? ErrorDetail,
+    bool Truncated)
+{
+    public static SessionStatusDto Idle(long memory) =>
+        new(null, "idle", null, null, 0, 0, 0, null, 0, memory, null, null, false);
+}
+
+/// <summary>Error body. <see cref="Code"/> is an i18n key the UI translates.</summary>
+public sealed record ApiError(string Code, string? Detail = null);
+
+public sealed record StartLiveRequest(string InterfaceId);

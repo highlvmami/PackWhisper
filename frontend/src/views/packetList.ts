@@ -1,0 +1,165 @@
+// Virtualised packet list: only the visible rows exist in the DOM, so thousands of
+// packets per second do not freeze the UI. Older rows beyond `limit` scroll out of the
+// list (they stay in server memory and can be fetched again).
+import { t } from '../i18n';
+import { escapeHtml, flagBadge, relativeTime, rowClass } from '../format';
+import type { PacketRow } from '../types';
+
+const ROW_HEIGHT = 24;
+const OVERSCAN = 10;
+
+export class PacketList {
+  private rows: PacketRow[] = [];
+  private firstTime: number | null = null;
+  private autoScroll = true;
+  private renderQueued = false;
+  private selected: number | null = null;
+  private readonly viewport: HTMLDivElement;
+  private readonly spacer: HTMLDivElement;
+  private readonly body: HTMLDivElement;
+  private readonly header: HTMLDivElement;
+  private readonly footer: HTMLDivElement;
+  private readonly empty: HTMLDivElement;
+
+  constructor(
+    host: HTMLElement,
+    private limit: number,
+    private readonly onSelect: (n: number) => void,
+  ) {
+    host.classList.add('packet-list');
+    host.innerHTML = `
+      <div class="pl-header"></div>
+      <div class="pl-viewport" tabindex="0">
+        <div class="pl-spacer"></div>
+        <div class="pl-body"></div>
+        <div class="pl-empty"></div>
+      </div>
+      <div class="pl-footer"></div>`;
+    this.header = host.querySelector('.pl-header')!;
+    this.viewport = host.querySelector('.pl-viewport')!;
+    this.spacer = host.querySelector('.pl-spacer')!;
+    this.body = host.querySelector('.pl-body')!;
+    this.footer = host.querySelector('.pl-footer')!;
+    this.empty = host.querySelector('.pl-empty')!;
+
+    this.viewport.addEventListener('scroll', () => {
+      const atBottom = this.viewport.scrollTop + this.viewport.clientHeight >= this.viewport.scrollHeight - ROW_HEIGHT * 2;
+      this.autoScroll = atBottom;
+      this.queueRender();
+    });
+    this.body.addEventListener('click', (e) => {
+      const row = (e.target as HTMLElement).closest<HTMLElement>('[data-n]');
+      if (row) this.select(Number(row.dataset.n));
+    });
+    this.viewport.addEventListener('keydown', (e) => this.onKey(e));
+    new ResizeObserver(() => this.queueRender()).observe(this.viewport);
+    this.renderHeader();
+  }
+
+  setLimit(limit: number): void {
+    this.limit = limit;
+    this.trim();
+    this.queueRender();
+  }
+
+  /** Called when the server starts a new session: packet numbers restart at 1. */
+  clear(): void {
+    this.rows = [];
+    this.firstTime = null;
+    this.selected = null;
+    this.autoScroll = true;
+    this.queueRender();
+  }
+
+  /** The total count reported by the server (may exceed what is kept in the list). */
+  total = 0;
+
+  append(batch: PacketRow[]): void {
+    // Rows may arrive twice (initial fetch + live stream): keep numbers strictly increasing.
+    const lastN = this.rows.length > 0 ? this.rows[this.rows.length - 1].n : 0;
+    const fresh = batch.filter((r) => r.n > lastN);
+    if (fresh.length === 0) return;
+    if (this.firstTime === null) this.firstTime = fresh[0].t;
+    for (const row of fresh) this.rows.push(row);
+    this.trim();
+    this.queueRender();
+  }
+
+  retranslate(): void {
+    this.renderHeader();
+    this.queueRender();
+  }
+
+  private trim(): void {
+    const excess = this.rows.length - this.limit;
+    if (excess > 0) this.rows.splice(0, excess);
+  }
+
+  private select(n: number): void {
+    this.selected = n;
+    this.autoScroll = false;
+    this.queueRender();
+    this.onSelect(n);
+  }
+
+  private onKey(e: KeyboardEvent): void {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const index = this.rows.findIndex((r) => r.n === this.selected);
+    const next = Math.min(this.rows.length - 1, Math.max(0, index + (e.key === 'ArrowDown' ? 1 : -1)));
+    if (this.rows[next]) {
+      this.select(this.rows[next].n);
+      const top = next * ROW_HEIGHT;
+      if (top < this.viewport.scrollTop) this.viewport.scrollTop = top;
+      else if (top + ROW_HEIGHT > this.viewport.scrollTop + this.viewport.clientHeight)
+        this.viewport.scrollTop = top + ROW_HEIGHT - this.viewport.clientHeight;
+    }
+  }
+
+  private queueRender(): void {
+    if (this.renderQueued) return;
+    this.renderQueued = true;
+    requestAnimationFrame(() => {
+      this.renderQueued = false;
+      this.render();
+    });
+  }
+
+  private renderHeader(): void {
+    const cols = ['no', 'time', 'source', 'destination', 'protocol', 'length', 'info'];
+    this.header.innerHTML = cols.map((c) => `<div class="pl-cell pl-${c}">${escapeHtml(t(`packets.${c}`))}</div>`).join('');
+  }
+
+  private render(): void {
+    this.spacer.style.height = `${this.rows.length * ROW_HEIGHT}px`;
+    this.empty.textContent = this.rows.length === 0 ? t('packets.empty') : '';
+    this.empty.hidden = this.rows.length > 0;
+
+    if (this.autoScroll) this.viewport.scrollTop = this.viewport.scrollHeight;
+
+    const start = Math.max(0, Math.floor(this.viewport.scrollTop / ROW_HEIGHT) - OVERSCAN);
+    const visible = Math.ceil(this.viewport.clientHeight / ROW_HEIGHT) + OVERSCAN * 2;
+    const end = Math.min(this.rows.length, start + visible);
+    const first = this.firstTime ?? 0;
+
+    let html = '';
+    for (let i = start; i < end; i++) {
+      const r = this.rows[i];
+      const badge = flagBadge(r.flags);
+      const cls = rowClass(r.proto, r.flags) + (r.n === this.selected ? ' selected' : '');
+      html += `<div class="pl-row ${cls}" data-n="${r.n}" style="top:${i * ROW_HEIGHT}px">
+        <div class="pl-cell pl-no">${r.n}</div>
+        <div class="pl-cell pl-time">${relativeTime(r.t, first)}</div>
+        <div class="pl-cell pl-source" title="${escapeHtml(r.src)}">${escapeHtml(r.src)}</div>
+        <div class="pl-cell pl-destination" title="${escapeHtml(r.dst)}">${escapeHtml(r.dst)}</div>
+        <div class="pl-cell pl-protocol">${escapeHtml(r.proto)}</div>
+        <div class="pl-cell pl-length">${r.len}</div>
+        <div class="pl-cell pl-info">${badge ? `<span class="flag-badge">${escapeHtml(badge)}</span>` : ''}${escapeHtml(r.info)}</div>
+      </div>`;
+    }
+    this.body.innerHTML = html;
+
+    this.footer.textContent =
+      this.total > this.rows.length ? t('packets.showing', { shown: this.rows.length, total: this.total }) : '';
+  }
+}

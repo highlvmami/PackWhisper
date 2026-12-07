@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- WPF setup wizard (section 15). All steps are implemented in stage 2. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>PackWhisper.Installer</AssemblyName>
+    <ApplicationIcon>..\..\assets\branding\logo.ico</ApplicationIcon>
+  </PropertyGroup>
+</Project>

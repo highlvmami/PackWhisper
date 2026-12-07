@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    In-app ASP.NET Core server: REST API + SignalR, bound to 127.0.0.1 only and protected
+    by a per-launch random token. Hosted in-process by PackWhisper.Desktop.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <FrontendDir>$(MSBuildThisFileDirectory)..\..\frontend\</FrontendDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PackWhisper.Core\PackWhisper.Core.csproj" />
+    <ProjectReference Include="..\PackWhisper.Capture\PackWhisper.Capture.csproj" />
+    <ProjectReference Include="..\PackWhisper.Dissectors\PackWhisper.Dissectors.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PackWhisper.Server.Tests" />
+  </ItemGroup>
+
+  <!-- Static assets copied next to the binaries. -->
+  <ItemGroup>
+    <None Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="wwwroot" />
+    <None Include="..\..\content\i18n\*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="content\i18n" />
+    <None Include="..\..\assets\branding\*" CopyToOutputDirectory="PreserveNewest" LinkBase="branding" />
+  </ItemGroup>
+
+  <!--
+    Builds the TypeScript UI into wwwroot when it is missing (first build on a fresh clone).
+    Skip with -p:SkipFrontend=true. Missing Node.js only produces a warning: the server then
+    shows a page explaining how to build the UI.
+  -->
+  <Target Name="BuildFrontend" BeforeTargets="BeforeBuild"
+          Condition="'$(SkipFrontend)' != 'true' And !Exists('$(MSBuildThisFileDirectory)wwwroot\index.html') And Exists('$(FrontendDir)package.json')">
+    <Message Importance="high" Text="PackWhisper: building frontend (npm ci + npm run build)..." />
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(FrontendDir)" ContinueOnError="true" Condition="!Exists('$(FrontendDir)node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="$(FrontendDir)" ContinueOnError="true" />
+    <ItemGroup>
+      <None Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="wwwroot" Exclude="@(None)" />
+    </ItemGroup>
+  </Target>
+</Project>
