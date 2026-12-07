@@ -27,25 +27,37 @@ her alanın ne işe yaradığını da sade bir Türkçeyle görürsün. Paket i�
 telemetri yoktur, her şey kendi bilgisayarında kalır.
 
 > [!NOTE]
-> Proje 14 aşamada geliştiriliyor; şu an **Aşama 5 / 14** tamam (yakalama ileri özellikleri).
+> Proje 14 aşamada geliştiriliyor, şu an 5. aşama tamamlandı.
 > Sıradaki aşama profesyonel arayüz (menü çubuğu, sağ tık menüleri, komut paleti). Ayrıntılar [yol haritasında](#yol-haritası).
 
 ## Özellikler
 
-- **Ok diyagramı (C1):** Her bağlantı istemci ve sunucu çizgileri arasında, ders kitabındaki gibi oklarla çizilir: `SYN seq=0`, `ACK ack=1`, `[Yeniden gönderim]`. Uzun veri dizileri özetlenir, tek tıkla açılır.
-- **Paket soğanı + hex (C2, C9):** Ethernet → IP → TCP → HTTP katmanları iç içe renkli kutular olarak açılır. Bir alana tıkla, hex görünümünde baytları yanar; bir bayta tıkla, ait olduğu alan seçilir.
-- **"Bu ne demek?" paneli (E1):** Seçtiğin paket, alan, olay veya bağlantının sade bir açıklaması, neden önemli olduğu ve Kurose & Ross'taki bölümü.
-- **Kolay filtre (G1):** `dns`, `port:443`, `host:google.com`, `event:retransmission`, `!` ve `or`. Hazır filtreler menüsü var, hatalı ifadede neyin yanlış olduğunu söyler.
-- **Zaman yolculuğu (G2):** Yakalamayı 0,25x ile 2x arasında yeniden oynat, adım adım ilerle, paket yoğunluğu çizelgesinde sürükle, "canlıya dön".
-- **Protokolleri anlar (B1–B10):** TCP durum makinesi ve göreli seq/ack, DNS sorgu-cevap eşleme ve IP → alan adı, TLS ClientHello (SNI, ALPN), QUIC, şifresiz HTTP, ARP, ICMP, DHCP. Yeniden gönderim, yinelenen ACK, sıfır pencere ve RTT kendiliğinden işaretlenir.
-- **Canlı yakalama veya dosya (A1, A2):** Npcap ile canlı yakala ya da `.pcap` / `.pcapng` dosyasını sürükle-bırak. Npcap yoksa uygulama çökmez, dosya açma çalışmaya devam eder.
-- **Hangi uygulama konuşuyor? (A5):** Her bağlantının yanında onu açan uygulamanın adı ve simgesi; uygulamaya göre gruplama ve `app:chrome` filtresi.
-- **Yakalama filtresi (A4):** `tcp port 443` gibi BPF filtreleri ve hazır şablonlar, "Sadece bu uygulama" dahil. Hatalı filtrede neyin yanlış olduğunu söyler.
-- **Kaydet ve paylaş (A3, G4, P11):** Paketleri Wireshark'ın açtığı pcap/pcapng olarak dışa aktar (tümü, filtreye uyanlar ya da tek bağlantı). Paketlere ve bağlantılara yer işareti ve not ekle (B tuşu); notlar pcapng'de paket yorumu olur. Her şeyi tek bir `.pwsession` dosyasına kaydedip kaldığın yerden devam et.
-- **Saatlerce yakala (A6):** Halka tampon, bellek sınırı (varsayılan 500 MB) dolunca en eski paketleri atar; durum çubuğu tampon kullanımını gösterir.
-- **Kendini günceller (O3):** Açılışta yeni sürümü kontrol eder, yalnızca değişen bileşenleri indirir, SHA-256 ile doğrular, sorun çıkarsa eski hâline döner.
-- **Koyu / açık tema (G3), klavye kısayolları (G6), Türkçe ve İngilizce arayüz (E5).**
-- **Eklenti mimarisi (O1):** Yerleşik çözücüler de eklentidir; kendi protokol çözücünü aynı arayüzle yazabilirsin ([docs/PLUGINS.md](docs/PLUGINS.md)).
+### Görselleştirme
+
+- Her bağlantı, ders kitabındaki gibi istemci ve sunucu çizgileri arasında oklarla çizilir (`SYN seq=0`, `ACK ack=1`, yeniden gönderimler). Uzun veri dizileri özetlenir, tıklayınca açılır.
+- Bir paketin katmanları (Ethernet, IP, TCP, HTTP) iç içe kutular olarak gösterilir. Bir alana tıklayınca hex görünümünde ilgili baytlar vurgulanır, bir bayta tıklayınca da ait olduğu alan seçilir.
+- "Bu ne demek?" paneli seçili paketin, alanın ya da bağlantının ne olduğunu, neden önemli olduğunu ve Kurose & Ross'ta hangi bölümde anlatıldığını yazar.
+- Yakalamayı 0,25x ile 2x arasında yeniden oynatabilir, adım adım ilerleyebilir, paket yoğunluğu çizelgesinde istediğin ana gidebilirsin.
+
+### Yakalama ve analiz
+
+- Npcap ile canlı yakalama ya da sürükle-bırak ile `.pcap` / `.pcapng` açma. Npcap kurulu değilse dosya açma yine çalışır.
+- TCP (durum makinesi, göreli seq/ack), DNS, TLS ClientHello (SNI, ALPN), QUIC, HTTP, ARP, ICMP ve DHCP çözülür. Yeniden gönderim, yinelenen ACK, sıfır pencere ve RTT otomatik işaretlenir.
+- Her bağlantının yanında onu açan uygulamanın adı ve simgesi görünür. Uygulamaya göre gruplanabilir, `app:chrome` ile filtrelenebilir.
+- Görüntüleme filtresi: `dns`, `port:443`, `host:google.com`, `event:retransmission`, `!`, `or`. Yakalama filtresi olarak BPF (`tcp port 443`) ve hazır şablonlar.
+- Uzun yakalamalar için halka tampon: bellek sınırı (varsayılan 500 MB) dolunca en eski paketler atılır.
+
+### Kaydetme ve paylaşma
+
+- Paketleri Wireshark'ın açabildiği pcap/pcapng olarak dışa aktarma: tümü, filtreye uyanlar ya da tek bir bağlantı.
+- Paketlere ve bağlantılara yer işareti ve not ekleme (B tuşu). Notlar pcapng dosyasında paket yorumu olarak saklanır.
+- Tüm çalışmayı tek bir `.pwsession` dosyasına kaydedip sonra kaldığın yerden açma.
+
+### Diğer
+
+- Açılışta güncelleme kontrolü. Yalnızca değişen bileşenler indirilir, SHA-256 ile doğrulanır, sorun çıkarsa önceki sürüme dönülür.
+- Koyu ve açık tema, klavye kısayolları, Türkçe ve İngilizce arayüz.
+- Protokol çözücüler eklenti olarak yazılır; kendi çözücünü aynı arayüzle ekleyebilirsin ([docs/PLUGINS.md](docs/PLUGINS.md)).
 
 ## Ekran görüntüleri
 
