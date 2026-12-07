@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Built-in protocol dissectors. They are written exactly like third-party plugins:
+    they only reference PackWhisper.Plugin.Abstractions and are discovered by PluginCatalog.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PackWhisper.Plugin.Abstractions\PackWhisper.Plugin.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

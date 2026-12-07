@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Packet sources: live capture through Npcap/SharpPcap (A1), pcap/pcapng files (A2),
+    Npcap detection (H2). The file reader is pure C# on purpose: opening a file must work
+    even when Npcap is not installed.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PackWhisper.Core\PackWhisper.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SharpPcap" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PackWhisper.Capture.Tests" />
+  </ItemGroup>
+</Project>

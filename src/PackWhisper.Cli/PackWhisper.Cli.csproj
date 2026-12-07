@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Command line tool `pwhisper` (O2). Full command set arrives in stage 14. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>pwhisper</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PackWhisper.Capture\PackWhisper.Capture.csproj" />
+    <ProjectReference Include="..\PackWhisper.Dissectors\PackWhisper.Dissectors.csproj" />
+  </ItemGroup>
+</Project>
