@@ -3,13 +3,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/highlvmami/PackWhisper/releases/latest/download/PackWhisper-Setup.exe"><b>⬇️ Kurulum sihirbazını indir (Windows, ~0,7 MB)</b></a>
+  <a href="https://github.com/highlvmami/PackWhisper/releases/latest/download/PackWhisper-Setup.exe"><b>Kurulum sihirbazını indir (Windows, ~0,7 MB)</b></a>
   &nbsp;·&nbsp;
-  <a href="#-özellikler">Özellikler</a>
+  <a href="#özellikler">Özellikler</a>
   &nbsp;·&nbsp;
-  <a href="#-ekran-görüntüleri">Ekran görüntüleri</a>
+  <a href="#ekran-görüntüleri">Ekran görüntüleri</a>
   &nbsp;·&nbsp;
-  <a href="#-gizlilik-ve-güvenlik">Gizlilik</a>
+  <a href="#gizlilik-ve-güvenlik">Gizlilik</a>
 </p>
 
 <p align="center">
@@ -28,26 +28,26 @@ telemetri yoktur, her şey kendi bilgisayarında kalır.
 
 > [!NOTE]
 > Proje 14 aşamada geliştiriliyor; şu an **Aşama 5 / 14** tamam (yakalama ileri özellikleri).
-> Sıradaki aşama profesyonel arayüz (menü çubuğu, sağ tık menüleri, komut paleti). Ayrıntılar [yol haritasında](#️-yol-haritası).
+> Sıradaki aşama profesyonel arayüz (menü çubuğu, sağ tık menüleri, komut paleti). Ayrıntılar [yol haritasında](#yol-haritası).
 
-## ✨ Özellikler
+## Özellikler
 
-- 🎯 **Ok diyagramı (C1):** Her bağlantı istemci ve sunucu çizgileri arasında, ders kitabındaki gibi oklarla çizilir: `SYN seq=0`, `ACK ack=1`, `[Yeniden gönderim]`. Uzun veri dizileri özetlenir, tek tıkla açılır.
-- 🧅 **Paket soğanı + hex (C2, C9):** Ethernet → IP → TCP → HTTP katmanları iç içe renkli kutular olarak açılır. Bir alana tıkla, hex görünümünde baytları yanar; bir bayta tıkla, ait olduğu alan seçilir.
-- 💡 **"Bu ne demek?" paneli (E1):** Seçtiğin paket, alan, olay veya bağlantının sade bir açıklaması, neden önemli olduğu ve Kurose & Ross'taki bölümü.
-- 🔎 **Kolay filtre (G1):** `dns`, `port:443`, `host:google.com`, `event:retransmission`, `!` ve `or`. Hazır filtreler menüsü var, hatalı ifadede neyin yanlış olduğunu söyler.
-- ⏯️ **Zaman yolculuğu (G2):** Yakalamayı 0,25x ile 2x arasında yeniden oynat, adım adım ilerle, paket yoğunluğu çizelgesinde sürükle, "canlıya dön".
-- 🧠 **Protokolleri anlar (B1–B10):** TCP durum makinesi ve göreli seq/ack, DNS sorgu-cevap eşleme ve IP → alan adı, TLS ClientHello (SNI, ALPN), QUIC, şifresiz HTTP, ARP, ICMP, DHCP. Yeniden gönderim, yinelenen ACK, sıfır pencere ve RTT kendiliğinden işaretlenir.
-- 📂 **Canlı yakalama veya dosya (A1, A2):** Npcap ile canlı yakala ya da `.pcap` / `.pcapng` dosyasını sürükle-bırak. Npcap yoksa uygulama çökmez, dosya açma çalışmaya devam eder.
-- 🪪 **Hangi uygulama konuşuyor? (A5):** Her bağlantının yanında onu açan uygulamanın adı ve simgesi; uygulamaya göre gruplama ve `app:chrome` filtresi.
-- 🎚️ **Yakalama filtresi (A4):** `tcp port 443` gibi BPF filtreleri ve hazır şablonlar, "Sadece bu uygulama" dahil. Hatalı filtrede neyin yanlış olduğunu söyler.
-- 💾 **Kaydet ve paylaş (A3, G4, P11):** Paketleri Wireshark'ın açtığı pcap/pcapng olarak dışa aktar (tümü, filtreye uyanlar ya da tek bağlantı). Paketlere ve bağlantılara yer işareti ve not ekle (B tuşu); notlar pcapng'de paket yorumu olur. Her şeyi tek bir `.pwsession` dosyasına kaydedip kaldığın yerden devam et.
-- ♾️ **Saatlerce yakala (A6):** Halka tampon, bellek sınırı (varsayılan 500 MB) dolunca en eski paketleri atar; durum çubuğu tampon kullanımını gösterir.
-- 🔄 **Kendini günceller (O3):** Açılışta yeni sürümü kontrol eder, yalnızca değişen bileşenleri indirir, SHA-256 ile doğrular, sorun çıkarsa eski hâline döner.
-- 🌗 **Koyu / açık tema (G3), klavye kısayolları (G6), Türkçe ve İngilizce arayüz (E5).**
-- 🧩 **Eklenti mimarisi (O1):** Yerleşik çözücüler de eklentidir; kendi protokol çözücünü aynı arayüzle yazabilirsin ([docs/PLUGINS.md](docs/PLUGINS.md)).
+- **Ok diyagramı (C1):** Her bağlantı istemci ve sunucu çizgileri arasında, ders kitabındaki gibi oklarla çizilir: `SYN seq=0`, `ACK ack=1`, `[Yeniden gönderim]`. Uzun veri dizileri özetlenir, tek tıkla açılır.
+- **Paket soğanı + hex (C2, C9):** Ethernet → IP → TCP → HTTP katmanları iç içe renkli kutular olarak açılır. Bir alana tıkla, hex görünümünde baytları yanar; bir bayta tıkla, ait olduğu alan seçilir.
+- **"Bu ne demek?" paneli (E1):** Seçtiğin paket, alan, olay veya bağlantının sade bir açıklaması, neden önemli olduğu ve Kurose & Ross'taki bölümü.
+- **Kolay filtre (G1):** `dns`, `port:443`, `host:google.com`, `event:retransmission`, `!` ve `or`. Hazır filtreler menüsü var, hatalı ifadede neyin yanlış olduğunu söyler.
+- **Zaman yolculuğu (G2):** Yakalamayı 0,25x ile 2x arasında yeniden oynat, adım adım ilerle, paket yoğunluğu çizelgesinde sürükle, "canlıya dön".
+- **Protokolleri anlar (B1–B10):** TCP durum makinesi ve göreli seq/ack, DNS sorgu-cevap eşleme ve IP → alan adı, TLS ClientHello (SNI, ALPN), QUIC, şifresiz HTTP, ARP, ICMP, DHCP. Yeniden gönderim, yinelenen ACK, sıfır pencere ve RTT kendiliğinden işaretlenir.
+- **Canlı yakalama veya dosya (A1, A2):** Npcap ile canlı yakala ya da `.pcap` / `.pcapng` dosyasını sürükle-bırak. Npcap yoksa uygulama çökmez, dosya açma çalışmaya devam eder.
+- **Hangi uygulama konuşuyor? (A5):** Her bağlantının yanında onu açan uygulamanın adı ve simgesi; uygulamaya göre gruplama ve `app:chrome` filtresi.
+- **Yakalama filtresi (A4):** `tcp port 443` gibi BPF filtreleri ve hazır şablonlar, "Sadece bu uygulama" dahil. Hatalı filtrede neyin yanlış olduğunu söyler.
+- **Kaydet ve paylaş (A3, G4, P11):** Paketleri Wireshark'ın açtığı pcap/pcapng olarak dışa aktar (tümü, filtreye uyanlar ya da tek bağlantı). Paketlere ve bağlantılara yer işareti ve not ekle (B tuşu); notlar pcapng'de paket yorumu olur. Her şeyi tek bir `.pwsession` dosyasına kaydedip kaldığın yerden devam et.
+- **Saatlerce yakala (A6):** Halka tampon, bellek sınırı (varsayılan 500 MB) dolunca en eski paketleri atar; durum çubuğu tampon kullanımını gösterir.
+- **Kendini günceller (O3):** Açılışta yeni sürümü kontrol eder, yalnızca değişen bileşenleri indirir, SHA-256 ile doğrular, sorun çıkarsa eski hâline döner.
+- **Koyu / açık tema (G3), klavye kısayolları (G6), Türkçe ve İngilizce arayüz (E5).**
+- **Eklenti mimarisi (O1):** Yerleşik çözücüler de eklentidir; kendi protokol çözücünü aynı arayüzle yazabilirsin ([docs/PLUGINS.md](docs/PLUGINS.md)).
 
-## 🖼️ Ekran görüntüleri
+## Ekran görüntüleri
 
 <table>
   <tr>
@@ -60,7 +60,7 @@ telemetri yoktur, her şey kendi bilgisayarında kalır.
   </tr>
 </table>
 
-## ⬇️ Kurulum
+## Kurulum
 
 1. **[PackWhisper-Setup.exe](https://github.com/highlvmami/PackWhisper/releases/latest/download/PackWhisper-Setup.exe)** dosyasını indir (yaklaşık 0,7 MB).
 2. Çalıştır. Sihirbaz önce kendi sürümünü kontrol eder, sonra seçtiğin bileşenleri GitHub'dan indirip doğrular ve kurar. Yalnızca seçtiklerin iner.
@@ -78,7 +78,7 @@ Sihirbazı yeniden çalıştırınca **Güncelle / Onar / Bileşen ekle-kaldır 
 > [!NOTE]
 > Sürümler henüz kod imzalı değil. Windows SmartScreen "Windows bilgisayarınızı korudu" derse **Ek bilgi → Yine de çalıştır**'a tıkla.
 
-## 🛠️ Geliştirme
+## Geliştirme
 
 **Gerekenler:** [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), [Node.js 20+](https://nodejs.org/), canlı yakalama için [Npcap](https://npcap.com/#download).
 
@@ -141,16 +141,16 @@ flowchart LR
 Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma: [docs/RELEASE.md](docs/RELEASE.md)
 </details>
 
-## 🗺️ Yol haritası
+## Yol haritası
 
 | # | Aşama | Özellikler | Durum |
 |---|---|---|---|
-| 1 | İskelet ve yakalama | O1, A1, A2, A7, H2, O4, E5, O2 | ✅ |
-| 2 | Güncelleme ve kurulum | O3, H5, kurulum sihirbazı | ✅ |
-| 3 | Protokol çözümleme | B1–B10 | ✅ |
-| 4 | Ana arayüz ve temel görselleştirme | C1, C2, C9, G1–G3, G6, E1, H1 | ✅ |
-| 5 | Yakalama ileri özellikleri | A3–A6, G4, P11 | ✅ |
-| 6 | Profesyonel arayüz | P9, P10, P12–P17 | ⏳ sırada |
+| 1 | İskelet ve yakalama | O1, A1, A2, A7, H2, O4, E5, O2 | Tamam |
+| 2 | Güncelleme ve kurulum | O3, H5, kurulum sihirbazı | Tamam |
+| 3 | Protokol çözümleme | B1–B10 | Tamam |
+| 4 | Ana arayüz ve temel görselleştirme | C1, C2, C9, G1–G3, G6, E1, H1 | Tamam |
+| 5 | Yakalama ileri özellikleri | A3–A6, G4, P11 | Tamam |
+| 6 | Profesyonel arayüz | P9, P10, P12–P17 | Sırada |
 | 7 | Grafikler ve harita | C3–C8, G5, H6 | |
 | 8 | Analizler | F1–F5, N1–N5, P5–P8 | |
 | 9 | Laboratuvar I | D1–D7 | |
@@ -172,7 +172,7 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma:
 | P8 | Uzman bilgisi: tüm uyarı ve hatalar seviyeli tek listede |
 | P9 | Renklendirme kuralları |
 | P10 | Sütun düzenleyici |
-| P11 | Notlar pcapng'ye paket yorumu olarak ✅ |
+| P11 | Notlar pcapng'ye paket yorumu olarak (tamam) |
 | P12 | Klasik menü çubuğu ve ikon seti |
 | P13 | Sağ tık menüleri |
 | P14 | Ctrl+K komut paleti |
@@ -201,9 +201,9 @@ Her sürümün değişiklikleri: [docs/changelog](docs/changelog).
 - Kurulum sihirbazı ve güncelleyici henüz kod imzalı değil.
 </details>
 
-## 🔒 Gizlilik ve güvenlik
+## Gizlilik ve güvenlik
 
-- **Paket içerikleri hiçbir zaman** veritabanına veya loglara yazılmaz; yalnızca oturum boyunca bellekte tutulur. Tek istisna, ileride gelecek pcap dışa aktarımı olacak; o da senin isteğinle ve önce bir uyarıyla yapılır.
+- **Paket içerikleri hiçbir zaman** veritabanına veya loglara yazılmaz; yalnızca oturum boyunca bellekte tutulur. Tek istisna, senin başlattığın pcap/pcapng dışa aktarımı ve `.pwsession` kaydıdır; ikisinden önce de uyarı gösterilir.
 - Yerel sunucu yalnızca `127.0.0.1`'e bağlanır, her açılışta rastgele bir erişim belirteci üretir ve DNS rebinding'e karşı Host/Origin denetimi yapar.
 - Promiscuous mod kapalıdır: yalnızca bu bilgisayarın kendi trafiği görülür.
 - Telemetri yoktur. Ağ bağlantısı yalnızca sürüm kontrolü ve güncelleme indirmek için GitHub'a yapılır, bu da ayarlardan kapatılabilir.
@@ -211,7 +211,7 @@ Her sürümün değişiklikleri: [docs/changelog](docs/changelog).
 
 Ayrıntılar: [PRIVACY.md](PRIVACY.md)
 
-## 📜 Lisanslar
+## Lisanslar
 
 Kullanılan kütüphaneler ve lisansları: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 Npcap, [Npcap lisansı](https://npcap.com/oem/redist.html) gereği uygulamayla birlikte dağıtılmaz; kullanıcı resmi siteden kendisi kurar.
