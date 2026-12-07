@@ -147,9 +147,12 @@ public sealed class PackWhisperServer : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        await _app.Services.GetRequiredService<SessionManager>().DisposeAsync();
+        // Resolve everything before the container is disposed.
+        var sessions = _app.Services.GetRequiredService<SessionManager>();
+        var settings = _app.Services.GetService<ISettingsStore>() as IDisposable;
+        await sessions.DisposeAsync();
         await _app.StopAsync();
         await _app.DisposeAsync();
-        (_app.Services.GetService<ISettingsStore>() as IDisposable)?.Dispose();
+        settings?.Dispose();
     }
 }

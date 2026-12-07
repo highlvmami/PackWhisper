@@ -137,8 +137,11 @@ public sealed class SessionManager : IAsyncDisposable
             session.Source is FilePacketSource { Truncated: true });
     }
 
+    private int _disposed;
+
     public async ValueTask DisposeAsync()
     {
+        if (Interlocked.Exchange(ref _disposed, 1) == 1) return; // also disposed by the DI container
         if (_current is not null) await _current.DisposeAsync();
         _switchLock.Dispose();
     }
