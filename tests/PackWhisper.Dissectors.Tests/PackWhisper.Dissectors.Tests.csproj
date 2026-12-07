@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PackWhisper.Dissectors\PackWhisper.Dissectors.csproj" />
+    <ProjectReference Include="..\PackWhisper.TestSupport\PackWhisper.TestSupport.csproj" />
+  </ItemGroup>
+</Project>

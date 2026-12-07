@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shared helpers for tests: a byte-level packet builder and fixture paths. -->
+  <PropertyGroup>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PackWhisper.Core\PackWhisper.Core.csproj" />
+  </ItemGroup>
+</Project>

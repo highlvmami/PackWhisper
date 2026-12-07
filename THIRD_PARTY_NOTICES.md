@@ -1,0 +1,34 @@
+# Üçüncü taraf bileşenler / Third-party notices
+
+Her bağımlılık bir ihtiyaç için eklendi. Yeni bağımlılık eklerken bu tabloya nedenini ve lisansını yaz.
+
+## .NET (NuGet)
+
+| Paket | Sürüm | Lisans | Neden |
+|---|---|---|---|
+| [SharpPcap](https://github.com/dotpcap/sharppcap) | 6.3.1 | MIT | Npcap/libpcap üzerinden canlı yakalama (A1) |
+| [PacketDotNet](https://github.com/dotpcap/packetnet) | 1.4.8 | MPL-2.0 | SharpPcap'in bağımlılığı (bağlantı katmanı türleri). Kendi çözücülerimiz alan bayt ofsetlerini (C2/C9) verebilmek için doğrudan bayt düzeyinde yazıldı. |
+| [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) | 1.0.4370.26 | Microsoft WebView2 SDK lisansı (BSD-3 benzeri) | Arayüzü uygulama penceresinde göstermek |
+| [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore) | 8.0.34 | MIT | Yerel ayarlar veritabanı (O4) |
+| SQLitePCLRaw (bundle_e_sqlite3, Microsoft.Data.Sqlite bağımlılığı) | 2.1.x | Apache-2.0 | SQLite yerel kitaplığı |
+| [SQLite](https://sqlite.org) | — | Public domain | Veritabanı motoru |
+| [Serilog.AspNetCore](https://github.com/serilog/serilog-aspnetcore) | 8.0.3 | Apache-2.0 | Yapılandırılmış loglama |
+| [Serilog.Sinks.File](https://github.com/serilog/serilog-sinks-file) | 8.0.0 | Apache-2.0 | Dönen log dosyaları |
+| ASP.NET Core / .NET | 8.0 | MIT | Uygulama içi sunucu, SignalR, WPF |
+
+Yalnızca testlerde: xUnit (Apache-2.0), Microsoft.NET.Test.Sdk (MIT), xunit.runner.visualstudio (Apache-2.0).
+
+## Arayüz (npm)
+
+| Paket | Lisans | Neden |
+|---|---|---|
+| [@microsoft/signalr](https://www.npmjs.com/package/@microsoft/signalr) | MIT | Canlı olay akışı istemcisi |
+| Vite, TypeScript, Vitest, jsdom (yalnızca geliştirme) | MIT | Derleme ve test |
+
+Sonraki aşamalarda eklenecekler (henüz eklenmedi): D3.js (ISC), Natural Earth (public domain),
+DB-IP Lite (CC BY 4.0, atıf gerekir), açık lisanslı izleyici listesi, QuestPDF (lisans koşulları
+eklenirken değerlendirilecek).
+
+## Npcap
+[Npcap](https://npcap.com) ücretsiz lisansı uygulamayla birlikte yeniden dağıtıma ve sessiz kuruluma
+izin vermez. PackWhisper Npcap'i içermez; kullanıcıyı resmi indirme sayfasına yönlendirir.
