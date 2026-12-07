@@ -23,6 +23,8 @@ public partial class MainWindow : Window
         SplashText.Text = App.T("desktop.starting");
     }
 
+    public void SetSplashText(string text) => SplashText.Text = text;
+
     public async Task ShowUiAsync(Uri launchUri, bool openInBrowser)
     {
         _launchUri = launchUri;

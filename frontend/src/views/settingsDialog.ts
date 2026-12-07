@@ -1,15 +1,20 @@
 // Settings dialog (O4 skeleton): language, theme, open-in-browser, update check, reset; plugin list (O1).
 import { api } from '../api';
-import { t } from '../i18n';
+import { language, t } from '../i18n';
 import { escapeHtml } from '../format';
-import type { AppSettings } from '../types';
+import type { AppSettings, UpdateStatus } from '../types';
 
 export async function openSettingsDialog(
   dialog: HTMLDialogElement,
   settings: AppSettings,
   onChange: (next: AppSettings) => void,
+  onUpdate: (status: UpdateStatus) => void,
 ): Promise<void> {
-  const [plugins, profiles] = await Promise.all([api.plugins().catch(() => []), api.profiles().catch(() => null)]);
+  const [plugins, profiles, update] = await Promise.all([
+    api.plugins().catch(() => []),
+    api.profiles().catch(() => null),
+    api.update().catch(() => null),
+  ]);
   dialog.innerHTML = `
     <form method="dialog" class="settings">
       <h2>${escapeHtml(t('settings.title'))}</h2>
@@ -26,7 +31,15 @@ export async function openSettingsDialog(
         </select>
       </label>
       <label class="check"><input type="checkbox" name="openInBrowser" /> ${escapeHtml(t('settings.openInBrowser'))}</label>
+      <h3>${escapeHtml(t('update.currentVersion'))}</h3>
+      <div class="update-box" data-update-box></div>
       <label class="check"><input type="checkbox" name="autoUpdateCheck" /> ${escapeHtml(t('settings.autoUpdate'))}</label>
+      <label>${escapeHtml(t('update.channel'))}
+        <select name="updateChannel">
+          <option value="stable">${escapeHtml(t('update.channels.stable'))}</option>
+          <option value="beta">${escapeHtml(t('update.channels.beta'))}</option>
+        </select>
+      </label>
       <h3>${escapeHtml(t('settings.plugins'))}</h3>
       <ul class="plugins">
         ${plugins
@@ -50,10 +63,37 @@ export async function openSettingsDialog(
     (form.elements.namedItem('theme') as HTMLSelectElement).value = s.theme;
     (form.elements.namedItem('openInBrowser') as HTMLInputElement).checked = s.openInBrowser;
     (form.elements.namedItem('autoUpdateCheck') as HTMLInputElement).checked = s.autoUpdateCheck;
+    (form.elements.namedItem('updateChannel') as HTMLSelectElement).value = s.updateChannel;
   };
   fill(settings);
 
   let current = settings;
+  // "Sürümü kontrol et" (section 14): current version, last check, one-click manual check.
+  const box = form.querySelector<HTMLDivElement>('[data-update-box]')!;
+  const renderBox = (u: UpdateStatus | null) => {
+    if (!u) { box.textContent = ''; return; }
+    const last = u.lastCheck ? new Date(u.lastCheck).toLocaleString(language() === 'en' ? 'en-US' : 'tr-TR') : t('update.never');
+    const line =
+      u.phase === 'checking' ? t('update.checking')
+      : u.phase === 'upToDate' ? t('update.upToDate')
+      : u.phase === 'offline' ? t('update.offline')
+      : u.phase === 'available' && u.skipped ? t('update.skipped', { version: u.latestVersion ?? '' })
+      : u.phase === 'available' ? t('update.available', { version: u.latestVersion ?? '' })
+      : u.errorCode ? t(u.errorCode) : '';
+    box.innerHTML = `
+      <div><strong>${escapeHtml(u.currentVersion)}</strong> · <span class="muted">${escapeHtml(t('update.lastCheck', { time: last }))}</span></div>
+      <div class="muted">${escapeHtml(line)}</div>
+      <button type="button" class="ghost" data-check ${u.phase === 'checking' ? 'disabled' : ''}>${escapeHtml(t('update.checkNow'))}</button>`;
+    box.querySelector<HTMLButtonElement>('[data-check]')!.onclick = async () => {
+      renderBox({ ...u, phase: 'checking' });
+      const next = await api.checkUpdate();
+      renderBox(next);
+      onUpdate(next);
+    };
+  };
+  renderBox(update);
+  dialog.addEventListener('update-status', (e) => renderBox((e as CustomEvent<UpdateStatus>).detail));
+
   form.addEventListener('change', async () => {
     const next: AppSettings = {
       ...current,
@@ -61,11 +101,12 @@ export async function openSettingsDialog(
       theme: (form.elements.namedItem('theme') as HTMLSelectElement).value as AppSettings['theme'],
       openInBrowser: (form.elements.namedItem('openInBrowser') as HTMLInputElement).checked,
       autoUpdateCheck: (form.elements.namedItem('autoUpdateCheck') as HTMLInputElement).checked,
+      updateChannel: (form.elements.namedItem('updateChannel') as HTMLSelectElement).value as AppSettings['updateChannel'],
     };
     current = await api.saveSettings(next);
     onChange(current);
     // Re-render labels in the new language while the dialog stays open.
-    if (next.language !== settings.language) void openSettingsDialog(dialog, current, onChange);
+    if (next.language !== settings.language) void openSettingsDialog(dialog, current, onChange, onUpdate);
   });
   form.querySelector<HTMLButtonElement>('[data-reset]')!.onclick = async () => {
     current = await api.resetSettings();

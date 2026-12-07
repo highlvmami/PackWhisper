@@ -145,6 +145,18 @@ public static class ApiEndpoints
         }));
 
         api.MapGet("/plugins", (PluginCatalog catalog) => Results.Ok(catalog.Entries));
+
+        // ---- Updates (O3) ----
+        api.MapGet("/update", async (Updates.UpdateService u) => Results.Ok(await u.GetStatusAsync()));
+        api.MapPost("/update/check", async (Updates.UpdateService u) => Results.Ok(await u.CheckAsync(automatic: false)));
+        api.MapPost("/update/skip", async (Updates.UpdateService u) => { await u.SkipAsync(); return Results.Ok(await u.GetStatusAsync()); });
+        api.MapPost("/update/install", (Updates.UpdateService u) =>
+        {
+            // Long-running: progress is pushed over SignalR ("update").
+            _ = Task.Run(() => u.InstallAsync());
+            return Results.Accepted();
+        });
+        api.MapPost("/update/acknowledge", async (Updates.UpdateService u) => { u.AcknowledgeWhatsNew(); return Results.Ok(await u.GetStatusAsync()); });
     }
 
     private static IResult NpcapError(NpcapStatus status) =>

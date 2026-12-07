@@ -1,8 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Applies downloaded updates and restarts the app (O3, section 14). Implemented in stage 2. -->
+  <!--
+    Applies a downloaded update (O3, section 14): waits for the app to exit, backs up the
+    old files, installs the new ones, restarts the app; rolls back and reports on error.
+    The app runs a temporary copy of this exe, so the updater can update itself.
+  -->
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <AssemblyName>PackWhisper.Updater</AssemblyName>
+    <ApplicationIcon>..\..\assets\branding\logo.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PackWhisper.Deployment\PackWhisper.Deployment.csproj" />
+  </ItemGroup>
 </Project>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml, flagBadge, formatBytes, relativeTime, rowClass } from '../src/format';
+import { escapeHtml, flagBadge, formatBytes, formatDuration, relativeTime, rowClass } from '../src/format';
 
 describe('format', () => {
   it('formats bytes with binary units', () => {
@@ -30,5 +30,10 @@ describe('format', () => {
 
   it('escapes HTML so packet text can never inject markup', () => {
     expect(escapeHtml('<script>"x"&\'y\'</script>')).toBe('&lt;script&gt;&quot;x&quot;&amp;&#39;y&#39;&lt;/script&gt;');
+  });
+
+  it('formats remaining time', () => {
+    expect(formatDuration(5)).toBe('5 sn');
+    expect(formatDuration(75)).toBe('1 dk 15 sn');
   });
 });

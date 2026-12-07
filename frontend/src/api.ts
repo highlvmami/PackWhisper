@@ -1,7 +1,7 @@
 // Thin REST client. Authentication is the HttpOnly session cookie set by the launch URL,
 // so requests only work from the window that opened the app (see AccessTokenMiddleware).
 import type {
-  ApiErrorBody, AppInfo, AppSettings, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, PluginEntry, SessionStatus,
+  ApiErrorBody, AppInfo, AppSettings, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, PluginEntry, SessionStatus, UpdateStatus,
 } from './types';
 
 export class ApiError extends Error {
@@ -51,6 +51,11 @@ export const api = {
   resetSettings: () => request<AppSettings>('POST', '/api/settings/reset'),
   profiles: () => request<{ active: string; profiles: string[] }>('GET', '/api/settings/profiles'),
   plugins: () => request<PluginEntry[]>('GET', '/api/plugins'),
+  update: () => request<UpdateStatus>('GET', '/api/update'),
+  checkUpdate: () => request<UpdateStatus>('POST', '/api/update/check'),
+  skipUpdate: () => request<UpdateStatus>('POST', '/api/update/skip'),
+  installUpdate: () => request<void>('POST', '/api/update/install'),
+  acknowledgeUpdate: () => request<UpdateStatus>('POST', '/api/update/acknowledge'),
   restartAsAdmin: () => request<void>('POST', '/api/system/restart-admin'),
   openExternal: (url: string) => request<void>('POST', '/api/system/open-external', { url }),
 };

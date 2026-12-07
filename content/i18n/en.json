@@ -213,5 +213,44 @@
     "udp.length": "Length",
     "udp.checksum": "Checksum",
     "data.bytes": "Data"
+  },
+  "update": {
+    "checking": "Checking for updates…",
+    "title": "New version ready: {version}",
+    "current": "Current version: {version}",
+    "changelog": "What changed",
+    "now": "Update now",
+    "later": "Later",
+    "skip": "Skip this version",
+    "mandatory": "This update is required: your version is no longer supported.",
+    "size": "Download size: {size}",
+    "downloading": "Downloading: {done} / {total} · {speed}/s · {eta} left",
+    "verifying": "Verifying SHA-256…",
+    "restarting": "Starting the updater, the app will reopen…",
+    "upToDate": "You are using the latest version.",
+    "offline": "Could not check for updates (no internet or GitHub unreachable).",
+    "available": "New version available: {version}",
+    "skipped": "You chose to skip version {version}.",
+    "lastCheck": "Last check: {time}",
+    "never": "never",
+    "checkNow": "Check for updates",
+    "currentVersion": "Version",
+    "channel": "Update channel",
+    "channels": {
+      "stable": "Stable",
+      "beta": "Beta"
+    },
+    "whatsNew": "What's new — {version}",
+    "failed": "The update could not be completed; the previous version was restored. ({error})",
+    "close": "Close",
+    "errors": {
+      "badManifest": "The version information could not be read.",
+      "captureRunning": "Updates cannot run during a capture. Stop the capture first.",
+      "developmentBuild": "This is a development build; updates work only in installed or portable builds.",
+      "updaterMissing": "The updater (PackWhisper.Updater.exe) is missing. Repair the installation.",
+      "checksum": "The downloaded file failed verification (SHA-256 mismatch) and was not installed.",
+      "download": "The download failed.",
+      "launchFailed": "The updater could not be started (administrator permission may have been denied)."
+    }
   }
 }

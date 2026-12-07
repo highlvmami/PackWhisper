@@ -20,6 +20,9 @@ public sealed class ServerOptions
     /// <summary>Fixed token for tests; normally a fresh random token is generated per launch.</summary>
     public string? AccessToken { get; init; }
 
+    /// <summary>Test hook: build the update service with a fake manifest source.</summary>
+    public Func<IServiceProvider, Updates.UpdateService>? UpdateServiceFactory { get; init; }
+
     /// <summary>Use an in-memory SQLite database (tests).</summary>
     public bool InMemoryDatabase { get; init; }
 }

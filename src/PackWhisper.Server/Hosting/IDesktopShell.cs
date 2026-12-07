@@ -14,6 +14,12 @@ public interface IDesktopShell
 
     /// <summary>Open a URL in the default browser (e.g. the Npcap download page).</summary>
     void OpenExternal(Uri url);
+
+    /// <summary>
+    /// Starts the updater with <c>--plan</c> (elevated via UAC if the install folder is not
+    /// writable) and closes the app (O3). Returns false if the updater could not be started.
+    /// </summary>
+    bool LaunchUpdaterAndExit(string updaterPath, string planPath, bool elevate);
 }
 
 /// <summary>Used when there is no desktop window (tests, headless).</summary>
@@ -22,4 +28,5 @@ public sealed class HeadlessShell : IDesktopShell
     public bool IsDesktop => false;
     public Task<bool> RestartAsAdministratorAsync() => Task.FromResult(false);
     public void OpenExternal(Uri url) { }
+    public bool LaunchUpdaterAndExit(string updaterPath, string planPath, bool elevate) => false;
 }

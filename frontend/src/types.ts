@@ -116,6 +116,8 @@ export interface AppSettings {
   autoUpdateCheck: boolean;
   updateChannel: 'stable' | 'beta';
   uiPacketListLimit: number;
+  skippedVersion: string | null;
+  lastUpdateCheck: string | null;
 }
 
 export interface PluginEntry {
@@ -131,4 +133,37 @@ export interface ApiErrorBody {
   code: string;
   detail?: string | null;
   npcap?: NpcapStatus;
+}
+
+export type UpdatePhase =
+  | 'idle' | 'checking' | 'upToDate' | 'available' | 'downloading' | 'verifying' | 'restarting' | 'offline' | 'error';
+
+export interface LocalizedText {
+  tr: string;
+  en: string;
+}
+
+export interface UpdateStatus {
+  phase: UpdatePhase;
+  currentVersion: string;
+  latestVersion: string | null;
+  mandatory: boolean;
+  skipped: boolean;
+  changelog: LocalizedText | null;
+  downloadBytes: number;
+  lastCheck: string | null;
+  channel: 'stable' | 'beta';
+  autoCheck: boolean;
+  canInstall: boolean;
+  cannotInstallReason: string | null;
+  errorCode: string | null;
+  progress: {
+    bytesDone: number;
+    bytesTotal: number;
+    bytesPerSecond: number;
+    elapsedSeconds: number;
+    remainingSeconds: number | null;
+    item: string | null;
+  } | null;
+  justUpdated: { fromVersion: string; toVersion: string; changelog: LocalizedText | null; succeeded: boolean | null; error: string | null } | null;
 }

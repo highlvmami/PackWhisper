@@ -55,3 +55,13 @@ export function rowClass(proto: string, flags: readonly string[] | null | undefi
 export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
+
+/** 75 -> "1 dk 15 sn" / "1 min 15 s". */
+export function formatDuration(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  const en = language() === 'en';
+  if (m === 0) return en ? `${s} s` : `${s} sn`;
+  return en ? `${m} min ${s} s` : `${m} dk ${s} sn`;
+}

@@ -10,8 +10,10 @@
   <PropertyGroup>
     <PwProductName>PackWhisper</PwProductName>
     <PwPublisher>PackWhisper Contributors</PwPublisher>
-    <PwVersion>0.1.0</PwVersion>
-    <PwVersionSuffix>stage1</PwVersionSuffix>
+    <PwVersion>0.2.0</PwVersion>
+    <PwVersionSuffix>stage2</PwVersionSuffix>
+    <!-- GitHub repository that hosts releases + manifest.json (O3, section 14). -->
+    <PwUpdateRepository>highlvmami/packwhisper</PwUpdateRepository>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -35,5 +37,6 @@
     <!-- Exposed to code through AssemblyMetadata, read by PackWhisper.Core.Branding.AppInfo -->
     <AssemblyMetadata Include="PwProductName" Value="$(PwProductName)" />
     <AssemblyMetadata Include="PwPublisher" Value="$(PwPublisher)" />
+    <AssemblyMetadata Include="PwUpdateRepository" Value="$(PwUpdateRepository)" />
   </ItemGroup>
 </Project>

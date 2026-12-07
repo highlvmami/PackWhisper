@@ -14,6 +14,7 @@
     <ProjectReference Include="..\PackWhisper.Core\PackWhisper.Core.csproj" />
     <ProjectReference Include="..\PackWhisper.Capture\PackWhisper.Capture.csproj" />
     <ProjectReference Include="..\PackWhisper.Dissectors\PackWhisper.Dissectors.csproj" />
+    <ProjectReference Include="..\PackWhisper.Deployment\PackWhisper.Deployment.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" />

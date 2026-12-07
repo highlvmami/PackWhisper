@@ -22,6 +22,9 @@ public static class AppInfo
         Source.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
         ?? Version.ToString(3);
 
+    /// <summary>"owner/repo" on GitHub that publishes releases and manifest.json.</summary>
+    public static string UpdateRepository { get; } = Metadata("PwUpdateRepository") ?? "highlvmami/packwhisper";
+
     /// <summary>Relative URL of the logo served by the local server (file lives in assets/branding).</summary>
     public const string LogoPath = "/branding/logo.svg";
 

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using PackWhisper.Server.Hosting;
 using Serilog;
@@ -31,6 +32,31 @@ internal sealed class DesktopShell : IDesktopShell
 
         Application.Current.Dispatcher.BeginInvoke(() => Application.Current.Shutdown());
         return Task.FromResult(true);
+    }
+
+    public bool LaunchUpdaterAndExit(string updaterPath, string planPath, bool elevate)
+    {
+        try
+        {
+            var start = new ProcessStartInfo(updaterPath)
+            {
+                UseShellExecute = true, // required for the "runas" verb
+                Verb = elevate ? "runas" : string.Empty,
+                WorkingDirectory = Path.GetDirectoryName(updaterPath)!,
+            };
+            start.ArgumentList.Add("--plan");
+            start.ArgumentList.Add(planPath);
+            Process.Start(start);
+        }
+        catch (Win32Exception ex)
+        {
+            Log.Warning(ex, "Updater could not be started (UAC declined?)");
+            return false;
+        }
+
+        Log.Information("Updater started; closing the app");
+        Application.Current.Dispatcher.BeginInvoke(() => Application.Current.Shutdown());
+        return true;
     }
 
     public void OpenExternal(Uri url)

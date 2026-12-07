@@ -8,7 +8,8 @@ import { PacketList } from './views/packetList';
 import { renderPacketDetail } from './views/packetDetail';
 import { renderNpcapBanner } from './views/npcapBanner';
 import { openSettingsDialog } from './views/settingsDialog';
-import type { AppInfo, AppSettings, CaptureInterface, NpcapStatus, SessionStatus } from './types';
+import { renderUpdateDialog } from './views/updateDialog';
+import type { AppInfo, AppSettings, CaptureInterface, NpcapStatus, SessionStatus, UpdateStatus } from './types';
 
 interface State {
   app: AppInfo | null;
@@ -22,6 +23,7 @@ interface State {
   sessionId: string | null;
   connected: boolean;
   upload: { name: string; abort: () => void; fraction: number } | null;
+  update: UpdateStatus | null;
   message: { text: string; kind: 'info' | 'error' } | null;
 }
 
@@ -37,6 +39,7 @@ const state: State = {
   sessionId: null,
   connected: false,
   upload: null,
+  update: null,
   message: null,
 };
 
@@ -68,7 +71,8 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div class="drop-overlay" data-drop hidden></div>
   <div class="upload" data-upload hidden></div>
   <footer class="statusbar" data-status></footer>
-  <dialog data-dialog></dialog>`;
+  <dialog data-dialog></dialog>
+  <dialog data-update-dialog class="update-dialog"></dialog>`;
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const ui = {
@@ -90,6 +94,7 @@ const ui = {
   upload: $('[data-upload]'),
   status: $('[data-status]'),
   dialog: $<HTMLDialogElement>('[data-dialog]'),
+  updateDialog: $<HTMLDialogElement>('[data-update-dialog]'),
 };
 
 const list = new PacketList($('[data-list]'), 5000, (n) => void showDetail(n));
@@ -323,7 +328,7 @@ ui.file.addEventListener('change', () => {
   if (file) void openFile(file);
 });
 ui.settings.addEventListener('click', () => {
-  if (state.settings) void openSettingsDialog(ui.dialog, state.settings, onSettingsChanged);
+  if (state.settings) void openSettingsDialog(ui.dialog, state.settings, onSettingsChanged, onUpdateStatus);
 });
 
 // Drag-and-drop anywhere in the window (A2).
@@ -339,6 +344,12 @@ window.addEventListener('drop', (e) => {
   if (file && !state.upload) void openFile(file);
 });
 
+function onUpdateStatus(status: UpdateStatus): void {
+  state.update = status;
+  renderUpdateDialog(ui.updateDialog, status);
+  ui.dialog.dispatchEvent(new CustomEvent('update-status', { detail: status }));
+}
+
 function onSettingsChanged(next: AppSettings): void {
   state.settings = next;
   setLanguage(next.language);
@@ -346,7 +357,10 @@ function onSettingsChanged(next: AppSettings): void {
   list.setLimit(next.uiPacketListLimit);
 }
 
-onLanguageChange(renderStatic);
+onLanguageChange(() => {
+  renderStatic();
+  if (state.update) renderUpdateDialog(ui.updateDialog, state.update);
+});
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   if (state.settings) applyTheme(state.settings);
 });
@@ -396,6 +410,7 @@ async function boot(): Promise<void> {
       renderStatus();
       if (state.upload) renderUpload();
     },
+    onUpdate: onUpdateStatus,
     onConnectionChange: (connected) => {
       state.connected = connected;
       renderStatus();
@@ -404,6 +419,9 @@ async function boot(): Promise<void> {
     state.connected = false;
     renderStatus();
   });
+
+  // The desktop shell already ran the start-up version check; show its result (or "What's new").
+  api.update().then(onUpdateStatus).catch(() => undefined);
 
   await loadInterfaces();
   // Refresh the activity indicators while idle.

@@ -44,6 +44,7 @@ public partial class App : Application
             _server = await PackWhisperServer.StartAsync(new ServerOptions { Paths = Paths, Shell = shell }, Log.Logger);
             var settings = await _server.Services.GetRequiredServiceSafe<ISettingsStore>().LoadAsync();
             Language = settings.Language;
+            await CheckForUpdatesAsync(window, settings.AutoUpdateCheck);
             await window.ShowUiAsync(_server.LaunchUri, settings.OpenInBrowser);
         }
         catch (Exception ex)
@@ -51,6 +52,30 @@ public partial class App : Application
             Log.Fatal(ex, "Start-up failed");
             ShowCrashDialog(ex, T("desktop.serverFailed", new Dictionary<string, string> { ["detail"] = ex.Message }));
             Shutdown(1);
+        }
+    }
+
+    /// <summary>
+    /// Section 14: check the manifest while the splash says "checking version…", but never
+    /// delay start-up by more than a few seconds. The check keeps running in the background
+    /// and the web UI shows the update dialog when it finishes.
+    /// </summary>
+    private async Task CheckForUpdatesAsync(MainWindow window, bool enabled)
+    {
+        if (!enabled || _server is null) return;
+        window.SetSplashText(T("update.checking"));
+        var check = _server.Services.GetRequiredServiceSafe<PackWhisper.Server.Updates.UpdateService>().CheckAsync(automatic: true);
+        try
+        {
+            await check.WaitAsync(TimeSpan.FromSeconds(3));
+        }
+        catch (TimeoutException)
+        {
+            Log.Information("Update check still running in the background");
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Update check failed");
         }
     }
 

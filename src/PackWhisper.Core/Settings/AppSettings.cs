@@ -30,6 +30,12 @@ public sealed record AppSettings
 
     public UpdateChannel UpdateChannel { get; init; } = UpdateChannel.Stable;
 
+    /// <summary>Version the user chose to skip ("Bu sürümü atla"). Ignored for mandatory updates.</summary>
+    public string? SkippedVersion { get; init; }
+
+    /// <summary>Time of the last successful update check (shown in settings).</summary>
+    public DateTimeOffset? LastUpdateCheck { get; init; }
+
     /// <summary>Packets sent to the UI packet list at most (older rows scroll out of the DOM, not out of memory).</summary>
     public int UiPacketListLimit { get; init; } = 5000;
 

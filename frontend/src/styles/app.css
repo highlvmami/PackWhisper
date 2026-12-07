@@ -118,3 +118,13 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 .settings label.check { display: flex; gap: 8px; align-items: center; }
 .settings .plugins { margin: 0; padding-left: 18px; max-height: 160px; overflow: auto; }
 .dialog-actions { display: flex; justify-content: space-between; margin-top: 8px; }
+
+.update { display: grid; gap: 8px; max-width: 560px; }
+.update h2 { margin: 0; font-size: 18px; }
+.changelog { white-space: pre-wrap; background: var(--bg); padding: 8px 10px; border-radius: 6px; max-height: 240px; overflow: auto; font-family: inherit; }
+.update progress { width: 100%; }
+.error-text { color: var(--error); }
+.grow { flex: 1; }
+.dialog-actions { gap: 8px; }
+.update-box { display: grid; gap: 4px; padding: 8px; background: var(--panel-2); border-radius: 6px; }
+.update-box button { justify-self: start; }

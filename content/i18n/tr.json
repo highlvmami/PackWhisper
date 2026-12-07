@@ -213,5 +213,44 @@
     "udp.length": "Uzunluk",
     "udp.checksum": "Sağlama toplamı",
     "data.bytes": "Veri"
+  },
+  "update": {
+    "checking": "Sürüm kontrol ediliyor…",
+    "title": "Yeni sürüm hazır: {version}",
+    "current": "Şu anki sürüm: {version}",
+    "changelog": "Değişiklikler",
+    "now": "Şimdi güncelle",
+    "later": "Daha sonra",
+    "skip": "Bu sürümü atla",
+    "mandatory": "Bu güncelleme zorunlu: kullandığın sürüm artık desteklenmiyor.",
+    "size": "İndirilecek: {size}",
+    "downloading": "İndiriliyor: {done} / {total} · {speed}/sn · kalan {eta}",
+    "verifying": "SHA-256 doğrulanıyor…",
+    "restarting": "Güncelleyici başlatılıyor, uygulama yeniden açılacak…",
+    "upToDate": "En güncel sürümü kullanıyorsun.",
+    "offline": "Sürüm kontrol edilemedi (internet yok ya da GitHub'a ulaşılamadı).",
+    "available": "Yeni sürüm var: {version}",
+    "skipped": "{version} sürümünü atlamayı seçtin.",
+    "lastCheck": "Son kontrol: {time}",
+    "never": "hiç",
+    "checkNow": "Sürümü kontrol et",
+    "currentVersion": "Sürüm",
+    "channel": "Güncelleme kanalı",
+    "channels": {
+      "stable": "Kararlı",
+      "beta": "Beta"
+    },
+    "whatsNew": "Yenilikler — {version}",
+    "failed": "Güncelleme tamamlanamadı; önceki sürüm geri yüklendi. ({error})",
+    "close": "Kapat",
+    "errors": {
+      "badManifest": "Sürüm bilgisi okunamadı.",
+      "captureRunning": "Yakalama sürerken güncelleme yapılamaz. Önce yakalamayı durdur.",
+      "developmentBuild": "Bu bir geliştirici derlemesi; güncelleme yalnızca kurulum veya taşınabilir sürümde yapılabilir.",
+      "updaterMissing": "Güncelleyici (PackWhisper.Updater.exe) bulunamadı. Kurulumu onar.",
+      "checksum": "İndirilen dosya doğrulanamadı (SHA-256 uyuşmadı); kurulmadı.",
+      "download": "İndirme başarısız oldu.",
+      "launchFailed": "Güncelleyici başlatılamadı (yönetici izni verilmemiş olabilir)."
+    }
   }
 }

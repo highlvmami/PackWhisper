@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Shared update/installation logic (O3, section 14-15): manifest model, version rules,
+    verified downloads and transactional file replacement with rollback.
+    Used by the app (update check + download), PackWhisper.Updater and PackWhisper.Installer.
+    Windows-specific pieces (registry, shortcuts) live in the Installer behind interfaces.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PackWhisper.Core\PackWhisper.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PackWhisper.Deployment.Tests" />
+  </ItemGroup>
+</Project>
