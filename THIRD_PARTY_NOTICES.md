@@ -15,6 +15,10 @@ Her bağımlılık bir ihtiyaç için eklendi. Yeni bağımlılık eklerken bu t
 | [Serilog.AspNetCore](https://github.com/serilog/serilog-aspnetcore) | 8.0.3 | Apache-2.0 | Yapılandırılmış loglama |
 | [Serilog.Sinks.File](https://github.com/serilog/serilog-sinks-file) | 8.0.0 | Apache-2.0 | Dönen log dosyaları |
 | ASP.NET Core / .NET | 8.0 | MIT | Uygulama içi sunucu, SignalR, WPF |
+| [System.Text.Json](https://github.com/dotnet/runtime) | 8.0.5 | MIT | Kurulum sihirbazında (.NET Framework 4.8) manifest okuma |
+| [System.Net.Http.Json](https://github.com/dotnet/runtime) | 8.0.1 | MIT | Kurulum sihirbazında JSON indirme |
+| [Costura.Fody](https://github.com/Fody/Costura) / [Fody](https://github.com/Fody/Fody) | 6.0.0 / 6.9.2 | MIT | Kurulum sihirbazının kütüphanelerini tek exe'ye gömer (yalnızca derlemede) |
+| [PolySharp](https://github.com/Sergio0694/PolySharp) | 1.15.0 | MIT | Yeni C# özelliklerini .NET Framework 4.8'de derlemek için (yalnızca derlemede, kaynak üretir) |
 
 Yalnızca testlerde: xUnit (Apache-2.0), Microsoft.NET.Test.Sdk (MIT), xunit.runner.visualstudio (Apache-2.0).
 

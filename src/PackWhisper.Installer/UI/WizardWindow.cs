@@ -403,10 +403,11 @@ public sealed class WizardWindow : Window
 
         var browse = Ui.Button(T("browse"), () =>
         {
-            var dialog = new Microsoft.Win32.OpenFolderDialog { InitialDirectory = Directory.Exists(folder.Text) ? folder.Text : null };
-            if (dialog.ShowDialog(this) == true)
+            // .NET Framework's WPF has no folder picker: use the Windows Forms one.
+            using var dialog = new System.Windows.Forms.FolderBrowserDialog { SelectedPath = Directory.Exists(folder.Text) ? folder.Text : "", ShowNewFolderButton = true };
+            if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
             {
-                var picked = dialog.FolderName;
+                var picked = dialog.SelectedPath;
                 // Installing straight into e.g. "D:\Apps" would mix files: add the product folder.
                 folder.Text = Path.GetFileName(picked).Equals(AppInfo.ProductName, StringComparison.OrdinalIgnoreCase) ? picked : Path.Combine(picked, AppInfo.ProductName);
             }

@@ -27,7 +27,7 @@ public sealed class SemVersion : IComparable<SemVersion>, IEquatable<SemVersion>
     {
         version = null!;
         if (string.IsNullOrWhiteSpace(text)) return false;
-        var s = text.Trim().TrimStart('v', 'V');
+        var s = text!.Trim().TrimStart('v', 'V');
         var plus = s.IndexOf('+');
         if (plus >= 0) s = s[..plus];
         string? pre = null;
@@ -91,7 +91,7 @@ public sealed class SemVersion : IComparable<SemVersion>, IEquatable<SemVersion>
 
     public bool Equals(SemVersion? other) => CompareTo(other) == 0;
     public override bool Equals(object? obj) => obj is SemVersion v && Equals(v);
-    public override int GetHashCode() => HashCode.Combine(Major, Minor, Patch, Prerelease);
+    public override int GetHashCode() => (Major, Minor, Patch, Prerelease).GetHashCode();
     public override string ToString() => Prerelease is null ? $"{Major}.{Minor}.{Patch}" : $"{Major}.{Minor}.{Patch}-{Prerelease}";
 
     public static bool operator <(SemVersion a, SemVersion b) => a.CompareTo(b) < 0;

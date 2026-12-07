@@ -15,7 +15,7 @@ public static class NpcapDetector
 
     public static NpcapProbe Probe()
     {
-        var isWindows = OperatingSystem.IsWindows();
+        var isWindows = PackWhisper.Core.Compat.NetCompat.IsWindows;
         Version? registryVersion = null;
         var adminOnly = false;
         var elevated = false;
@@ -34,7 +34,11 @@ public static class NpcapDetector
         {
             try
             {
+#if SETUP_NETFX
+                var text = LibraryVersion();
+#else
                 var text = SharpPcap.Pcap.Version;
+#endif
                 // SharpPcap reports a missing library as a message instead of throwing.
                 if (NpcapStatusEvaluator.LooksLoaded(text)) libraryVersion = text;
                 else loadError = text;
@@ -49,10 +53,33 @@ public static class NpcapDetector
     }
 
     private static string WpcapPath() =>
-        OperatingSystem.IsWindows()
+        PackWhisper.Core.Compat.NetCompat.IsWindows
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "Npcap", "wpcap.dll")
             : string.Empty;
 
+#if SETUP_NETFX
+    // The setup wizard has no SharpPcap: ask Npcap's wpcap.dll for its version directly.
+    [DllImport("kernel32", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern IntPtr LoadLibraryEx(string path, IntPtr file, uint flags);
+
+    [DllImport("kernel32", CharSet = CharSet.Ansi, BestFitMapping = false)]
+    private static extern IntPtr GetProcAddress(IntPtr module, string name);
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate IntPtr PcapLibVersion();
+
+    private static string LibraryVersion()
+    {
+        const uint LoadWithAlteredSearchPath = 0x8;
+        var module = LoadLibraryEx(WpcapPath(), IntPtr.Zero, LoadWithAlteredSearchPath);
+        if (module == IntPtr.Zero) throw new DllNotFoundException("wpcap.dll");
+        var proc = GetProcAddress(module, "pcap_lib_version");
+        if (proc == IntPtr.Zero) throw new EntryPointNotFoundException("pcap_lib_version");
+        var fn = Marshal.GetDelegateForFunctionPointer<PcapLibVersion>(proc);
+        return Marshal.PtrToStringAnsi(fn()) ?? "";
+    }
+
+#endif
     [SupportedOSPlatform("windows")]
     private static Version? ReadRegistryVersion()
     {

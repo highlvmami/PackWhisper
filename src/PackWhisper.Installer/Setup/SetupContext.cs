@@ -39,7 +39,7 @@ public sealed class SetupContext
     public async Task LoadManifestAsync(CancellationToken ct)
     {
         ManifestError = null;
-        var offlineDir = State.OfflineDirectory ?? Path.GetDirectoryName(Environment.ProcessPath);
+        var offlineDir = State.OfflineDirectory ?? Path.GetDirectoryName(NetCompat.ProcessPath);
         try
         {
             if (offlineDir is not null && OfflinePackage.TryOpen(offlineDir) is { } package)
@@ -82,11 +82,11 @@ public sealed class SetupContext
             var clock = Stopwatch.StartNew();
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
             response.EnsureSuccessStatusCode();
-            await using var stream = await response.Content.ReadAsStreamAsync(ct);
+            using var stream = await response.Content.ReadAsStreamAsync();
             var buffer = new byte[81920];
             long total = 0;
             int read;
-            while (total < 512 * 1024 && (read = await stream.ReadAsync(buffer, ct)) > 0) total += read;
+            while (total < 512 * 1024 && (read = await stream.ReadAsync(buffer, 0, buffer.Length, ct)) > 0) total += read;
             if (clock.Elapsed.TotalSeconds > 0 && total > 0) MeasuredBytesPerSecond = total / clock.Elapsed.TotalSeconds;
             Log.Write($"Measured download speed: {MeasuredBytesPerSecond:0} B/s");
         }
@@ -107,8 +107,7 @@ public sealed class SetupContext
         using var http = ManifestClient.CreateHttpClient(TimeSpan.FromMinutes(10));
         await new Downloader(http).DownloadAsync(Manifest.Installer, target, null, ct);
         Log.Write("Self-update downloaded: " + target);
-        var start = new ProcessStartInfo(target) { UseShellExecute = true };
-        foreach (var arg in args) start.ArgumentList.Add(arg);
+        var start = new ProcessStartInfo(target) { UseShellExecute = true, Arguments = NetCompat.JoinArguments(args) };
         Process.Start(start);
         return true;
     }
@@ -176,9 +175,9 @@ public sealed class SetupContext
     /// <summary>Starts this setup again, optionally elevated (UAC). False when the user declined the prompt.</summary>
     public static bool Relaunch(IEnumerable<string> args, bool elevate, string? executable = null)
     {
-        var start = new ProcessStartInfo(executable ?? Environment.ProcessPath!) { UseShellExecute = true };
+        var start = new ProcessStartInfo(executable ?? NetCompat.ProcessPath) { UseShellExecute = true };
         if (elevate) start.Verb = "runas";
-        foreach (var arg in args) start.ArgumentList.Add(arg);
+        start.Arguments = NetCompat.JoinArguments(args);
         try
         {
             Process.Start(start);

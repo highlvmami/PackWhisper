@@ -1,19 +1,53 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     WPF setup wizard (section 15): 10 steps, self-update, offline package, Npcap step,
-    maintenance (update / repair / modify / uninstall). Published as a single self-contained exe.
+    maintenance (update / repair / modify / uninstall).
+
+    Built for .NET Framework 4.8, which ships with every Windows 10/11, so the download is a
+    small bootstrapper (a few MB) instead of a 70 MB self-contained .NET 8 exe. The wizard
+    downloads the app itself from the release manifest. Shared code (Deployment, branding,
+    Npcap check) is compiled in from the other projects; Costura embeds the few library DLLs
+    so the result is still a single exe.
   -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
     <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <AssemblyName>PackWhisper.Installer</AssemblyName>
+    <RootNamespace>PackWhisper.Installer</RootNamespace>
     <ApplicationIcon>..\..\assets\branding\logo.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DefineConstants>$(DefineConstants);SETUP_NETFX</DefineConstants>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <PolySharpIncludeRuntimeSupportedAttributes>true</PolySharpIncludeRuntimeSupportedAttributes>
+    <NoWarn>$(NoWarn);CS1591;NU1701</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\PackWhisper.Deployment\PackWhisper.Deployment.csproj" />
-    <ProjectReference Include="..\PackWhisper.Capture\PackWhisper.Capture.csproj" />
+    <Compile Include="..\PackWhisper.Deployment\**\*.cs" Exclude="..\PackWhisper.Deployment\obj\**;..\PackWhisper.Deployment\bin\**" LinkBase="Shared\Deployment" />
+    <Compile Include="..\PackWhisper.Core\Branding\*.cs" LinkBase="Shared\Core" />
+    <Compile Include="..\PackWhisper.Core\Compat\*.cs" LinkBase="Shared\Core" />
+    <Compile Include="..\PackWhisper.Core\Localization\*.cs" LinkBase="Shared\Core" />
+    <Compile Include="..\PackWhisper.Core\Settings\AppSettings.cs" LinkBase="Shared\Core" />
+    <Compile Include="..\PackWhisper.Capture\Npcap\*.cs" LinkBase="Shared\Capture" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" />
+    <PackageReference Include="System.Net.Http.Json" />
+    <PackageReference Include="PolySharp" PrivateAssets="all" />
+    <PackageReference Include="Fody" PrivateAssets="all" />
+    <PackageReference Include="Costura.Fody" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" PrivateAssets="all" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Windows.Forms" />
   </ItemGroup>
   <ItemGroup>
     <!-- One source for all texts (E5): the same i18n files as the app, embedded. -->

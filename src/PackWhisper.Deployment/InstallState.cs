@@ -1,3 +1,4 @@
+using PackWhisper.Core.Compat;
 using System.Text.Json;
 
 namespace PackWhisper.Deployment;
@@ -42,7 +43,7 @@ public sealed record InstallState
         var path = Path.Combine(installDirectory, FileName);
         var temp = path + ".tmp";
         File.WriteAllText(temp, JsonSerializer.Serialize(this, UpdateManifest.JsonOptions));
-        File.Move(temp, path, overwrite: true); // atomic replace: never a half-written install.json
+        NetCompat.MoveFile(temp, path, overwrite: true); // atomic replace: never a half-written install.json
     }
 }
 

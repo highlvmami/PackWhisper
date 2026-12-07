@@ -1,3 +1,4 @@
+using PackWhisper.Core.Compat;
 using System.Security.Cryptography;
 
 namespace PackWhisper.Deployment;
@@ -16,9 +17,9 @@ public sealed class Downloader(HttpClient http)
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(destination))!);
         using var response = await http.GetAsync(item.Url, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
-        await using var source = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+        using var source = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
         string actual;
-        await using (var target = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None, BufferSize, useAsync: true))
+        using (var target = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None, BufferSize, useAsync: true))
         {
             actual = await CopyAndHashAsync(source, target, onBytes, ct).ConfigureAwait(false);
         }
@@ -37,21 +38,21 @@ public sealed class Downloader(HttpClient http)
         var buffer = new byte[BufferSize];
         long total = 0;
         int read;
-        while ((read = await source.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
+        while ((read = await source.ReadAsync(buffer, 0, buffer.Length, ct).ConfigureAwait(false)) > 0)
         {
             sha.AppendData(buffer, 0, read);
-            await target.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
+            await target.WriteAsync(buffer, 0, read, ct).ConfigureAwait(false);
             total += read;
             onBytes?.Invoke(total);
         }
 
-        return Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
+        return NetCompat.ToHex(sha.GetHashAndReset()).ToLowerInvariant();
     }
 
     public static async Task<string> HashFileAsync(string path, CancellationToken ct = default)
     {
-        await using var stream = File.OpenRead(path);
-        return Convert.ToHexString(await SHA256.HashDataAsync(stream, ct)).ToLowerInvariant();
+        using var stream = File.OpenRead(path);
+        return NetCompat.ToHex(await NetCompat.Sha256Async(stream, ct).ConfigureAwait(false)).ToLowerInvariant();
     }
 }
 

@@ -42,7 +42,7 @@ public sealed class InstallEngine(UpdateManifest manifest, OfflinePackage? offli
         var (install, remove) = Plan(manifest, state, existing);
         var staging = Path.Combine(Path.GetTempPath(), "PackWhisper-setup-" + Guid.NewGuid().ToString("N")[..8]);
         var integrated = false;
-        log.Write($"{state.Mode}: {state.InstallDirectory} allUsers={state.AllUsers} install=[{string.Join(',', install.Select(c => c.Id))}] remove=[{string.Join(',', remove)}]");
+        log.Write($"{state.Mode}: {state.InstallDirectory} allUsers={state.AllUsers} install=[{string.Join(",", install.Select(c => c.Id))}] remove=[{string.Join(",", remove)}]");
         try
         {
             if (WindowsIntegration.IsAppRunning(state.InstallDirectory))
@@ -156,7 +156,7 @@ public sealed class InstallEngine(UpdateManifest manifest, OfflinePackage? offli
     /// <summary>The installed copy of setup is the uninstaller / maintenance tool ("Apps &amp; Features").</summary>
     private void CopySelf(string installDir)
     {
-        var self = Environment.ProcessPath;
+        var self = NetCompat.ProcessPath;
         var target = Path.Combine(installDir, WindowsIntegration.InstallerExe);
         if (self is null || string.Equals(Path.GetFullPath(self), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase)) return;
         File.Copy(self, target, overwrite: true);

@@ -92,8 +92,8 @@ public static class NpcapStatusEvaluator
     /// <summary>True when the pcap_lib_version() text comes from a loaded library.</summary>
     public static bool LooksLoaded(string? text) =>
         !string.IsNullOrWhiteSpace(text) &&
-        !text.Contains("can't be identified", StringComparison.OrdinalIgnoreCase) &&
-        (text.Contains("Npcap", StringComparison.OrdinalIgnoreCase) || text.Contains("libpcap", StringComparison.OrdinalIgnoreCase));
+        text!.IndexOf("can't be identified", StringComparison.OrdinalIgnoreCase) < 0 &&
+        (text.IndexOf("Npcap", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("libpcap", StringComparison.OrdinalIgnoreCase) >= 0);
 
     /// <summary>Extracts "1.79" from "Npcap version 1.79, based on libpcap version 1.10.4".</summary>
     public static Version? ParseLibraryVersion(string? text)

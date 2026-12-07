@@ -1,3 +1,4 @@
+using PackWhisper.Core.Compat;
 using System.IO.Compression;
 
 namespace PackWhisper.Deployment;
@@ -59,7 +60,7 @@ public sealed class PackageInstaller
                 foreach (var entry in zip.Entries)
                 {
                     ct.ThrowIfCancellationRequested();
-                    if (entry.FullName.EndsWith('/')) continue; // directory entry
+                    if (entry.FullName.EndsWith("/")) continue; // directory entry
                     var relative = Normalize(entry.FullName);
                     var target = SafePath(relative);
                     transaction.Write(target, entry.ExtractToFile);
@@ -115,8 +116,8 @@ public sealed class PackageInstaller
     internal string SafePath(string relative)
     {
         var full = Path.GetFullPath(Path.Combine(_root, relative));
-        var rootWithSep = _root.EndsWith(Path.DirectorySeparatorChar) ? _root : _root + Path.DirectorySeparatorChar;
-        if (!full.StartsWith(rootWithSep, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+        var rootWithSep = _root.EndsWith(Path.DirectorySeparatorChar.ToString()) ? _root : _root + Path.DirectorySeparatorChar;
+        if (!full.StartsWith(rootWithSep, NetCompat.IsWindows ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
         {
             throw new InvalidDataException($"Archive entry escapes the install folder: {relative}");
         }
@@ -127,7 +128,7 @@ public sealed class PackageInstaller
     private static int CountEntries(string zipPath)
     {
         using var zip = ZipFile.OpenRead(zipPath);
-        return zip.Entries.Count(e => !e.FullName.EndsWith('/'));
+        return zip.Entries.Count(e => !e.FullName.EndsWith("/"));
     }
 
     private static void PruneEmptyDirectories(string root)
@@ -166,10 +167,10 @@ public sealed class PackageInstaller
 
         private void Backup(string path)
         {
-            var relative = Path.GetRelativePath(root, path);
+            var relative = NetCompat.GetRelativePath(root, path);
             var target = Path.Combine(backupDir, relative);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Move(path, target, overwrite: true);
+            NetCompat.MoveFile(path, target, overwrite: true);
             _moved.Add((path, target));
         }
 
@@ -187,7 +188,7 @@ public sealed class PackageInstaller
                 try
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(original)!);
-                    File.Move(backup, original, overwrite: true);
+                    NetCompat.MoveFile(backup, original, overwrite: true);
                 }
                 catch (Exception ex) { log?.Invoke($"Rollback: could not restore {original}: {ex.Message}"); }
             }

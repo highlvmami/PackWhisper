@@ -9,7 +9,7 @@ public readonly record struct TransferProgress(
     TimeSpan? Remaining,
     string? CurrentItem)
 {
-    public double Fraction => BytesTotal > 0 ? Math.Clamp((double)BytesDone / BytesTotal, 0, 1) : 0;
+    public double Fraction => BytesTotal > 0 ? PackWhisper.Core.Compat.NetCompat.Clamp((double)BytesDone / BytesTotal, 0, 1) : 0;
 }
 
 /// <summary>

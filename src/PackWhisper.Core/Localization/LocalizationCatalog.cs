@@ -44,9 +44,9 @@ public sealed class LocalizationCatalog
     {
         var text = Lookup(language, key) ?? Lookup(FallbackLanguage, key) ?? key;
         if (args is null) return text;
-        foreach (var (name, value) in args)
+        foreach (var pair in args)
         {
-            text = text.Replace("{" + name + "}", value, StringComparison.Ordinal);
+            text = text.Replace("{" + pair.Key + "}", pair.Value);
         }
 
         return text;

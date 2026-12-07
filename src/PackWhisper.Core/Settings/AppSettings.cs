@@ -47,7 +47,7 @@ public sealed record AppSettings
     public AppSettings Normalize() => this with
     {
         Language = SupportedLanguages.Contains(Language) ? Language : Defaults.Language,
-        UiPacketListLimit = Math.Clamp(UiPacketListLimit, 100, 100_000),
+        UiPacketListLimit = PackWhisper.Core.Compat.NetCompat.Clamp(UiPacketListLimit, 100, 100_000),
         DisabledPlugins = DisabledPlugins ?? Array.Empty<string>(),
     };
 }

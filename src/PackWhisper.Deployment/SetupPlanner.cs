@@ -9,7 +9,7 @@ public sealed record SetupTotals(long DownloadBytes, long InstalledBytes, TimeSp
 public static class SetupPlanner
 {
     /// <summary>Components selected by a setup type. Required components are always included.</summary>
-    public static IReadOnlySet<string> Select(UpdateManifest manifest, SetupType type, IEnumerable<string>? custom = null)
+    public static ISet<string> Select(UpdateManifest manifest, SetupType type, IEnumerable<string>? custom = null)
     {
         var ids = type switch
         {
@@ -21,7 +21,7 @@ public static class SetupPlanner
     }
 
     /// <summary>Required components can never be unselected.</summary>
-    public static IReadOnlySet<string> Toggle(UpdateManifest manifest, IReadOnlySet<string> selection, string id, bool selected)
+    public static ISet<string> Toggle(UpdateManifest manifest, ISet<string> selection, string id, bool selected)
     {
         var next = selection.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var component = manifest.Component(id);
@@ -32,7 +32,7 @@ public static class SetupPlanner
     }
 
     /// <param name="alreadyInstalled">Components already present with the same version (repair/modify) need no download.</param>
-    public static SetupTotals Totals(UpdateManifest manifest, IReadOnlySet<string> selection, double? measuredBytesPerSecond,
+    public static SetupTotals Totals(UpdateManifest manifest, ISet<string> selection, double? measuredBytesPerSecond,
         InstallState? alreadyInstalled = null)
     {
         var chosen = manifest.Components.Where(c => selection.Contains(c.Id)).ToArray();
@@ -89,9 +89,9 @@ public sealed class OfflinePackage
     /// <summary>Copies a component from the package while verifying its SHA-256, like a download.</summary>
     public async Task CopyAsync(IDownloadable item, string destination, Action<long>? onBytes, CancellationToken ct)
     {
-        await using var source = File.OpenRead(LocalFile(item));
+        using var source = File.OpenRead(LocalFile(item));
         string actual;
-        await using (var target = File.Create(destination))
+        using (var target = File.Create(destination))
         {
             actual = await Downloader.CopyAndHashAsync(source, target, onBytes, ct);
         }

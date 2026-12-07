@@ -174,9 +174,9 @@ public static class WindowsIntegration
         // Read unexpanded so %SystemRoot% style entries survive the round trip.
         var current = key.GetValue("Path", "", RegistryValueOptions.DoNotExpandEnvironmentNames) as string ?? "";
         var kind = key.GetValueNames().Contains("Path") ? key.GetValueKind("Path") : RegistryValueKind.ExpandString;
-        var entries = current.Split(';', StringSplitOptions.RemoveEmptyEntries).ToList();
+        var entries = current.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).ToList();
         edit(entries);
-        key.SetValue("Path", string.Join(';', entries), kind);
+        key.SetValue("Path", string.Join(";", entries), kind);
         BroadcastEnvironmentChange();
     }
 

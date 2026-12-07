@@ -73,12 +73,26 @@ jobs:
           # Updater and CLI: single files; the updater runs from a temporary copy outside the app folder.
           dotnet publish src/PackWhisper.Updater -c Release @single @v -o artifacts/updater
           dotnet publish src/PackWhisper.Cli -c Release @single @v -o artifacts/cli
-          dotnet publish src/PackWhisper.Installer -c Release @single @v -o artifacts/installer
+          # Setup wizard: .NET Framework 4.8 (built into Windows), so it is a small bootstrapper
+          # that downloads the app; its libraries are embedded (Costura).
+          dotnet publish src/PackWhisper.Installer -c Release @v -o artifacts/installer
           Copy-Item artifacts/updater/PackWhisper.Updater.exe artifacts/layout/
           Copy-Item artifacts/cli/pwhisper.exe artifacts/layout/
           New-Item -ItemType Directory -Force artifacts/layout/content | Out-Null
           Copy-Item content/* artifacts/layout/content/ -Recurse -Force
           Get-ChildItem artifacts/layout -Recurse -Include *.pdb, .gitkeep | Remove-Item
+
+      - name: Setup wizard self-test
+        shell: pwsh
+        run: |
+          # Run the exe alone (no .config next to it), exactly as users download it.
+          $dir = Join-Path $env:RUNNER_TEMP selftest
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item artifacts/installer/PackWhisper.Installer.exe $dir/PackWhisper-Setup.exe
+          $p = Start-Process "$dir/PackWhisper-Setup.exe" -ArgumentList '--selftest', "$dir/report.txt" -Wait -PassThru
+          Get-Content "$dir/report.txt"
+          if ($p.ExitCode -ne 0) { throw "Setup self-test failed ($($p.ExitCode))" }
+          "Setup size: {0:N0} KB" -f ((Get-Item "$dir/PackWhisper-Setup.exe").Length / 1KB)
 
       # Optional code signing (docs/RELEASE.md). Unsigned builds work; Windows SmartScreen just warns.
       - name: Sign

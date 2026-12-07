@@ -30,7 +30,9 @@ public sealed class ManifestClient(HttpClient http, string repository)
         var url = channel == UpdateChannel.Beta
             ? await NewestManifestUrlAsync(ct).ConfigureAwait(false) ?? LatestManifestUrl(repository)
             : LatestManifestUrl(repository);
-        var json = await http.GetStringAsync(url, ct).ConfigureAwait(false);
+        using var response = await http.GetAsync(url, ct).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
         return UpdateManifest.Parse(json);
     }
 
