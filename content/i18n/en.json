@@ -53,7 +53,13 @@
     "info": "Info",
     "empty": "No packets yet. Pick an interface and start capturing, or open a file.",
     "autoScroll": "Auto-scroll",
-    "showing": "Showing last {shown} of {total} packets"
+    "showing": "Showing last {shown} of {total} packets",
+    "srcPort": "Source port",
+    "dstPort": "Destination port",
+    "domain": "Domain",
+    "app": "Application",
+    "absTime": "Clock time",
+    "notInList": "Packet #{n} is not in the list (it may have left the buffer)."
   },
   "detail": {
     "title": "Packet #{n}",
@@ -135,7 +141,10 @@
     "network": "Could not reach the app server.",
     "file": {
       "unknownFormat": "This file is neither pcap nor pcapng.",
-      "corrupt": "The file looks corrupt: {detail}"
+      "corrupt": "The file looks corrupt: {detail}",
+      "notCapture": "This file type can't be opened. Choose .pcap, .pcapng, .cap or .pwsession.",
+      "missing": "File not found: {detail}",
+      "readFailed": "The file could not be read: {detail}"
     },
     "capture": {
       "interfaceNotFound": "The selected interface no longer exists. Refresh the list.",
@@ -575,7 +584,14 @@
     "toggleTheme": "Switch theme (dark / light / system)",
     "help": "Show this list",
     "save": "Save / export",
-    "bookmark": "Bookmark the selected packet (or connection) / remove it"
+    "bookmark": "Bookmark the selected packet (or connection) / remove it",
+    "palette": "Command palette",
+    "uiZoomIn": "Increase interface size",
+    "uiZoomOut": "Decrease interface size",
+    "uiZoomReset": "Reset interface size",
+    "toggleLeft": "Show / hide connections panel",
+    "toggleRight": "Show / hide explanation panel",
+    "menu": "Focus the menu bar"
   },
   "connections": {
     "title": "Connections",
@@ -728,5 +744,144 @@
     "exportButton": "Export",
     "working": "Preparing…",
     "done": "{name} saved"
+  },
+  "menu": {
+    "file": "File",
+    "edit": "Edit",
+    "view": "View",
+    "capture": "Capture",
+    "analyze": "Analyze",
+    "stats": "Statistics",
+    "help": "Help",
+    "recent": "Recent files",
+    "noRecent": "No recent files",
+    "clearRecent": "Clear list",
+    "statsLater": "Coming in stage 8"
+  },
+  "cmd": {
+    "open": "Open file…",
+    "save": "Save / export…",
+    "settings": "Settings…",
+    "bookmark": "Add / remove bookmark",
+    "focusFilter": "Go to filter box",
+    "clearFilter": "Clear filter",
+    "copyRow": "Copy selected packet",
+    "copyNumber": "Copy packet number",
+    "gotoPacket": "Go to packet…",
+    "palette": "Command palette…",
+    "shortcuts": "Keyboard shortcuts",
+    "start": "Start capture",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "refresh": "Refresh interface list",
+    "captureFilter": "Capture filter",
+    "tab": "{name} tab",
+    "toggleLeft": "Show connections panel",
+    "toggleRight": "Show explanation panel",
+    "toggleTimeline": "Show timeline",
+    "resetLayout": "Reset panel layout",
+    "theme": "Switch theme",
+    "uiZoomIn": "Increase interface size",
+    "uiZoomOut": "Decrease interface size",
+    "uiZoomReset": "Reset interface size",
+    "columns": "Edit columns…",
+    "coloring": "Coloring rules…",
+    "colorRows": "Color packet rows",
+    "followStream": "Follow stream (stage 8)",
+    "about": "About PackWhisper",
+    "whatsNew": "What's new",
+    "updates": "Check for updates",
+    "quit": "Exit",
+    "guide": "User guide (coming soon)",
+    "later": "{name} (later stage)"
+  },
+  "palette": {
+    "title": "Command palette",
+    "placeholder": "Type a command, #packet number or a connection name…",
+    "hint": "↑↓ select · Enter run · Esc close",
+    "noResults": "Nothing matches.",
+    "goToPacket": "Go to packet {n}",
+    "kind": {
+      "command": "command",
+      "packet": "packet",
+      "connection": "connection"
+    }
+  },
+  "columns": {
+    "title": "Columns",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove",
+    "addBuiltin": "Add column…",
+    "addField": "Add field",
+    "fieldPlaceholder": "Protocol field, e.g. ip.ttl",
+    "badField": "The field name must be dot-separated, e.g. ip.ttl or tcp.window_size.",
+    "reset": "Defaults",
+    "apply": "Apply",
+    "resize": "Column width"
+  },
+  "coloring": {
+    "title": "Coloring rules",
+    "enable": "Color packet rows",
+    "help": "Rules are tried top to bottom; the first match colors the row. The syntax is the same as the filter box above.",
+    "enabled": "Rule enabled",
+    "color": "Color",
+    "name": "Rule name",
+    "filter": "Filter",
+    "add": "Add rule",
+    "reset": "Defaults",
+    "newRule": "New rule",
+    "names": {
+      "bookmarks": "Bookmarked",
+      "reset": "Connection reset",
+      "problems": "Problem packets",
+      "handshake": "Handshake and close",
+      "dns": "DNS",
+      "tls": "TLS and QUIC",
+      "http": "HTTP",
+      "arp": "ARP and DHCP",
+      "icmp": "ICMP"
+    }
+  },
+  "start": {
+    "title": "PackWhisper",
+    "subtitle": "Capture network traffic or open a capture file.",
+    "capture": "Start capture",
+    "open": "Open file",
+    "drop": "You can also drag and drop a file onto this window.",
+    "recent": "Recent files",
+    "noRecent": "No files opened yet.",
+    "clear": "Clear",
+    "noPath": "Path not stored (uploaded from the browser)"
+  },
+  "ctx": {
+    "applyFilter": "Apply as filter",
+    "host": "host:{value}",
+    "port": "port:{value}",
+    "proto": "{value}",
+    "connection": "This connection",
+    "app": "app:{value}",
+    "exportConnection": "Export this connection…",
+    "copyValue": "Copy value",
+    "copyName": "Copy field name",
+    "addColumn": "Add as column",
+    "copy": "Copy",
+    "copied": "Copied to the clipboard.",
+    "filterApplied": "Filter applied: {filter}",
+    "columnAdded": "Column added: {field}"
+  },
+  "view": {
+    "layoutReset": "Panel layout reset.",
+    "scale": "Interface size: {percent}%",
+    "colorsOn": "Row colors on.",
+    "colorsOff": "Row colors off."
+  },
+  "a11y": {
+    "menubar": "Main menu",
+    "modes": "Work modes",
+    "splitLeft": "Resize left panel",
+    "splitRight": "Resize right panel",
+    "skip": "Skip to the packet list"
   }
 }

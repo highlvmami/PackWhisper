@@ -41,7 +41,9 @@ public partial class App : Application
         try
         {
             var shell = new DesktopShell();
-            _server = await PackWhisperServer.StartAsync(new ServerOptions { Paths = Paths, Shell = shell }, Log.Logger);
+            // Double-clicking a .pcap/.pcapng/.pwsession starts the app with the file path (P16).
+            var startupFile = e.Args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal) && File.Exists(a));
+            _server = await PackWhisperServer.StartAsync(new ServerOptions { Paths = Paths, Shell = shell, StartupFile = startupFile }, Log.Logger);
             var settings = await _server.Services.GetRequiredServiceSafe<ISettingsStore>().LoadAsync();
             Language = settings.Language;
             await CheckForUpdatesAsync(window, settings.AutoUpdateCheck);

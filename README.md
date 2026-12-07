@@ -27,8 +27,8 @@ her alanın ne işe yaradığını da sade bir Türkçeyle görürsün. Paket i�
 telemetri yoktur, her şey kendi bilgisayarında kalır.
 
 > [!NOTE]
-> Proje 14 aşamada geliştiriliyor, şu an 5. aşama tamamlandı.
-> Sıradaki aşama profesyonel arayüz (menü çubuğu, sağ tık menüleri, komut paleti). Ayrıntılar [yol haritasında](#yol-haritası).
+> Proje 14 aşamada geliştiriliyor, şu an 6. aşama tamamlandı.
+> Sıradaki aşama grafikler ve harita. Ayrıntılar [yol haritasında](#yol-haritası).
 
 ## Özellikler
 
@@ -46,6 +46,17 @@ telemetri yoktur, her şey kendi bilgisayarında kalır.
 - Her bağlantının yanında onu açan uygulamanın adı ve simgesi görünür. Uygulamaya göre gruplanabilir, `app:chrome` ile filtrelenebilir.
 - Görüntüleme filtresi: `dns`, `port:443`, `host:google.com`, `event:retransmission`, `!`, `or`. Yakalama filtresi olarak BPF (`tcp port 443`) ve hazır şablonlar.
 - Uzun yakalamalar için halka tampon: bellek sınırı (varsayılan 500 MB) dolunca en eski paketler atılır.
+
+### Arayüz
+
+- Klasik menü çubuğu (Dosya, Düzen, Görünüm, Yakala, Analiz, İstatistikler, Yardım). Alt ya da F10 ile klavyeyle de gezilir.
+- Paket, bağlantı ve alan üzerinde sağ tık menüleri: filtre olarak uygula, yer işareti koy, kopyala, sütun olarak ekle.
+- Ctrl+K komut paleti: komut ara, `#120` yazıp pakete git, bağlantı adıyla bağlantıya geç.
+- Paket listesi sütunları düzenlenir: sütun ekle, sil, sürükleyerek genişlet, `ip.ttl` gibi herhangi bir protokol alanını sütun yap.
+- Renklendirme kuralları: filtre yazımıyla kural ekle, ilk eşleşen kuralın rengi satıra verilir.
+- Paneller boyutlandırılır, gizlenir ve düzen bir sonraki açılışta hatırlanır. Ctrl+= ve Ctrl+- ile arayüz büyütülür.
+- Başlangıç ekranı ve son açılan dosyalar; komut satırından ya da "birlikte aç" ile verilen dosya doğrudan açılır.
+- Klavye ile tam gezinme, ekran okuyucu etiketleri, odak göstergesi ve azaltılmış hareket desteği.
 
 ### Kaydetme ve paylaşma
 
@@ -69,6 +80,10 @@ telemetri yoktur, her şey kendi bilgisayarında kalır.
   <tr>
     <td width="50%"><img src="docs/images/packets.png" alt="Paket listesi" /><p align="center"><b>Paket listesi:</b> filtre, olay rozetleri, zaman çizelgesi</p></td>
     <td width="50%"><img src="docs/images/light.png" alt="Açık tema" /><p align="center"><b>Açık tema:</b> üst çubuktan tek tıkla</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/context-menu.png" alt="Sağ tık menüsü" /><p align="center"><b>Sağ tık menüsü:</b> filtre olarak uygula, yer işareti, kopyala</p></td>
+    <td width="50%"><img src="docs/images/palette.png" alt="Komut paleti" /><p align="center"><b>Komut paleti:</b> Ctrl+K ile her komuta ulaş</p></td>
   </tr>
 </table>
 
@@ -106,8 +121,8 @@ dotnet run --project src/PackWhisper.Desktop
 **Testler:**
 
 ```powershell
-dotnet test                   # 206 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, sunucu, güncelleme
-cd frontend; npm test         # 49 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri
+dotnet test                   # 212 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
+cd frontend; npm test         # 61 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
 ```
 
 Test dosyaları (`tests/fixtures`) belgeleme için ayrılmış adres aralıklarını kullanır ve betikle üretilir (`python scripts/fixtures/make_fixtures.py`); kişisel veri içermez.
@@ -162,8 +177,8 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma:
 | 3 | Protokol çözümleme | B1–B10 | Tamam |
 | 4 | Ana arayüz ve temel görselleştirme | C1, C2, C9, G1–G3, G6, E1, H1 | Tamam |
 | 5 | Yakalama ileri özellikleri | A3–A6, G4, P11 | Tamam |
-| 6 | Profesyonel arayüz | P9, P10, P12–P17 | Sırada |
-| 7 | Grafikler ve harita | C3–C8, G5, H6 | |
+| 6 | Profesyonel arayüz | P9, P10, P12–P17 | Tamam |
+| 7 | Grafikler ve harita | C3–C8, G5, H6 | Sırada |
 | 8 | Analizler | F1–F5, N1–N5, P5–P8 | |
 | 9 | Laboratuvar I | D1–D7 | |
 | 10 | Laboratuvar II | K1–K6 | |
@@ -182,15 +197,15 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma:
 | P6 | Akışı takip et: bir TCP/UDP konuşmasının tamamı metin veya hex olarak |
 | P7 | İstatistikler menüsü: Konuşmalar, Uç noktalar, Protokol hiyerarşisi, Paket boyutları |
 | P8 | Uzman bilgisi: tüm uyarı ve hatalar seviyeli tek listede |
-| P9 | Renklendirme kuralları |
-| P10 | Sütun düzenleyici |
+| P9 | Renklendirme kuralları (tamam) |
+| P10 | Sütun düzenleyici (tamam) |
 | P11 | Notlar pcapng'ye paket yorumu olarak (tamam) |
-| P12 | Klasik menü çubuğu ve ikon seti |
-| P13 | Sağ tık menüleri |
-| P14 | Ctrl+K komut paleti |
-| P15 | Paneller: boyutlandırma, gizleme, düzenin hatırlanması |
-| P16 | Başlangıç ekranı ve son açılan dosyalar |
-| P17 | Erişilebilirlik ve yüksek DPI |
+| P12 | Klasik menü çubuğu ve ikon seti (tamam) |
+| P13 | Sağ tık menüleri (tamam) |
+| P14 | Ctrl+K komut paleti (tamam) |
+| P15 | Paneller: boyutlandırma, gizleme, düzenin hatırlanması (tamam) |
+| P16 | Başlangıç ekranı ve son açılan dosyalar (tamam) |
+| P17 | Erişilebilirlik ve yüksek DPI (tamam) |
 | P18 | Performans ölçümü (5.000 / 20.000 paket/sn, 1 GB dosya) |
 | P19 | Kod kapsamı, CodeQL, Dependabot |
 | P20 | Kullanıcı kılavuzu sitesi |

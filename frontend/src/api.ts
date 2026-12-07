@@ -37,6 +37,14 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 
 export const api = {
   app: () => request<AppInfo>('GET', '/api/app'),
+  // P10: values of protocol fields (e.g. ip.ttl) for the given packets.
+  fields: (numbers: readonly number[], keys: readonly string[]) =>
+    request<Record<string, Record<string, string>>>('GET', `/api/packets/fields?numbers=${numbers.join(',')}&keys=${keys.map(encodeURIComponent).join(',')}`),
+  // P16: open a capture by path (recent files, command line, native picker).
+  openPath: (path: string) => request<SessionStatus>('POST', '/api/capture/open-path', { path }),
+  pickFile: () => request<{ path: string } | undefined>('POST', '/api/system/pick-file'),
+  startupFile: () => request<{ path: string } | undefined>('POST', '/api/startup-file'),
+  clearRecentFiles: () => request<AppSettings>('POST', '/api/recent-files/clear'),
   npcap: () => request<NpcapStatus>('GET', '/api/npcap'),
   interfaces: () => request<CaptureInterface[]>('GET', '/api/interfaces'),
   startLive: (interfaceId: string, filter: string | null) => request<SessionStatus>('POST', '/api/capture/live', { interfaceId, filter }),

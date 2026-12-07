@@ -1,3 +1,6 @@
+import type { ColumnSetting } from './columns';
+import type { ColoringRule } from './coloring';
+import type { Layout } from './layout';
 // Mirrors the server DTOs (PackWhisper.Server/Api/Dtos.cs).
 
 export interface AppInfo {
@@ -238,6 +241,23 @@ export interface AppSettings {
   ringBufferMegabytes: number;
   ringBufferPackets: number;
   captureFilter: string | null;
+  /** P10 — packet list columns; null = defaults. */
+  packetColumns: ColumnSetting[] | null;
+  /** P9 — row colouring rules; null = defaults. */
+  coloringRules: ColoringRule[] | null;
+  colorRows: boolean;
+  /** P15 — panel sizes and visibility. */
+  layout: Layout;
+  /** P17 — interface zoom (0.8–2). */
+  uiScale: number;
+  /** P16 — recently opened files, newest first. */
+  recentFiles: RecentFile[];
+}
+
+export interface RecentFile {
+  name: string;
+  path: string | null;
+  openedAt: string;
 }
 
 export interface PluginEntry {

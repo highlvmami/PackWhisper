@@ -25,7 +25,7 @@ Konum: `%LocalAppData%\PackWhisper` (taşınabilir sürümde uygulama klasörün
 
 | Dosya | İçerik | Ne zaman silinir |
 |---|---|---|
-| `packwhisper.db` | Ayarlar (dil, tema, son seçilen arayüz, son yakalama filtresi, bellek sınırı …). Yer işaretleri ve notlar burada değil, senin kaydettiğin `.pwsession` dosyasında durur. | Uygulamayı kaldırırken "ayarlarımı da sil" seçilirse |
+| `packwhisper.db` | Ayarlar (dil, tema, son seçilen arayüz, son yakalama filtresi, bellek sınırı, sütunlar, renk kuralları, panel düzeni ve son açılan dosyaların adı ile yolu …). Son açılanlar listesi başlangıç ekranından temizlenebilir. Yer işaretleri ve notlar burada değil, senin kaydettiğin `.pwsession` dosyasında durur. | Uygulamayı kaldırırken "ayarlarımı da sil" seçilirse |
 | `logs\packwhisper-*.log` | Uygulama olayları ve hatalar; paket içeriği, alan adı veya adres içermez | 14 günden eskiler otomatik |
 | `crash-reports\` | Yalnızca sen "Hata raporunu kaydet" dersen oluşur | Sen silene kadar |
 | `WebView2\` | Arayüz penceresinin tarayıcı önbelleği | Uygulamayı kaldırırken |

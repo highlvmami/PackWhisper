@@ -106,7 +106,9 @@ public static class ApiEndpoints
             if (sizeFeature is { IsReadOnly: false }) sizeFeature.MaxRequestBodySize = null; // capture files can be large
             try
             {
-                var limits = Limits(await settings.LoadAsync());
+                var loaded = await settings.LoadAsync();
+                var limits = Limits(loaded);
+                await settings.SaveAsync(loaded.WithRecentFile(SafeFileName(name), null, DateTimeOffset.UtcNow));
                 var session = await sessions.OpenFileAsync(http.Request.Body, SafeFileName(name),
                     http.Request.ContentLength, http.RequestAborted, limits);
                 var status = sessions.GetStatus();
@@ -142,6 +144,7 @@ public static class ApiEndpoints
         // ---- Settings (O4) & plugins (O1) ----
         api.MapTrackingApi();
         api.MapCaptureToolsApi();
+        api.MapWorkspaceApi();
 
         api.MapGet("/settings", async (ISettingsStore store) => Results.Ok(await store.LoadAsync()));
         api.MapPut("/settings", async (AppSettings settings, ISettingsStore store, SessionManager sessions) =>

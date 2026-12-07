@@ -53,7 +53,13 @@
     "info": "Bilgi",
     "empty": "Henüz paket yok. Bir arayüz seçip yakalamayı başlat ya da bir dosya aç.",
     "autoScroll": "Otomatik kaydır",
-    "showing": "Son {shown} / {total} paket gösteriliyor"
+    "showing": "Son {shown} / {total} paket gösteriliyor",
+    "srcPort": "Kaynak port",
+    "dstPort": "Hedef port",
+    "domain": "Alan adı",
+    "app": "Uygulama",
+    "absTime": "Saat",
+    "notInList": "Paket #{n} listede yok (tampondan atılmış olabilir)."
   },
   "detail": {
     "title": "Paket #{n}",
@@ -135,7 +141,10 @@
     "network": "Uygulama sunucusuna ulaşılamadı.",
     "file": {
       "unknownFormat": "Bu dosya pcap ya da pcapng değil.",
-      "corrupt": "Dosya bozuk görünüyor: {detail}"
+      "corrupt": "Dosya bozuk görünüyor: {detail}",
+      "notCapture": "Bu dosya türü açılamaz. .pcap, .pcapng, .cap ya da .pwsession seç.",
+      "missing": "Dosya bulunamadı: {detail}",
+      "readFailed": "Dosya okunamadı: {detail}"
     },
     "capture": {
       "interfaceNotFound": "Seçilen arayüz artık yok. Listeyi yenile.",
@@ -575,7 +584,14 @@
     "toggleTheme": "Tema değiştir (koyu / açık / sistem)",
     "help": "Bu listeyi göster",
     "save": "Kaydet / dışa aktar",
-    "bookmark": "Seçili pakete (yoksa bağlantıya) yer işareti koy / kaldır"
+    "bookmark": "Seçili pakete (yoksa bağlantıya) yer işareti koy / kaldır",
+    "palette": "Komut paleti",
+    "uiZoomIn": "Arayüzü büyüt",
+    "uiZoomOut": "Arayüzü küçült",
+    "uiZoomReset": "Arayüz boyutunu sıfırla",
+    "toggleLeft": "Bağlantılar panelini aç / kapat",
+    "toggleRight": "Açıklama panelini aç / kapat",
+    "menu": "Menü çubuğuna git"
   },
   "connections": {
     "title": "Bağlantılar",
@@ -728,5 +744,144 @@
     "exportButton": "Dışa aktar",
     "working": "Hazırlanıyor…",
     "done": "{name} kaydedildi"
+  },
+  "menu": {
+    "file": "Dosya",
+    "edit": "Düzen",
+    "view": "Görünüm",
+    "capture": "Yakala",
+    "analyze": "Analiz",
+    "stats": "İstatistikler",
+    "help": "Yardım",
+    "recent": "Son açılanlar",
+    "noRecent": "Son açılan dosya yok",
+    "clearRecent": "Listeyi temizle",
+    "statsLater": "Aşama 8'de gelecek"
+  },
+  "cmd": {
+    "open": "Dosya aç…",
+    "save": "Kaydet / dışa aktar…",
+    "settings": "Ayarlar…",
+    "bookmark": "Yer işareti koy / kaldır",
+    "focusFilter": "Filtre kutusuna git",
+    "clearFilter": "Filtreyi temizle",
+    "copyRow": "Seçili paketi kopyala",
+    "copyNumber": "Paket numarasını kopyala",
+    "gotoPacket": "Pakete git…",
+    "palette": "Komut paleti…",
+    "shortcuts": "Klavye kısayolları",
+    "start": "Yakalamayı başlat",
+    "pause": "Duraklat",
+    "resume": "Sürdür",
+    "stop": "Durdur",
+    "refresh": "Arayüz listesini yenile",
+    "captureFilter": "Yakalama filtresi",
+    "tab": "{name} sekmesi",
+    "toggleLeft": "Bağlantılar panelini göster",
+    "toggleRight": "Açıklama panelini göster",
+    "toggleTimeline": "Zaman çizelgesini göster",
+    "resetLayout": "Paneli varsayılan düzene döndür",
+    "theme": "Tema değiştir",
+    "uiZoomIn": "Arayüzü büyüt",
+    "uiZoomOut": "Arayüzü küçült",
+    "uiZoomReset": "Arayüz boyutunu sıfırla",
+    "columns": "Sütunları düzenle…",
+    "coloring": "Renklendirme kuralları…",
+    "colorRows": "Satırları renklendir",
+    "followStream": "Akışı takip et (Aşama 8)",
+    "about": "PackWhisper hakkında",
+    "whatsNew": "Yenilikler",
+    "updates": "Güncellemeleri denetle",
+    "quit": "Çık",
+    "guide": "Kullanıcı kılavuzu (yakında)",
+    "later": "{name} (sonraki aşamada)"
+  },
+  "palette": {
+    "title": "Komut paleti",
+    "placeholder": "Komut yaz, #paket numarası ya da bağlantı adı…",
+    "hint": "↑↓ seç · Enter çalıştır · Esc kapat",
+    "noResults": "Eşleşen bir şey yok.",
+    "goToPacket": "{n}. pakete git",
+    "kind": {
+      "command": "komut",
+      "packet": "paket",
+      "connection": "bağlantı"
+    }
+  },
+  "columns": {
+    "title": "Sütunlar",
+    "up": "Yukarı taşı",
+    "down": "Aşağı taşı",
+    "remove": "Kaldır",
+    "addBuiltin": "Sütun ekle…",
+    "addField": "Alan ekle",
+    "fieldPlaceholder": "Protokol alanı, ör. ip.ttl",
+    "badField": "Alan adı nokta ile ayrılmış olmalı, ör. ip.ttl ya da tcp.window_size.",
+    "reset": "Varsayılanlar",
+    "apply": "Uygula",
+    "resize": "Sütun genişliği"
+  },
+  "coloring": {
+    "title": "Renklendirme kuralları",
+    "enable": "Paket satırlarını renklendir",
+    "help": "Kurallar yukarıdan aşağı denenir; ilk eşleşen kuralın rengi satıra verilir. Filtre yazımı üstteki filtre kutusuyla aynıdır.",
+    "enabled": "Kural açık",
+    "color": "Renk",
+    "name": "Kural adı",
+    "filter": "Filtre",
+    "add": "Kural ekle",
+    "reset": "Varsayılanlar",
+    "newRule": "Yeni kural",
+    "names": {
+      "bookmarks": "Yer işaretli",
+      "reset": "Bağlantı sıfırlama",
+      "problems": "Sorunlu paketler",
+      "handshake": "El sıkışma ve kapanış",
+      "dns": "DNS",
+      "tls": "TLS ve QUIC",
+      "http": "HTTP",
+      "arp": "ARP ve DHCP",
+      "icmp": "ICMP"
+    }
+  },
+  "start": {
+    "title": "PackWhisper",
+    "subtitle": "Ağ trafiğini yakala ya da bir yakalama dosyası aç.",
+    "capture": "Yakalamayı başlat",
+    "open": "Dosya aç",
+    "drop": "Dosyayı bu pencereye sürükleyip bırakabilirsin.",
+    "recent": "Son açılanlar",
+    "noRecent": "Henüz dosya açılmadı.",
+    "clear": "Temizle",
+    "noPath": "Yol kayıtlı değil (tarayıcıdan yüklendi)"
+  },
+  "ctx": {
+    "applyFilter": "Filtre olarak uygula",
+    "host": "host:{value}",
+    "port": "port:{value}",
+    "proto": "{value}",
+    "connection": "Bu bağlantı",
+    "app": "app:{value}",
+    "exportConnection": "Bu bağlantıyı dışa aktar…",
+    "copyValue": "Değeri kopyala",
+    "copyName": "Alan adını kopyala",
+    "addColumn": "Sütun olarak ekle",
+    "copy": "Kopyala",
+    "copied": "Panoya kopyalandı.",
+    "filterApplied": "Filtre uygulandı: {filter}",
+    "columnAdded": "Sütun eklendi: {field}"
+  },
+  "view": {
+    "layoutReset": "Panel düzeni sıfırlandı.",
+    "scale": "Arayüz boyutu: %{percent}",
+    "colorsOn": "Satır renkleri açık.",
+    "colorsOff": "Satır renkleri kapalı."
+  },
+  "a11y": {
+    "menubar": "Ana menü",
+    "modes": "Çalışma kipleri",
+    "splitLeft": "Sol paneli yeniden boyutlandır",
+    "splitRight": "Sağ paneli yeniden boyutlandır",
+    "skip": "Paket listesine geç"
   }
 }

@@ -3,6 +3,7 @@
 export type ShortcutAction =
   | 'captureToggle' | 'openFile' | 'playPause' | 'stepBack' | 'stepForward' | 'goLive'
   | 'focusFilter' | 'clearFilter' | 'tab1' | 'tab2' | 'tab3' | 'tab4' | 'tab5' | 'tab6' | 'tab7'
+  | 'palette' | 'uiZoomIn' | 'uiZoomOut' | 'uiZoomReset' | 'toggleLeft' | 'toggleRight' | 'menu'
   | 'toggleTheme' | 'help' | 'zoomIn' | 'zoomOut' | 'bookmark' | 'save';
 
 export interface Shortcut {
@@ -37,6 +38,15 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { action: 'zoomIn', keys: '+', key: '+' },
   { action: 'zoomOut', keys: '-', key: '-' },
   { action: 'toggleTheme', keys: 'Ctrl+Shift+L', ctrl: true, shift: true, key: 'l', inInputs: true },
+  { action: 'palette', keys: 'Ctrl+K', ctrl: true, key: 'k', inInputs: true },
+  { action: 'palette', keys: 'Ctrl+Shift+P', ctrl: true, shift: true, key: 'p', inInputs: true },
+  { action: 'toggleLeft', keys: 'Ctrl+B', ctrl: true, key: 'b', inInputs: true },
+  { action: 'toggleRight', keys: 'Ctrl+Shift+B', ctrl: true, shift: true, key: 'b', inInputs: true },
+  { action: 'uiZoomIn', keys: 'Ctrl+=', ctrl: true, key: '=', inInputs: true },
+  { action: 'uiZoomIn', keys: 'Ctrl++', ctrl: true, key: '+', inInputs: true },
+  { action: 'uiZoomOut', keys: 'Ctrl+-', ctrl: true, key: '-', inInputs: true },
+  { action: 'uiZoomReset', keys: 'Ctrl+0', ctrl: true, key: '0', inInputs: true },
+  { action: 'menu', keys: 'F10', key: 'f10', inInputs: true },
   { action: 'help', keys: '?', key: '?' },
 ];
 
@@ -59,7 +69,7 @@ export function matchShortcut(e: KeyLike, typing: boolean): ShortcutAction | nul
     if (!!s.ctrl !== ctrl) continue;
     // Shift is part of the character for "?" and "+", so only check it where it is declared.
     if (s.shift && !e.shiftKey) continue;
-    if (!s.shift && s.ctrl && e.shiftKey) continue;
+    if (!s.shift && s.ctrl && e.shiftKey && s.key !== '+') continue;
     if (typing && !s.inInputs) continue;
     return s.action;
   }

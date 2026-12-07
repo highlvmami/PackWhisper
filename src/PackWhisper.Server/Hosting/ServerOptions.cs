@@ -28,4 +28,7 @@ public sealed class ServerOptions
 
     /// <summary>Folder holding install.json; defaults to the executable's folder.</summary>
     public string? InstallDirectory { get; init; }
+
+    /// <summary>File passed on the command line (double-click on a .pcap/.pwsession, P16); the UI opens it once.</summary>
+    public string? StartupFile { get; set; }
 }

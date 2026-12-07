@@ -23,6 +23,9 @@ public interface IDesktopShell
 
     /// <summary>Icon of an executable as PNG (application icons in the connection list, A5). Null when unavailable.</summary>
     byte[]? GetFileIconPng(string path) => null;
+
+    /// <summary>Native "Open" dialog for capture files (P16: gives a real path, so the file can be reopened from the recent list).</summary>
+    Task<string?> PickCaptureFileAsync() => Task.FromResult<string?>(null);
 }
 
 /// <summary>Used when there is no desktop window (tests, headless).</summary>

@@ -4,6 +4,18 @@ public enum ThemeMode { Dark, Light, System }
 
 public enum UpdateChannel { Stable, Beta }
 
+/// <summary>A packet list column (P10): a built-in column id, or <c>field</c> with a protocol field key.</summary>
+public sealed record ColumnSetting(string Id, int? Width = null, string? Field = null, string? Title = null);
+
+/// <summary>Row colouring rule (P9): rows matching <see cref="Filter"/> (display filter syntax) get <see cref="Color"/>.</summary>
+public sealed record ColoringRule(string Name, string Filter, string Color, bool Enabled = true);
+
+/// <summary>Window layout (P15). Widths in CSS pixels.</summary>
+public sealed record LayoutSetting(int LeftWidth = 270, int RightWidth = 290, bool LeftVisible = true, bool RightVisible = true, bool TimelineVisible = true);
+
+/// <summary>Recently opened capture file (P16). <see cref="Path"/> is null when it was uploaded from a browser.</summary>
+public sealed record RecentFile(string Name, string? Path, DateTimeOffset OpenedAt);
+
 /// <summary>
 /// All persistent user settings of one profile (O4). Every property has a sensible
 /// default so that adding a setting never breaks an existing database: unknown/missing
@@ -48,7 +60,35 @@ public sealed record AppSettings
     /// <summary>Capture filter (BPF, A4) used last time; offered again on the next start.</summary>
     public string? CaptureFilter { get; init; }
 
+    /// <summary>Packet list columns (P10); null = the default set.</summary>
+    public IReadOnlyList<ColumnSetting>? PacketColumns { get; init; }
+
+    /// <summary>Row colouring rules (P9); null = the default rules.</summary>
+    public IReadOnlyList<ColoringRule>? ColoringRules { get; init; }
+
+    /// <summary>Colour packet rows by the rules above.</summary>
+    public bool ColorRows { get; init; } = true;
+
+    public LayoutSetting Layout { get; init; } = new();
+
+    /// <summary>UI zoom (P17): 1 = 100 %.</summary>
+    public double UiScale { get; init; } = 1;
+
+    /// <summary>Most recent first, at most <see cref="MaxRecentFiles"/>.</summary>
+    public IReadOnlyList<RecentFile> RecentFiles { get; init; } = Array.Empty<RecentFile>();
+
+    public const int MaxRecentFiles = 10;
+
     public static AppSettings Defaults { get; } = new();
+
+    /// <summary>Puts a file at the top of the recent list (P16).</summary>
+    public AppSettings WithRecentFile(string name, string? path, DateTimeOffset now)
+    {
+        var list = new List<RecentFile> { new(name, path, now) };
+        list.AddRange((RecentFiles ?? Array.Empty<RecentFile>()).Where(r =>
+            path is null ? !(r.Path is null && r.Name == name) : !string.Equals(r.Path, path, StringComparison.OrdinalIgnoreCase)));
+        return this with { RecentFiles = list.Take(MaxRecentFiles).ToArray() };
+    }
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["tr", "en"];
 
@@ -61,5 +101,15 @@ public sealed record AppSettings
         RingBufferMegabytes = PackWhisper.Core.Compat.NetCompat.Clamp(RingBufferMegabytes, 50, 32_000),
         RingBufferPackets = PackWhisper.Core.Compat.NetCompat.Clamp(RingBufferPackets, 0, 100_000_000),
         CaptureFilter = string.IsNullOrWhiteSpace(CaptureFilter) ? null : CaptureFilter!.Trim(),
+        PacketColumns = PacketColumns is { Count: > 0 } columns
+            ? columns.Where(c => !string.IsNullOrWhiteSpace(c.Id)).Take(40)
+                .Select(c => c with { Width = c.Width is { } w ? PackWhisper.Core.Compat.NetCompat.Clamp(w, 30, 2000) : null }).ToArray()
+            : null,
+        ColoringRules = ColoringRules?.Where(r => !string.IsNullOrWhiteSpace(r.Filter)).Take(100).ToArray(),
+        Layout = (Layout ?? new LayoutSetting()) is var l
+            ? l with { LeftWidth = PackWhisper.Core.Compat.NetCompat.Clamp(l.LeftWidth, 160, 800), RightWidth = PackWhisper.Core.Compat.NetCompat.Clamp(l.RightWidth, 180, 900) }
+            : new LayoutSetting(),
+        UiScale = UiScale is >= 0.7 and <= 2 ? UiScale : 1,
+        RecentFiles = (RecentFiles ?? Array.Empty<RecentFile>()).Take(MaxRecentFiles).ToArray(),
     };
 }

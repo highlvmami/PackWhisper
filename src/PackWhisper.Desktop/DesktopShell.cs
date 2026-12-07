@@ -108,6 +108,18 @@ internal sealed class DesktopShell : IDesktopShell
         }
     }
 
+    /// <summary>Native open dialog (P16): returns a real path so the file can be reopened from "Son dosyalar".</summary>
+    public Task<string?> PickCaptureFileAsync() =>
+        Application.Current.Dispatcher.InvokeAsync(() =>
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Filter = "Capture files (*.pcap;*.pcapng;*.cap;*.pwsession)|*.pcap;*.pcapng;*.cap;*.pwsession|All files (*.*)|*.*",
+                CheckFileExists = true,
+            };
+            return dialog.ShowDialog(Application.Current.MainWindow) == true ? dialog.FileName : null;
+        }).Task;
+
     public void OpenExternal(Uri url)
     {
         try

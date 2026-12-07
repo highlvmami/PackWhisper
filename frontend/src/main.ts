@@ -3,6 +3,9 @@
 // packet onion + hex (C2, C9), display filter (G1), timeline (G2), theme (G3), shortcuts (G6).
 // Stage 5: capture filter (A4), applications (A5), ring buffer status (A6), export (A3),
 // bookmarks, notes and session files (G4).
+// Stage 6: professional UI — menu bar (P12), context menus (P13), Ctrl+K palette (P14),
+// resizable panels (P15), start screen and recent files (P16), accessibility and UI zoom (P17),
+// coloring rules (P9) and a column editor (P10).
 import './styles/app.css';
 import { api, ApiError, download, uploadCaptureFile } from './api';
 import { BookmarkSet, toRanges } from './bookmarks';
@@ -26,7 +29,19 @@ import { matchShortcut } from './shortcuts';
 import { renderNpcapBanner } from './views/npcapBanner';
 import { openSettingsDialog } from './views/settingsDialog';
 import { renderUpdateDialog } from './views/updateDialog';
-import type { AppInfo, AppSettings, Bookmark, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, SessionStatus, UpdateStatus } from './types';
+import { CommandRegistry, type Command, type MenuEntry } from './commands';
+import { MenuBar } from './views/menuBar';
+import { showMenu } from './views/menu';
+import { openCommandPalette } from './views/commandPalette';
+import { openColumnDialog } from './views/columnDialog';
+import { openColoringDialog } from './views/coloringDialog';
+import { renderStartScreen } from './views/startScreen';
+import { compileRules, DEFAULT_RULES, safeColor } from './coloring';
+import { allFields, fieldId } from './onion';
+import { DEFAULT_COLUMNS, type ColumnSetting } from './columns';
+import { applyLayout, clampLayout, DEFAULT_LAYOUT, makeSplitter, type Layout } from './layout';
+import { icon } from './icons';
+import type { AppInfo, AppSettings, Bookmark, RecentFile, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, SessionStatus, UpdateStatus } from './types';
 
 interface State {
   app: AppInfo | null;
@@ -82,12 +97,14 @@ const state: State = {
 const MODES = ['live', 'file', 'lab', 'tools', 'learn', 'demo'] as const;
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
+  <a class="skip-link" href="#packets-page" data-skip></a>
+  <div class="menubar-host" data-menubar aria-label=""></div>
   <header class="topbar">
     <div class="brand"><img alt="" src="/branding/logo.svg" width="28" height="28" /><span data-app-name>PackWhisper</span></div>
-    <nav class="modes" data-modes></nav>
+    <nav class="modes" data-modes aria-label=""></nav>
     <div class="capture-controls">
       <select data-interface aria-label="interface"></select>
-      <button type="button" class="ghost icon" data-refresh>⟳</button>
+      <button type="button" class="ghost icon" data-refresh>${icon('refresh', 14)}</button>
       <div data-capture-filter></div>
       <button type="button" data-start></button>
       <button type="button" data-pause class="ghost"></button>
@@ -102,17 +119,19 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <select class="filter-presets" data-presets></select>
     </div>
     <button type="button" class="ghost icon" data-theme-toggle><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
-    <button type="button" class="ghost icon" data-help>?</button>
-    <button type="button" class="ghost icon" data-settings aria-label="settings">⚙</button>
+    <button type="button" class="ghost icon" data-help>${icon('keyboard', 14)}</button>
+    <button type="button" class="ghost icon" data-settings>${icon('settings', 14)}</button>
   </header>
   <section class="banner" data-npcap hidden></section>
   <div class="message" data-message hidden></div>
   <main class="workspace">
     <aside class="left-panel" data-connections></aside>
+    <div class="splitter" data-split-left></div>
     <section class="center">
       <nav class="tabs" data-tabs role="tablist"></nav>
       <div class="tab-pages">
-        <section class="tab-page list-host" data-page="packets" data-list></section>
+        <section class="tab-page list-host" id="packets-page" data-page="packets" data-list></section>
+        <div class="start-host" data-start-screen hidden></div>
         <section class="tab-page" data-page="arrows" data-arrows hidden></section>
         <section class="tab-page" data-page="onion" data-onion hidden></section>
         <section class="tab-page later" data-page="charts" hidden></section>
@@ -121,6 +140,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         <section class="tab-page later" data-page="analyses" hidden></section>
       </div>
     </section>
+    <div class="splitter" data-split-right></div>
     <aside class="right-panel"><div data-explain></div><div data-bookmarks></div></aside>
   </main>
   <section class="timeline-host" data-timeline></section>
@@ -131,10 +151,21 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <dialog data-help-dialog></dialog>
   <dialog data-update-dialog class="update-dialog"></dialog>
   <dialog data-save-dialog></dialog>
-  <dialog data-small-dialog></dialog>`;
+  <dialog data-small-dialog></dialog>
+  <dialog data-tools-dialog></dialog>
+  <dialog data-palette></dialog>`;
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const ui = {
+  menubar: $('[data-menubar]'),
+  skip: $('[data-skip]'),
+  startHost: $('[data-start-screen]'),
+  workspace: $('.workspace'),
+  timelineHost: $('[data-timeline]'),
+  splitLeft: $('[data-split-left]'),
+  splitRight: $('[data-split-right]'),
+  tools: $<HTMLDialogElement>('[data-tools-dialog]'),
+  palette: $<HTMLDialogElement>('[data-palette]'),
   appName: $('[data-app-name]'),
   modes: $('[data-modes]'),
   iface: $<HTMLSelectElement>('[data-interface]'),
@@ -201,6 +232,299 @@ bookmarks.onChange(() => {
   renderStatus();
 });
 
+// ---------- professional UI (stage 6) ----------
+
+const commands = new CommandRegistry();
+let rules = compileRules(DEFAULT_RULES);
+let columnSettings: ColumnSetting[] = [...DEFAULT_COLUMNS];
+let layout: Layout = { ...DEFAULT_LAYOUT };
+let saveTimer: number | undefined;
+
+list.setHooks({
+  app: (row) => (row.conn ? store.connections.get(row.conn)?.app ?? null : null),
+  loadFields: (numbers, keys) => api.fields(numbers, keys),
+  colorOf: (row) => (state.settings?.colorRows === false ? null : safeColor(rules.colorOf(rowTarget(row, rowContext(row))) ?? '')),
+  onContextMenu: (row, x, y) => showMenu(packetMenu(row), x, y, { label: t('packets.no'), returnFocus: null }),
+  onColumnsChange: (columns) => { columnSettings = columns; void persist({ packetColumns: columns }); },
+  onHeaderMenu: (x, y) => showMenu([cmd('columns'), cmd('coloring')], x, y),
+});
+
+/** Saves part of the settings (debounced, so dragging a splitter doesn't write on every move). */
+function persist(patch: Partial<AppSettings>, immediate = true): Promise<void> {
+  if (!state.settings) return Promise.resolve();
+  state.settings = { ...state.settings, ...patch };
+  clearTimeout(saveTimer);
+  const send = async () => {
+    try { state.settings = await api.saveSettings(state.settings!); } catch (error) { showError(error); }
+  };
+  if (immediate) return send();
+  saveTimer = window.setTimeout(() => void send(), 400);
+  return Promise.resolve();
+}
+
+function applySettingsToUi(s: AppSettings): void {
+  columnSettings = s.packetColumns && s.packetColumns.length ? s.packetColumns : [...DEFAULT_COLUMNS];
+  list.setColumns(columnSettings);
+  rules = compileRules(s.coloringRules ?? DEFAULT_RULES);
+  list.refresh();
+  layout = clampLayout(s.layout);
+  applyLayout(ui.workspace, ui.timelineHost, layout);
+  const scale = Math.min(2, Math.max(0.8, s.uiScale || 1));
+  document.documentElement.style.setProperty('--ui-scale', String(scale));
+}
+
+function setLayout(next: Layout, immediate = true): void {
+  layout = clampLayout(next);
+  applyLayout(ui.workspace, ui.timelineHost, layout);
+  void persist({ layout }, immediate);
+}
+
+makeSplitter(ui.splitLeft, 'left', () => layout.leftWidth, (w) => setLayout({ ...layout, leftWidth: w }, false), () => void persist({ layout }));
+makeSplitter(ui.splitRight, 'right', () => layout.rightWidth, (w) => setLayout({ ...layout, rightWidth: w }, false), () => void persist({ layout }));
+
+function setUiScale(scale: number): void {
+  const next = Math.round(Math.min(2, Math.max(0.8, scale)) * 100) / 100;
+  document.documentElement.style.setProperty('--ui-scale', String(next));
+  void persist({ uiScale: next });
+  showMessage(t('view.scale', { percent: Math.round(next * 100) }));
+}
+
+function openPalette(initial: string): void {
+  openCommandPalette(ui.palette, {
+    commands: () => commands.all().filter((c) => !c.id.startsWith('recent.')),
+    connections: () => [...store.connections.values()].map((c) => ({ key: c.key, label: displayName(c), detail: `${c.client.address}:${c.client.port} → ${c.server.address}:${c.server.port}` })),
+    goToPacket: (n) => {
+      if (!list.row(n)) { showMessage(t('packets.notInList', { n }), 'error'); return false; }
+      showTab('packets');
+      void selectPacket(n, 'timeline');
+      return true;
+    },
+    selectConnection: (key) => void selectConnection(key),
+  }, initial);
+}
+
+/** P16: the start screen replaces the empty packet list until something is loaded. */
+function renderStart(): void {
+  const empty = state.tab === 'packets' && (state.session?.packets ?? 0) === 0 && state.upload === null && state.session?.state !== 'running';
+  ui.startHost.hidden = !empty;
+  if (!empty) return;
+  renderStartScreen(ui.startHost, state.settings?.recentFiles ?? [], {
+    startCapture: () => ui.start.click(),
+    openFile: () => void chooseFile(),
+    openRecent: (f: RecentFile) => { if (f.path) void openPathFile(f.path); },
+    clearRecent: () => void clearRecent(),
+    canCapture: () => !ui.start.disabled,
+  });
+}
+
+function cmd(id: string): Command {
+  return commands.get(id)!;
+}
+
+async function copyText(text: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+    showMessage(t('ctx.copied'));
+  } catch {
+    showMessage(t('errors.generic'), 'error');
+  }
+}
+
+function useFilter(text: string): void {
+  ui.filter.value = text;
+  applyFilter(text);
+  showMessage(t('ctx.filterApplied', { filter: text }));
+}
+
+function packetSummary(row: PacketRow): string {
+  return [row.n, row.src, row.dst, row.proto, row.len, row.info].join('\t');
+}
+
+// ----- commands (one registry feeds menus, palette and shortcuts) -----
+function registerCommands(): void {
+  const tabCommands: Command[] = TABS.map((tab, i) => ({
+    id: `tab.${tab}`, label: 'cmd.tab', keys: `Ctrl+${i + 1}`, icon: 'file', keywords: tab, run: () => showTab(tab),
+    text: () => (LATER[tab] ? t('cmd.later', { name: t(`tabs.${tab}`) }) : t('cmd.tab', { name: t(`tabs.${tab}`) })),
+  }));
+  commands.add(...tabCommands);
+  commands.add(
+    { id: 'open', label: 'cmd.open', keys: 'Ctrl+O', icon: 'open', run: () => void chooseFile(), enabled: () => state.upload === null, keywords: 'dosya file pcap yükle' },
+    { id: 'save', label: 'cmd.save', keys: 'Ctrl+S', icon: 'save', run: () => openSave(), enabled: () => !ui.save.disabled, keywords: 'export dışa aktar pcapng oturum' },
+    { id: 'settings', label: 'cmd.settings', icon: 'settings', run: () => ui.settings.click(), keywords: 'ayarlar preferences' },
+    { id: 'bookmark', label: 'cmd.bookmark', keys: 'B', icon: 'bookmark', run: () => void toggleBookmark(), enabled: () => state.selectedPacket !== null || state.selectedConnection !== null, keywords: 'yer işareti not star' },
+    { id: 'focusFilter', label: 'cmd.focusFilter', keys: 'Ctrl+F', icon: 'filter', run: () => { ui.filter.focus(); ui.filter.select(); } },
+    { id: 'clearFilter', label: 'cmd.clearFilter', keys: 'Esc', run: () => { ui.filter.value = ''; applyFilter(''); }, enabled: () => state.filterText !== '' },
+    { id: 'copyRow', label: 'cmd.copyRow', icon: 'copy', run: () => { const r = state.selectedPacket !== null ? list.row(state.selectedPacket) : undefined; if (r) void copyText(packetSummary(r)); }, enabled: () => state.selectedPacket !== null && !!list.row(state.selectedPacket) },
+    { id: 'gotoPacket', label: 'cmd.gotoPacket', run: () => openPalette('#'), keywords: 'git numara' },
+    { id: 'palette', label: 'cmd.palette', keys: 'Ctrl+K', icon: 'command', run: () => openPalette('') },
+    { id: 'shortcuts', label: 'cmd.shortcuts', keys: '?', icon: 'keyboard', run: () => openShortcutsDialog(ui.helpDialog), keywords: 'help yardım kısayol' },
+    { id: 'start', label: 'cmd.start', keys: 'Ctrl+E', icon: 'start', run: () => ui.start.click(), enabled: () => !ui.start.disabled, keywords: 'capture yakala başlat' },
+    { id: 'pause', label: 'cmd.pause', icon: 'pause', run: () => ui.pause.click(), enabled: () => !ui.pause.disabled },
+    { id: 'stop', label: 'cmd.stop', keys: 'Ctrl+E', icon: 'stop', run: () => ui.stop.click(), enabled: () => !ui.stop.disabled },
+    { id: 'refresh', label: 'cmd.refresh', icon: 'refresh', run: () => void loadInterfaces() },
+    { id: 'toggleLeft', label: 'cmd.toggleLeft', keys: 'Ctrl+B', icon: 'panelLeft', run: () => setLayout({ ...layout, leftVisible: !layout.leftVisible }), checked: () => layout.leftVisible },
+    { id: 'toggleRight', label: 'cmd.toggleRight', keys: 'Ctrl+Shift+B', icon: 'panelRight', run: () => setLayout({ ...layout, rightVisible: !layout.rightVisible }), checked: () => layout.rightVisible },
+    { id: 'toggleTimeline', label: 'cmd.toggleTimeline', icon: 'timeline', run: () => setLayout({ ...layout, timelineVisible: !layout.timelineVisible }), checked: () => layout.timelineVisible },
+    { id: 'resetLayout', label: 'cmd.resetLayout', run: () => { setLayout({ ...DEFAULT_LAYOUT }); showMessage(t('view.layoutReset')); } },
+    { id: 'theme', label: 'cmd.theme', keys: 'Ctrl+Shift+L', icon: 'theme', run: () => void toggleTheme(), keywords: 'koyu açık dark light' },
+    { id: 'uiZoomIn', label: 'cmd.uiZoomIn', keys: 'Ctrl+=', icon: 'zoomIn', run: () => setUiScale((state.settings?.uiScale ?? 1) + 0.1), keywords: 'büyüt zoom dpi' },
+    { id: 'uiZoomOut', label: 'cmd.uiZoomOut', keys: 'Ctrl+-', icon: 'zoomOut', run: () => setUiScale((state.settings?.uiScale ?? 1) - 0.1), keywords: 'küçült zoom dpi' },
+    { id: 'uiZoomReset', label: 'cmd.uiZoomReset', keys: 'Ctrl+0', run: () => setUiScale(1) },
+    { id: 'columns', label: 'cmd.columns', icon: 'columns', run: () => openColumnDialog(ui.tools, columnSettings, (cols) => { columnSettings = cols; list.setColumns(cols); void persist({ packetColumns: cols }); }), keywords: 'sütun column alan field' },
+    { id: 'coloring', label: 'cmd.coloring', icon: 'palette', run: () => openColoringDialog(ui.tools, state.settings?.coloringRules ?? DEFAULT_RULES, state.settings?.colorRows !== false, (r, on) => { void persist({ coloringRules: r, colorRows: on }); rules = compileRules(r); list.refresh(); }), keywords: 'renk color kural rules' },
+    { id: 'colorRows', label: 'cmd.colorRows', icon: 'palette', run: () => { const on = state.settings?.colorRows === false; void persist({ colorRows: on }); list.refresh(); showMessage(t(on ? 'view.colorsOn' : 'view.colorsOff')); }, checked: () => state.settings?.colorRows !== false },
+    { id: 'followStream', label: 'cmd.followStream', run: () => undefined, enabled: () => false },
+    { id: 'whatsNew', label: 'cmd.whatsNew', icon: 'info', run: () => state.update && renderUpdateDialog(ui.updateDialog, state.update), enabled: () => state.update !== null },
+  );
+}
+registerCommands();
+
+async function chooseFile(): Promise<void> {
+  if (state.app?.isDesktop) {
+    try {
+      const picked = await api.pickFile();
+      if (picked?.path) await openPathFile(picked.path);
+    } catch (error) { showError(error); }
+  } else ui.file.click();
+}
+
+async function openPathFile(path: string): Promise<void> {
+  const name = path.split(/[\\/]/).pop() ?? path;
+  resetForNewSession();
+  state.upload = { name, abort: () => undefined, fraction: 0 };
+  renderUpload();
+  renderControls();
+  try {
+    const status = await api.openPath(path);
+    state.session = status;
+    showMessage(t('file.done', { name, count: formatNumber(status.packets) }));
+    store.upsertConnections(await api.connections());
+    await loadBookmarks();
+    if (status.truncated) showMessage(t('file.truncated'), 'error');
+  } catch (error) {
+    showError(error);
+  } finally {
+    state.upload = null;
+    renderUpload();
+    renderControls();
+    renderStatus();
+    void refreshRecent();
+  }
+}
+
+async function refreshRecent(): Promise<void> {
+  try {
+    const settings = await api.settings();
+    if (state.settings) state.settings = { ...state.settings, recentFiles: settings.recentFiles };
+    renderStart();
+  } catch { /* the list is a convenience */ }
+}
+
+// ----- menus (P12) -----
+const SEP = { separator: true } as const;
+const menuBar = new MenuBar(ui.menubar, [
+  {
+    id: 'file', label: 'menu.file',
+    entries: () => [cmd('open'), recentSubmenuEntries(), cmd('save'), SEP, cmd('settings')].flat(),
+  },
+  { id: 'edit', label: 'menu.edit', entries: () => [cmd('copyRow'), cmd('bookmark'), SEP, cmd('focusFilter'), cmd('clearFilter'), SEP, cmd('gotoPacket'), cmd('palette')] },
+  {
+    id: 'view', label: 'menu.view',
+    entries: () => [...TABS.map((tab) => cmd(`tab.${tab}`)), SEP, cmd('toggleLeft'), cmd('toggleRight'), cmd('toggleTimeline'), cmd('resetLayout'), SEP, cmd('columns'), cmd('coloring'), cmd('colorRows'), SEP, cmd('theme'), cmd('uiZoomIn'), cmd('uiZoomOut'), cmd('uiZoomReset')],
+  },
+  { id: 'capture', label: 'menu.capture', entries: () => [cmd('start'), cmd('pause'), cmd('stop'), SEP, cmd('refresh')] },
+  { id: 'analyze', label: 'menu.analyze', entries: () => [cmd('tab.arrows'), cmd('tab.onion'), cmd('followStream')] },
+  { id: 'stats', label: 'menu.stats', entries: () => [{ id: 'stats.later', label: 'menu.statsLater', run: () => undefined, enabled: () => false }] },
+  { id: 'help', label: 'menu.help', entries: () => [cmd('shortcuts'), cmd('palette'), SEP, cmd('whatsNew')] },
+]);
+
+function recentSubmenuEntries(): MenuEntry[] {
+  const recent = (state.settings?.recentFiles ?? []).filter((f) => f.path).slice(0, 8);
+  const entries: MenuEntry[] = [SEP];
+  if (recent.length === 0) entries.push({ id: 'recent.none', label: 'menu.noRecent', run: () => undefined, enabled: () => false });
+  for (const f of recent) entries.push({ id: `recent.${f.path}`, label: '', text: () => f.name, run: () => void openPathFile(f.path!), icon: 'file' });
+  if (recent.length) entries.push({ id: 'recent.clear', label: 'menu.clearRecent', run: () => void clearRecent() });
+  entries.push(SEP);
+  return entries;
+}
+
+async function clearRecent(): Promise<void> {
+  try {
+    const next = await api.clearRecentFiles();
+    if (state.settings) state.settings = { ...state.settings, recentFiles: next.recentFiles };
+    renderStart();
+  } catch (error) { showError(error); }
+}
+
+// ----- context menus (P13) -----
+ui.workspace.querySelector('[data-connections]')!.addEventListener('contextmenu', (e) => {
+  const item = (e.target as HTMLElement).closest<HTMLElement>('[data-key]');
+  const c = item ? store.connections.get(item.dataset.key!) : undefined;
+  if (!c) return;
+  e.preventDefault();
+  void selectConnection(c.key, false);
+  const entries: MenuEntry[] = [];
+  const add = (text: string) => {
+    if (parseFilter(text).ok) entries.push({ id: `cf.${text}`, label: '', text: () => `${t('ctx.applyFilter')}: ${text}`, icon: 'filter', run: () => useFilter(text) });
+  };
+  add(`host:${c.server.address}`);
+  if (c.app) add(`app:${c.app}`);
+  add(`port:${c.server.port}`);
+  const marked = bookmarks.has('connection', c.key);
+  entries.push(SEP,
+    { id: 'cb', label: 'cmd.bookmark', text: () => t(marked ? 'bookmarks.remove' : 'bookmarks.add').replace('★ ', ''), keys: 'B', icon: 'bookmark', run: () => void toggleBookmark() },
+    { id: 'cx', label: 'ctx.exportConnection', icon: 'export', run: () => openSave() },
+    { id: 'cc', label: 'ctx.copy', text: () => `${t('ctx.copy')}: ${displayName(c)}`, icon: 'copy', run: () => void copyText(displayName(c)) });
+  showMenu(entries, (e as MouseEvent).clientX, (e as MouseEvent).clientY, { label: displayName(c) });
+});
+
+ui.workspace.querySelector('[data-onion]')!.addEventListener('contextmenu', (e) => {
+  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-field]');
+  if (!el || !state.packet) return;
+  const ref = allFields(state.packet.layers).find((r) => fieldId(r) === el.dataset.field);
+  if (!ref) return;
+  e.preventDefault();
+  const key = ref.field.key;
+  showMenu([
+    { id: 'fv', label: 'ctx.copyValue', icon: 'copy', run: () => void copyText(ref.field.value) },
+    { id: 'fn', label: 'ctx.copyName', icon: 'copy', run: () => void copyText(key) },
+    ...(/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/i.test(key) ? [{
+      id: 'fc', label: 'ctx.addColumn', icon: 'columns',
+      run: () => {
+        if (columnSettings.some((c) => c.field === key)) return;
+        columnSettings = [...columnSettings, { id: 'field', field: key }];
+        list.setColumns(columnSettings);
+        void persist({ packetColumns: columnSettings });
+        showMessage(t('ctx.columnAdded', { field: key }));
+      },
+    }] : []),
+  ], (e as MouseEvent).clientX, (e as MouseEvent).clientY, { label: key });
+});
+
+function packetMenu(row: PacketRow): MenuEntry[] {
+  const filters: MenuEntry[] = [];
+  const add = (label: string, text: string) => {
+    if (parseFilter(text).ok) filters.push({ id: `f.${text}`, label: '', text: () => `${t('ctx.applyFilter')}: ${label}`, run: () => useFilter(text), icon: 'filter' });
+  };
+  add(`host:${row.src}`, `host:${row.src}`);
+  if (row.dst !== row.src) add(`host:${row.dst}`, `host:${row.dst}`);
+  if (row.srcPort) add(`port:${row.srcPort}`, `port:${row.srcPort}`);
+  if (row.dstPort && row.dstPort !== row.srcPort) add(`port:${row.dstPort}`, `port:${row.dstPort}`);
+  const proto = row.proto.toLowerCase();
+  if (parseFilter(proto).ok) add(proto, proto);
+  const bookmarked = bookmarks.has('packet', row.n);
+  return [
+    ...filters,
+    ...(filters.length ? [SEP] : []),
+    { id: 'c.bookmark', label: 'cmd.bookmark', text: () => t(bookmarked ? 'bookmarks.remove' : 'bookmarks.add').replace('★ ', ''), keys: 'B', icon: 'bookmark', run: () => void toggleBookmark() },
+    { id: 'c.copyNo', label: 'cmd.copyNumber', icon: 'copy', run: () => void copyText(String(row.n)) },
+    { id: 'c.copyRow', label: 'cmd.copyRow', icon: 'copy', run: () => void copyText(packetSummary(row)) },
+    ...(row.conn ? [{ id: 'c.export', label: 'ctx.exportConnection', icon: 'export', run: () => { void selectConnection(row.conn!, false); openSave(); } }] : []),
+    SEP,
+    cmd('followStream'),
+  ];
+}
+
 // ---------- rendering ----------
 
 function renderStatic(): void {
@@ -223,6 +547,17 @@ function renderStatic(): void {
   ui.themeToggle.title = t('theme.toggle');
   ui.help.title = t('shortcuts.title');
   renderTabs();
+  menuBar.render();
+  ui.menubar.setAttribute('aria-label', t('a11y.menubar'));
+  ui.modes.setAttribute('aria-label', t('a11y.modes'));
+  ui.skip.textContent = t('a11y.skip');
+  ui.splitLeft.setAttribute('aria-label', t('a11y.splitLeft'));
+  ui.splitRight.setAttribute('aria-label', t('a11y.splitRight'));
+  ui.refresh.setAttribute('aria-label', t('capture.refresh'));
+  ui.themeToggle.setAttribute('aria-label', t('theme.toggle'));
+  ui.help.setAttribute('aria-label', t('shortcuts.title'));
+  ui.settings.setAttribute('aria-label', t('settings.title'));
+  ui.settings.title = t('settings.title');
   for (const [tab, stage] of Object.entries(LATER)) {
     $(`[data-page="${tab}"]`).innerHTML = `<div class="empty">${escapeHtml(t('tabs.later', { stage: stage! }))}</div>`;
   }
@@ -239,6 +574,7 @@ function renderStatic(): void {
   renderMessage();
   renderUpload();
   list.retranslate();
+  renderStart();
 }
 
 function renderInterfaces(): void {
@@ -278,6 +614,7 @@ function renderControls(): void {
   ui.open.disabled = state.upload !== null;
   ui.save.disabled = state.upload !== null || (state.session?.packets ?? 0) === 0;
   captureFilter.setLocked(running && live);
+  renderStart();
 }
 
 function renderStatus(): void {
@@ -314,6 +651,7 @@ function renderStatus(): void {
 function renderMessage(): void {
   ui.message.hidden = !state.message;
   ui.message.className = `message ${state.message?.kind ?? ''}`;
+  ui.message.setAttribute('role', state.message?.kind === 'error' ? 'alert' : 'status');
   ui.message.textContent = state.message?.text ?? '';
 }
 
@@ -456,7 +794,7 @@ async function openFile(file: File): Promise<void> {
 
 function renderTabs(): void {
   ui.tabs.innerHTML = TABS.map(
-    (tab, i) => `<button type="button" role="tab" class="tab ${tab === state.tab ? 'active' : ''}" data-tab="${tab}" aria-selected="${tab === state.tab}"
+    (tab, i) => `<button type="button" role="tab" class="tab ${tab === state.tab ? 'active' : ''}" data-tab="${tab}" aria-selected="${tab === state.tab}" tabindex="${tab === state.tab ? 0 : -1}"
       title="Ctrl+${i + 1}">${escapeHtml(t(`tabs.${tab}`))}</button>`,
   ).join('');
 }
@@ -465,6 +803,7 @@ function showTab(tab: Tab): void {
   state.tab = tab;
   renderTabs();
   document.querySelectorAll<HTMLElement>('[data-page]').forEach((page) => { page.hidden = page.dataset.page !== tab; });
+  renderStart();
 }
 
 function setExplain(subject: ExplainSubject | null): void {
@@ -643,7 +982,7 @@ ui.stop.addEventListener('click', async () => {
   renderControls();
   renderStatus();
 });
-ui.open.addEventListener('click', () => ui.file.click());
+ui.open.addEventListener('click', () => void chooseFile());
 ui.save.addEventListener('click', () => openSave());
 ui.file.addEventListener('change', () => {
   const file = ui.file.files?.[0];
@@ -657,6 +996,13 @@ ui.settings.addEventListener('click', () => {
 ui.tabs.addEventListener('click', (e) => {
   const button = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]');
   if (button) showTab(button.dataset.tab as Tab);
+});
+ui.tabs.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const next = TABS[(TABS.indexOf(state.tab) + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length];
+  showTab(next);
+  ui.tabs.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus();
+  e.preventDefault();
 });
 let filterTimer: number | undefined;
 ui.filter.addEventListener('input', () => {
@@ -711,7 +1057,14 @@ window.addEventListener('keydown', (e) => {
       else if (!ui.start.disabled) ui.start.click();
       break;
     }
-    case 'openFile': ui.open.click(); break;
+    case 'openFile': void chooseFile(); break;
+    case 'palette': openPalette(''); break;
+    case 'toggleLeft': commands.run('toggleLeft'); break;
+    case 'toggleRight': commands.run('toggleRight'); break;
+    case 'uiZoomIn': commands.run('uiZoomIn'); break;
+    case 'uiZoomOut': commands.run('uiZoomOut'); break;
+    case 'uiZoomReset': commands.run('uiZoomReset'); break;
+    case 'menu': menuBar.focus(); break;
     case 'save': openSave(); break;
     case 'bookmark': void toggleBookmark(); break;
     case 'playPause': playback.toggle(); break;
@@ -770,6 +1123,7 @@ function onSettingsChanged(next: AppSettings): void {
   setLanguage(next.language);
   applyTheme(next);
   list.setLimit(next.uiPacketListLimit);
+  applySettingsToUi(next);
 }
 
 onLanguageChange(() => {
@@ -816,6 +1170,12 @@ async function boot(): Promise<void> {
   } catch (error) {
     showError(error);
   }
+
+  // P16: a capture file given on the command line (or "Open with…") opens straight away.
+  try {
+    const startup = await api.startupFile();
+    if (startup?.path) void openPathFile(startup.path);
+  } catch { /* none */ }
 
   void connectLive({
     onPackets: (batch) => {

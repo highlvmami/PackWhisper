@@ -2,9 +2,23 @@
 // packets per second do not freeze the UI. Older rows beyond `limit` scroll out of the
 // list (they stay in server memory and can be fetched again).
 import { t } from '../i18n';
-import { escapeHtml, flagBadge, hasProblem, notesPrefix, relativeTime, rowClass } from '../format';
+import { escapeHtml, flagBadge, hasProblem, notesPrefix, rowClass } from '../format';
 import type { PacketRow } from '../types';
+import { cellText, DEFAULT_COLUMNS, gridTemplate, isField, type ColumnSetting } from '../columns';
 export type { PacketRow };
+
+/** What the list needs from the outside to fill app and field columns, tint rows and open menus. */
+export interface PacketListHooks {
+  app?: (row: PacketRow) => string | null;
+  /** Fetches protocol field values for packets (P10). */
+  loadFields?: (numbers: number[], keys: string[]) => Promise<Record<string, Record<string, string>>>;
+  /** Colour of a row (P9), or null. */
+  colorOf?: (row: PacketRow) => string | null;
+  onContextMenu?: (row: PacketRow, x: number, y: number) => void;
+  onColumnsChange?: (columns: ColumnSetting[]) => void;
+  /** Right-click or the menu button on a header. */
+  onHeaderMenu?: (x: number, y: number) => void;
+}
 
 const ROW_HEIGHT = 24;
 const OVERSCAN = 10;
@@ -26,6 +40,11 @@ export class PacketList {
   private readonly header: HTMLDivElement;
   private readonly footer: HTMLDivElement;
   private readonly empty: HTMLDivElement;
+  private columns: ColumnSetting[] = [...DEFAULT_COLUMNS];
+  private hooks: PacketListHooks = {};
+  private readonly fieldCache = new Map<string, string>();
+  private readonly fieldPending = new Set<string>();
+  private fieldTimer: number | undefined;
 
   constructor(
     host: HTMLElement,
@@ -57,9 +76,44 @@ export class PacketList {
       const row = (e.target as HTMLElement).closest<HTMLElement>('[data-n]');
       if (row) this.select(Number(row.dataset.n));
     });
+    this.body.addEventListener('contextmenu', (e) => {
+      const row = (e.target as HTMLElement).closest<HTMLElement>('[data-n]');
+      if (!row || !this.hooks.onContextMenu) return;
+      e.preventDefault();
+      const n = Number(row.dataset.n);
+      this.select(n);
+      const packet = this.row(n);
+      if (packet) this.hooks.onContextMenu(packet, e.clientX, e.clientY);
+    });
+    this.header.addEventListener('contextmenu', (e) => {
+      if (!this.hooks.onHeaderMenu) return;
+      e.preventDefault();
+      this.hooks.onHeaderMenu(e.clientX, e.clientY);
+    });
     this.viewport.addEventListener('keydown', (e) => this.onKey(e));
     new ResizeObserver(() => this.queueRender()).observe(this.viewport);
     this.renderHeader();
+  }
+
+  setHooks(hooks: PacketListHooks): void {
+    this.hooks = hooks;
+  }
+
+  /** P10: sets which columns are shown (and their order and widths). */
+  setColumns(columns: readonly ColumnSetting[] | null): void {
+    this.columns = columns && columns.length > 0 ? columns.map((c) => ({ ...c })) : [...DEFAULT_COLUMNS];
+    this.renderHeader();
+    this.queueRender();
+  }
+
+  /** Forces tint/colour recomputation (rules changed). */
+  refresh(): void {
+    this.queueRender();
+  }
+
+  /** The selected packet number, if any. */
+  get selectedNumber(): number | null {
+    return this.selected;
   }
 
   setLimit(limit: number): void {
@@ -71,6 +125,7 @@ export class PacketList {
   /** Called when the server starts a new session: packet numbers restart at 1. */
   clear(): void {
     this.rows = [];
+    this.fieldCache.clear();
     this.view = this.filter ? [] : this.rows;
     this.firstTime = null;
     this.selected = null;
@@ -195,8 +250,63 @@ export class PacketList {
   }
 
   private renderHeader(): void {
-    const cols = ['no', 'time', 'source', 'destination', 'protocol', 'length', 'info'];
-    this.header.innerHTML = cols.map((c) => `<div class="pl-cell pl-${c}">${escapeHtml(t(`packets.${c}`))}</div>`).join('');
+    this.header.style.gridTemplateColumns = gridTemplate(this.columns);
+    this.header.innerHTML = this.columns.map((c, i) => {
+      const title = c.title || (isField(c) ? c.field! : t(`packets.${c.id}`));
+      return `<div class="pl-cell pl-head" data-col="${i}" title="${escapeHtml(title)}">${escapeHtml(title)}<span class="col-grip" data-grip="${i}" role="separator" aria-orientation="vertical" aria-label="${escapeHtml(t('columns.resize'))}"></span></div>`;
+    }).join('');
+    this.header.querySelectorAll<HTMLElement>('[data-grip]').forEach((grip) => {
+      grip.addEventListener('pointerdown', (e) => this.startResize(e, Number(grip.dataset.grip)));
+    });
+  }
+
+  private startResize(e: PointerEvent, index: number): void {
+    e.preventDefault();
+    e.stopPropagation();
+    const grip = e.currentTarget as HTMLElement;
+    grip.setPointerCapture(e.pointerId);
+    const cell = grip.parentElement as HTMLElement;
+    const startX = e.clientX;
+    const startWidth = cell.getBoundingClientRect().width;
+    const move = (m: PointerEvent) => {
+      this.columns[index] = { ...this.columns[index], width: Math.round(Math.max(40, Math.min(900, startWidth + m.clientX - startX))) };
+      this.header.style.gridTemplateColumns = gridTemplate(this.columns);
+      this.queueRender();
+    };
+    const up = () => {
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', up);
+      this.hooks.onColumnsChange?.(this.columns.map((c) => ({ ...c })));
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', up);
+  }
+
+  /** Asks the server for field values of the visible rows that the cache lacks (P10). */
+  private requestFields(rows: PacketRow[]): void {
+    const keys = this.columns.filter(isField).map((c) => c.field!);
+    if (keys.length === 0 || !this.hooks.loadFields) return;
+    for (const r of rows) {
+      for (const k of keys) {
+        const id = `${r.n}|${k}`;
+        if (!this.fieldCache.has(id)) this.fieldPending.add(String(r.n));
+      }
+    }
+    if (this.fieldPending.size === 0) return;
+    clearTimeout(this.fieldTimer);
+    this.fieldTimer = window.setTimeout(async () => {
+      const numbers = [...this.fieldPending].slice(0, 200).map(Number);
+      numbers.forEach((n) => this.fieldPending.delete(String(n)));
+      try {
+        const result = await this.hooks.loadFields!(numbers, keys);
+        for (const n of numbers) {
+          const values = result[String(n)] ?? {};
+          // An empty string marks "this packet has no such field" so we don't ask again.
+          for (const k of keys) this.fieldCache.set(`${n}|${k}`, values[k] ?? '');
+        }
+      } catch { for (const n of numbers) for (const k of keys) this.fieldCache.set(`${n}|${k}`, ''); }
+      this.queueRender();
+    }, 80);
   }
 
   private marked = new Set<number>();
@@ -220,21 +330,28 @@ export class PacketList {
     const first = this.firstTime ?? 0;
 
     let html = '';
+    const grid = gridTemplate(this.columns);
+    this.requestFields(this.view.slice(start, end));
     for (let i = start; i < end; i++) {
       const r = this.view[i];
       const badge = flagBadge(r.flags);
       const cls = rowClass(r.proto, r.flags) + (hasProblem(r.notes) ? ' row-problem' : '') + (r.n === this.selected ? ' selected' : '') + (this.playhead !== null && r.t > this.playhead ? ' future' : '') + (this.marked.has(r.n) ? ' bookmarked' : '');
-      const info = notesPrefix(r.notes, (k) => t(k)) + r.info;
-      const dst = r.domain && r.domain !== r.dst ? `${r.dst} (${r.domain})` : r.dst;
-      html += `<div class="pl-row ${cls}" data-n="${r.n}" style="top:${i * ROW_HEIGHT}px">
-        <div class="pl-cell pl-no">${this.marked.has(r.n) ? '<span class="star">★</span>' : ''}${r.n}</div>
-        <div class="pl-cell pl-time">${relativeTime(r.t, first)}</div>
-        <div class="pl-cell pl-source" title="${escapeHtml(r.src)}">${escapeHtml(r.src)}</div>
-        <div class="pl-cell pl-destination" title="${escapeHtml(dst)}">${escapeHtml(dst)}</div>
-        <div class="pl-cell pl-protocol">${escapeHtml(r.proto)}</div>
-        <div class="pl-cell pl-length">${r.len}</div>
-        <div class="pl-cell pl-info">${badge ? `<span class="flag-badge">${escapeHtml(badge)}</span>` : ''}${escapeHtml(info)}</div>
-      </div>`;
+      const tint = this.hooks.colorOf?.(r) ?? null;
+      const ctx = {
+        firstTime: first,
+        app: (row: PacketRow) => this.hooks.app?.(row) ?? null,
+        field: (row: PacketRow, key: string) => this.fieldCache.get(`${row.n}|${key}`),
+      };
+      const cells = this.columns.map((c) => {
+        let text = cellText(c, r, ctx);
+        if (c.id === 'info') text = notesPrefix(r.notes, (k) => t(k)) + text;
+        if (c.id === 'destination' && r.domain && r.domain !== r.dst) text = `${r.dst} (${r.domain})`;
+        const lead = c.id === 'no' && this.marked.has(r.n) ? '<span class="star">★</span>' : c.id === 'info' && badge ? `<span class="flag-badge">${escapeHtml(badge)}</span>` : '';
+        const numeric = c.id === 'no' || c.id === 'length' ? ' pl-num' : '';
+        return `<div class="pl-cell pl-${isField(c) ? 'field' : c.id}${numeric}" title="${escapeHtml(text)}">${lead}${escapeHtml(text)}</div>`;
+      }).join('');
+      const style = `top:${i * ROW_HEIGHT}px${tint ? `;--tint:${tint}` : ''}`;
+      html += `<div class="pl-row ${cls}${tint ? ' tinted' : ''}" data-n="${r.n}" style="${style};grid-template-columns:${grid}" role="row" aria-selected="${r.n === this.selected}">${cells}</div>`;
     }
     this.body.innerHTML = html;
 
