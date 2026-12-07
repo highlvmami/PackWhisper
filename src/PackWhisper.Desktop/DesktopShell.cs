@@ -1,7 +1,10 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media.Imaging;
 using PackWhisper.Server.Hosting;
 using Serilog;
 
@@ -57,6 +60,52 @@ internal sealed class DesktopShell : IDesktopShell
         Log.Information("Updater started; closing the app");
         Application.Current.Dispatcher.BeginInvoke(() => Application.Current.Shutdown());
         return true;
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr SHGetFileInfo(string path, uint attributes, ref ShFileInfo info, uint size, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern bool DestroyIcon(IntPtr icon);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct ShFileInfo
+    {
+        public IntPtr hIcon;
+        public int iIcon;
+        public uint dwAttributes;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string szDisplayName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] public string szTypeName;
+    }
+
+    /// <summary>Small (16 px) shell icon of an executable, encoded as PNG (A5).</summary>
+    public byte[]? GetFileIconPng(string path)
+    {
+        const uint ShgfiIcon = 0x100, ShgfiSmallIcon = 0x1;
+        var info = new ShFileInfo();
+        try
+        {
+            if (SHGetFileInfo(path, 0, ref info, (uint)Marshal.SizeOf<ShFileInfo>(), ShgfiIcon | ShgfiSmallIcon) == IntPtr.Zero || info.hIcon == IntPtr.Zero)
+            {
+                return null;
+            }
+
+            var source = Imaging.CreateBitmapSourceFromHIcon(info.hIcon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+            source.Freeze();
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(source));
+            using var png = new MemoryStream();
+            encoder.Save(png);
+            return png.ToArray();
+        }
+        catch (Exception ex) when (ex is COMException or ArgumentException or InvalidOperationException)
+        {
+            return null;
+        }
+        finally
+        {
+            if (info.hIcon != IntPtr.Zero) DestroyIcon(info.hIcon);
+        }
     }
 
     public void OpenExternal(Uri url)

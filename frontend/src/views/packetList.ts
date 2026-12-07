@@ -137,6 +137,11 @@ export class PacketList {
     return found;
   }
 
+  /** Rows passing the display filter (all rows when there is none). */
+  visibleRows(): readonly PacketRow[] {
+    return this.view;
+  }
+
   row(n: number): PacketRow | undefined {
     return this.rows.find((r) => r.n === n);
   }
@@ -194,6 +199,14 @@ export class PacketList {
     this.header.innerHTML = cols.map((c) => `<div class="pl-cell pl-${c}">${escapeHtml(t(`packets.${c}`))}</div>`).join('');
   }
 
+  private marked = new Set<number>();
+
+  /** Bookmarked packets (G4) get a star and a highlight. */
+  setMarked(numbers: Set<number>): void {
+    this.marked = numbers;
+    this.queueRender();
+  }
+
   private render(): void {
     this.spacer.style.height = `${this.view.length * ROW_HEIGHT}px`;
     this.empty.textContent = this.rows.length === 0 ? t('packets.empty') : this.view.length === 0 ? t('filter.noMatch') : '';
@@ -210,11 +223,11 @@ export class PacketList {
     for (let i = start; i < end; i++) {
       const r = this.view[i];
       const badge = flagBadge(r.flags);
-      const cls = rowClass(r.proto, r.flags) + (hasProblem(r.notes) ? ' row-problem' : '') + (r.n === this.selected ? ' selected' : '') + (this.playhead !== null && r.t > this.playhead ? ' future' : '');
+      const cls = rowClass(r.proto, r.flags) + (hasProblem(r.notes) ? ' row-problem' : '') + (r.n === this.selected ? ' selected' : '') + (this.playhead !== null && r.t > this.playhead ? ' future' : '') + (this.marked.has(r.n) ? ' bookmarked' : '');
       const info = notesPrefix(r.notes, (k) => t(k)) + r.info;
       const dst = r.domain && r.domain !== r.dst ? `${r.dst} (${r.domain})` : r.dst;
       html += `<div class="pl-row ${cls}" data-n="${r.n}" style="top:${i * ROW_HEIGHT}px">
-        <div class="pl-cell pl-no">${r.n}</div>
+        <div class="pl-cell pl-no">${this.marked.has(r.n) ? '<span class="star">★</span>' : ''}${r.n}</div>
         <div class="pl-cell pl-time">${relativeTime(r.t, first)}</div>
         <div class="pl-cell pl-source" title="${escapeHtml(r.src)}">${escapeHtml(r.src)}</div>
         <div class="pl-cell pl-destination" title="${escapeHtml(dst)}">${escapeHtml(dst)}</div>

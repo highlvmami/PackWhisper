@@ -65,8 +65,38 @@ export interface ConnectionInfo {
   tlsServerName: string | null;
   tlsVersion: string | null;
   quicVersion: string | null;
-  /** Owning application (A5, stage 5). Null = unknown. */
+  /** Owning application (A5). Null = not known (yet). */
   app?: string | null;
+  appPid?: number | null;
+  /** True once the lookup gave up (short-lived socket); false while still trying or for files. */
+  appUnknown?: boolean;
+}
+
+/** Bookmark with optional note (G4). Target = packet number or connection key. */
+export interface Bookmark {
+  id: string;
+  kind: 'packet' | 'connection';
+  target: string;
+  note: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface CaptureFilterPreset {
+  id: string;
+  expression: string;
+}
+
+export interface CaptureFilterCheck {
+  valid: boolean | null;
+  error: string | null;
+}
+
+export interface AppSocketsInfo {
+  name: string;
+  pids: number[];
+  tcp: number;
+  udp: number;
 }
 
 export interface TcpEventDetails {
@@ -153,6 +183,14 @@ export interface SessionStatus {
   truncated: boolean;
   events?: number;
   connections?: number;
+  /** Ring buffer (A6): estimated memory used / limit, packets dropped from the front. */
+  bufferBytes?: number;
+  bufferLimitBytes?: number;
+  evicted?: number;
+  firstPacket?: number | null;
+  captureFilter?: string | null;
+  bookmarks?: number;
+  processMapping?: boolean;
 }
 
 export type NpcapState = 'ready' | 'notInstalled' | 'versionTooOld' | 'adminRequired' | 'loadFailed';
@@ -197,6 +235,9 @@ export interface AppSettings {
   uiPacketListLimit: number;
   skippedVersion: string | null;
   lastUpdateCheck: string | null;
+  ringBufferMegabytes: number;
+  ringBufferPackets: number;
+  captureFilter: string | null;
 }
 
 export interface PluginEntry {

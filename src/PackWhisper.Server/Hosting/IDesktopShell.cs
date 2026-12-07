@@ -20,6 +20,9 @@ public interface IDesktopShell
     /// writable) and closes the app (O3). Returns false if the updater could not be started.
     /// </summary>
     bool LaunchUpdaterAndExit(string updaterPath, string planPath, bool elevate);
+
+    /// <summary>Icon of an executable as PNG (application icons in the connection list, A5). Null when unavailable.</summary>
+    byte[]? GetFileIconPng(string path) => null;
 }
 
 /// <summary>Used when there is no desktop window (tests, headless).</summary>

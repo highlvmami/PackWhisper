@@ -17,4 +17,7 @@ public sealed record RawPacket(
     string? InterfaceId = null)
 {
     public int CapturedLength => Data.Length;
+
+    /// <summary>Packet comment from a pcapng file (Wireshark "packet comment"); becomes a G4 note.</summary>
+    public string? Comment { get; init; }
 }

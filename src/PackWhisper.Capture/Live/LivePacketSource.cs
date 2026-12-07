@@ -14,6 +14,9 @@ public sealed record LiveCaptureOptions
 
     /// <summary>Packets buffered between the driver thread and the decoder before dropping.</summary>
     public int QueueCapacity { get; init; } = 100_000;
+
+    /// <summary>BPF capture filter (A4), e.g. <c>tcp port 443</c>. Null/empty = everything.</summary>
+    public string? Filter { get; init; }
 }
 
 /// <summary>
@@ -40,6 +43,9 @@ public sealed class LivePacketSource : IPacketSource
     public PacketSourceKind Kind => PacketSourceKind.Live;
     public string DisplayName { get; }
     public string InterfaceId => _device.Name;
+
+    /// <summary>Capture filter in effect (A4), null when capturing everything.</summary>
+    public string? Filter => string.IsNullOrWhiteSpace(_options.Filter) ? null : _options.Filter;
     public bool IsLive => true;
     public SourceProgress? Progress => null;
 
@@ -84,6 +90,12 @@ public sealed class LivePacketSource : IPacketSource
             ReadTimeout = 100,
             Immediate = true,
         });
+        if (!string.IsNullOrWhiteSpace(_options.Filter))
+        {
+            // Compiled into a BPF program and run inside the driver (A4); throws PcapException when invalid.
+            _device.Filter = _options.Filter;
+        }
+
         _device.StartCapture();
         try
         {

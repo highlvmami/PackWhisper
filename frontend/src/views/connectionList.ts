@@ -1,6 +1,6 @@
 // Left panel: connections (uygulama simgesi, alan adı veya IP:port, durum rozeti, protokol
-// rozeti, veri miktarı) with optional grouping. Application names arrive with A5 (stage 5);
-// until then every connection is in the "unknown application" group.
+// rozeti, veri miktarı) with optional grouping. Application name and icon come from A5
+// (live capture on Windows); files have no process information.
 import { t } from '../i18n';
 import { escapeHtml, formatBytes } from '../format';
 import type { ConnectionInfo } from '../types';
@@ -12,6 +12,7 @@ export class ConnectionList {
   private items: ConnectionInfo[] = [];
   private selected: string | null = null;
   private groupBy: GroupBy = 'none';
+  private marked = new Set<string>();
   private queued = false;
   private readonly body: HTMLElement;
   private readonly head: HTMLElement;
@@ -49,6 +50,12 @@ export class ConnectionList {
     this.selected = key;
     this.queue();
     if (key && notify) this.onSelect(key);
+  }
+
+  /** Bookmarked connections (G4) get a star. */
+  setMarked(keys: Set<string>): void {
+    this.marked = keys;
+    this.queue();
   }
 
   retranslate(): void {
@@ -92,7 +99,7 @@ export class ConnectionList {
     } else {
       const groups = new Map<string, ConnectionInfo[]>();
       for (const c of sorted) {
-        const name = this.groupBy === 'app' ? c.app ?? t('connections.unknownApp') : baseDomain(displayName(c));
+        const name = this.groupBy === 'app' ? appName(c) : baseDomain(displayName(c));
         if (!groups.has(name)) groups.set(name, []);
         groups.get(name)!.push(c);
       }
@@ -110,10 +117,14 @@ export class ConnectionList {
     const state = connectionState(c);
     const protocols = c.protocols.filter((p) => p !== c.transport).slice(0, 3);
     const bytes = c.bytesFromClient + c.bytesFromServer;
-    const app = c.app ?? t('connections.unknownApp');
-    return `<div class="cl-item ${c.key === this.selected ? 'selected' : ''}" data-key="${escapeHtml(c.key)}" title="${escapeHtml(`${c.client.address}:${c.client.port} → ${c.server.address}:${c.server.port}`)}">
-      <span class="app-icon" title="${escapeHtml(app)}">${escapeHtml(app.slice(0, 1).toUpperCase())}</span>
-      <span class="cl-name">${escapeHtml(displayName(c))}</span>
+    const app = appName(c);
+    const icon = c.appPid
+      ? `<img class="app-icon" src="/api/apps/${c.appPid}/icon" alt="" title="${escapeHtml(app)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'app-icon',textContent:'${escapeHtml(app.slice(0, 1).toUpperCase())}'}))" />`
+      : `<span class="app-icon ${c.app ? '' : 'unknown'}" title="${escapeHtml(app)}">${escapeHtml(c.app ? app.slice(0, 1).toUpperCase() : '?')}</span>`;
+    const marked = this.marked.has(c.key);
+    return `<div class="cl-item ${c.key === this.selected ? 'selected' : ''} ${marked ? 'bookmarked' : ''}" data-key="${escapeHtml(c.key)}" title="${escapeHtml(`${app} · ${c.client.address}:${c.client.port} → ${c.server.address}:${c.server.port}`)}">
+      ${icon}
+      <span class="cl-name">${marked ? '<span class="star">★</span>' : ''}${escapeHtml(displayName(c))}</span>
       <span class="cl-bytes muted">${formatBytes(bytes)}</span>
       <span class="cl-badges">
         <span class="badge state-${state}">${escapeHtml(t(`connections.state.${state}`))}</span>
@@ -123,6 +134,11 @@ export class ConnectionList {
       </span>
     </div>`;
   }
+}
+
+/** Application name (A5) or "Bilinmeyen uygulama". */
+export function appName(c: ConnectionInfo): string {
+  return c.app ?? t('connections.unknownApp');
 }
 
 export function displayName(c: ConnectionInfo): string {

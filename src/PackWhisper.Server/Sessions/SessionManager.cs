@@ -1,6 +1,7 @@
 using System.Threading.Channels;
 using PackWhisper.Capture.Files;
 using PackWhisper.Capture.Live;
+using PackWhisper.Capture.Processes;
 using PackWhisper.Core.Dissection;
 using PackWhisper.Core.Packets;
 using PackWhisper.Core.Sessions;
@@ -48,33 +49,87 @@ public sealed class SessionManager : IAsyncDisposable
 
     public event Action? StatusChanged;
 
-    public async Task<CaptureSession> StartLiveAsync(string interfaceId)
+    private ProcessMap? _processMap;
+    private readonly object _processGate = new();
+
+    /// <summary>Socket → application map (A5); null where the OS gives no socket owners (not Windows).</summary>
+    public ProcessMap? Processes
     {
-        var source = _live.CreateSource(interfaceId);
+        get
+        {
+            if (!ProcessMap.IsSupported) return null;
+            lock (_processGate) return _processMap ??= new ProcessMap();
+        }
+    }
+
+    public async Task<CaptureSession> StartLiveAsync(string interfaceId, string? filter = null, RingBufferLimits? limits = null)
+    {
+        var source = _live.CreateSource(interfaceId, new LiveCaptureOptions { Filter = filter });
         _logger.LogInformation("Starting live capture on {Interface}", source.DisplayName);
         // Directions (inbound/outbound) come from this interface's own addresses.
         var addresses = _live.ListInterfaces().FirstOrDefault(i => i.Id == interfaceId)?.Addresses
             .Select(a => System.Net.IPAddress.TryParse(a.Split('%')[0], out var ip) ? ip : null)
             .OfType<System.Net.IPAddress>()
             .ToArray();
-        return await StartAsync(source, new LocalAddressPolicy(addresses));
+        return await StartAsync(source, new LocalAddressPolicy(addresses), limits, Processes);
     }
 
-    /// <summary>Opens a capture file from a stream and waits until it is fully read (or cancelled).</summary>
-    public async Task<CaptureSession> OpenFileAsync(Stream stream, string fileName, long? length, CancellationToken cancellationToken)
+    /// <summary>
+    /// Opens a capture file (pcap, pcapng) or a <c>.pwsession</c> (G4) from a stream and waits
+    /// until it is fully read (or cancelled). Everything stays in memory (H3).
+    /// </summary>
+    public async Task<CaptureSession> OpenFileAsync(Stream stream, string fileName, long? length, CancellationToken cancellationToken,
+        RingBufferLimits? limits = null)
     {
-        var source = new FilePacketSource(stream, fileName, length);
-        _logger.LogInformation("Opening capture file ({Bytes} bytes)", length);
-        var session = await StartAsync(source);
+        var head = new byte[4];
+        var headLength = await ReadHeadAsync(stream, head, cancellationToken);
+        var body = new PrefixedStream(head.AsMemory(0, headLength), stream);
+
+        SessionFileInfo? info = null;
+        IPacketSource source;
+        if (SessionFile.LooksLikeSessionFile(head.AsSpan(0, headLength)))
+        {
+            var loaded = await SessionFile.ReadAsync(body, cancellationToken);
+            info = loaded.Info;
+            source = new FilePacketSource(loaded.Capture, info.SourceName ?? fileName, loaded.Capture.Length);
+            _logger.LogInformation("Opening session file ({Packets} packets, {Bookmarks} bookmarks)", info.PacketCount, info.Bookmarks.Count);
+        }
+        else
+        {
+            source = new FilePacketSource(body, fileName, length);
+            _logger.LogInformation("Opening capture file ({Bytes} bytes)", length);
+        }
+
+        var session = await StartAsync(source, limits: limits);
         using (cancellationToken.Register(() => _ = session.StopAsync()))
         {
             await session.Completion;
         }
 
+        if (info is not null)
+        {
+            session.SessionFile = info;
+            session.Bookmarks.Load(info.Bookmarks);
+        }
+
         return session;
     }
 
-    public async Task<CaptureSession> StartAsync(IPacketSource source, LocalAddressPolicy? local = null)
+    private static async Task<int> ReadHeadAsync(Stream stream, byte[] head, CancellationToken ct)
+    {
+        var total = 0;
+        while (total < head.Length)
+        {
+            var read = await stream.ReadAsync(head.AsMemory(total), ct);
+            if (read == 0) break;
+            total += read;
+        }
+
+        return total;
+    }
+
+    public async Task<CaptureSession> StartAsync(IPacketSource source, LocalAddressPolicy? local = null, RingBufferLimits? limits = null,
+        IProcessResolver? processes = null)
     {
         await _switchLock.WaitAsync();
         try
@@ -85,7 +140,8 @@ public sealed class SessionManager : IAsyncDisposable
             }
 
             var session = new CaptureSession(source, _pipeline,
-                id => new NetEventEngine(id, local ?? new LocalAddressPolicy(), _catalog.EnabledStreamAnalyzers));
+                id => new NetEventEngine(id, local ?? new LocalAddressPolicy(), _catalog.EnabledStreamAnalyzers, processes),
+                limits ?? RingBufferLimits.Default);
             session.PacketDecoded += (s, packet) => _outbound.Writer.TryWrite(new OutboundPacket(s.Id, packet));
             session.EventsProduced += (s, events) => _outboundEvents.Writer.TryWrite(new OutboundEvents(s.Id, events));
             session.StateChanged += (s, state) =>
@@ -153,7 +209,14 @@ public sealed class SessionManager : IAsyncDisposable
             detail,
             session.Source is FilePacketSource { Truncated: true },
             session.Events.Count,
-            session.Tracker?.Connections.Count ?? 0);
+            session.Tracker?.Connections.Count ?? 0,
+            session.Packets.MemoryBytes,
+            session.Packets.Limits.MaxBytes,
+            session.Packets.Evicted,
+            session.Packets.FirstNumber,
+            (session.Source as LivePacketSource)?.Filter ?? (session.SessionFile as SessionFileInfo)?.CaptureFilter,
+            session.Bookmarks.Count,
+            session.Source.IsLive && ProcessMap.IsSupported);
     }
 
     private int _disposed;
@@ -162,6 +225,7 @@ public sealed class SessionManager : IAsyncDisposable
     {
         if (Interlocked.Exchange(ref _disposed, 1) == 1) return; // also disposed by the DI container
         if (_current is not null) await _current.DisposeAsync();
+        _processMap?.Dispose();
         _switchLock.Dispose();
     }
 

@@ -1,7 +1,7 @@
 // Thin REST client. Authentication is the HttpOnly session cookie set by the launch URL,
 // so requests only work from the window that opened the app (see AccessTokenMiddleware).
 import type {
-  ApiErrorBody, AppInfo, AppSettings, ConnectionInfo, NetEventDto, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, PluginEntry, SessionStatus, UpdateStatus,
+  ApiErrorBody, AppInfo, AppSettings, AppSocketsInfo, Bookmark, CaptureFilterCheck, CaptureFilterPreset, ConnectionInfo, NetEventDto, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, PluginEntry, SessionStatus, UpdateStatus,
 } from './types';
 
 export class ApiError extends Error {
@@ -39,7 +39,14 @@ export const api = {
   app: () => request<AppInfo>('GET', '/api/app'),
   npcap: () => request<NpcapStatus>('GET', '/api/npcap'),
   interfaces: () => request<CaptureInterface[]>('GET', '/api/interfaces'),
-  startLive: (interfaceId: string) => request<SessionStatus>('POST', '/api/capture/live', { interfaceId }),
+  startLive: (interfaceId: string, filter: string | null) => request<SessionStatus>('POST', '/api/capture/live', { interfaceId, filter }),
+  captureFilters: () => request<{ presets: CaptureFilterPreset[]; appsSupported: boolean }>('GET', '/api/capture/filters'),
+  checkCaptureFilter: (expression: string) => request<CaptureFilterCheck>('POST', '/api/capture/filters/check', { expression }),
+  appCaptureFilter: (name: string) => request<{ expression: string; tcpPorts: number; udpPorts: number }>('POST', '/api/capture/filters/app', { name }),
+  apps: () => request<AppSocketsInfo[]>('GET', '/api/apps'),
+  bookmarks: () => request<Bookmark[]>('GET', '/api/bookmarks'),
+  setBookmark: (kind: Bookmark['kind'], target: string, note: string) => request<Bookmark>('PUT', '/api/bookmarks', { kind, target, note }),
+  removeBookmark: (id: string) => request<void>('DELETE', `/api/bookmarks/${id}`),
   pause: () => request<SessionStatus>('POST', '/api/capture/pause'),
   resume: () => request<SessionStatus>('POST', '/api/capture/resume'),
   stop: () => request<SessionStatus>('POST', '/api/capture/stop'),
@@ -62,6 +69,48 @@ export const api = {
   restartAsAdmin: () => request<void>('POST', '/api/system/restart-admin'),
   openExternal: (url: string) => request<void>('POST', '/api/system/open-external', { url }),
 };
+
+/**
+ * Downloads a file the server builds (export A3, session file G4): fetch → blob → a
+ * temporary link. In the app window WebView2 shows its normal "Save as" flow.
+ */
+export async function download(url: string, body: unknown, fallbackName: string): Promise<string> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body ?? {}),
+    });
+  } catch {
+    throw new ApiError(0, { code: 'errors.network' });
+  }
+  if (!response.ok) {
+    let parsed: ApiErrorBody = { code: 'errors.generic' };
+    try { parsed = (await response.json()) as ApiErrorBody; } catch { /* not JSON */ }
+    throw new ApiError(response.status, parsed);
+  }
+  const name = fileNameFrom(response.headers.get('Content-Disposition')) ?? fallbackName;
+  const blob = await response.blob();
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  return name;
+}
+
+/** filename from `attachment; filename=x.pcapng; filename*=UTF-8''x.pcapng`. */
+export function fileNameFrom(header: string | null): string | null {
+  if (!header) return null;
+  const star = /filename\*=UTF-8''([^;]+)/i.exec(header);
+  if (star) return decodeURIComponent(star[1].trim());
+  const plain = /filename="?([^";]+)"?/i.exec(header);
+  return plain ? plain[1].trim() : null;
+}
 
 /**
  * Streams a capture file to the server (A2). The server parses it on the fly and never

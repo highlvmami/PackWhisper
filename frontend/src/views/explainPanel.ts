@@ -17,11 +17,7 @@ export function renderExplainPanel(host: HTMLElement, subject: ExplainSubject | 
   const cards = subject ? explanationsFor(subject) : [];
   host.innerHTML = `
     <h2>${escapeHtml(t('explain.title'))}</h2>
-    ${cards.length === 0 ? `<p class="muted">${escapeHtml(t('explain.empty'))}</p>` : cards.map(card).join('')}
-    <section class="progress-box">
-      <h3>${escapeHtml(t('explain.progressTitle'))}</h3>
-      <p class="muted">${escapeHtml(t('explain.progressSoon'))}</p>
-    </section>`;
+    ${cards.length === 0 ? `<p class="muted">${escapeHtml(t('explain.empty'))}</p>` : cards.map(card).join('')}`;
 }
 
 function card(e: Explanation): string {

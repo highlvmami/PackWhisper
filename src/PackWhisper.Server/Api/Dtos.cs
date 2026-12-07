@@ -68,13 +68,37 @@ public sealed record SessionStatusDto(
     string? ErrorDetail,
     bool Truncated,
     long Events = 0,
-    int Connections = 0)
+    int Connections = 0,
+    long BufferBytes = 0,
+    long BufferLimitBytes = 0,
+    long Evicted = 0,
+    long? FirstPacket = null,
+    string? CaptureFilter = null,
+    int Bookmarks = 0,
+    bool ProcessMapping = false)
 {
     public static SessionStatusDto Idle(long memory) =>
         new(null, "idle", null, null, 0, 0, 0, null, 0, memory, null, null, false);
 }
 
+/// <summary>A bookmark/note (G4) for the UI.</summary>
+public sealed record BookmarkDto(Guid Id, string Kind, string Target, string Note, double CreatedAt, double UpdatedAt)
+{
+    public static BookmarkDto From(Bookmark b) => new(b.Id, b.Kind == BookmarkTarget.Packet ? "packet" : "connection", b.Target,
+        b.Note, b.CreatedAt.ToUnixTimeMilliseconds(), b.UpdatedAt.ToUnixTimeMilliseconds());
+}
+
+public sealed record SetBookmarkRequest(string Kind, string Target, string? Note);
+
+/// <param name="Ranges">Inclusive packet number ranges [from, to]; null = every packet in memory.</param>
+/// <param name="Connection">Only packets of this connection.</param>
+public sealed record ExportRequest(string Format, IReadOnlyList<long[]>? Ranges, string? Connection);
+
+public sealed record CheckFilterRequest(string? Expression);
+
+public sealed record AppFilterRequest(string Name);
+
 /// <summary>Error body. <see cref="Code"/> is an i18n key the UI translates.</summary>
 public sealed record ApiError(string Code, string? Detail = null);
 
-public sealed record StartLiveRequest(string InterfaceId);
+public sealed record StartLiveRequest(string InterfaceId, string? Filter = null);

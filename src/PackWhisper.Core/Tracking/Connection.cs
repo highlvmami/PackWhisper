@@ -39,6 +39,12 @@ public class Connection
     public string? QuicVersion { get; internal set; }
     public int HttpRequests { get; internal set; }
 
+    /// <summary>Application that owns this connection on this computer (A5). Null when unknown.</summary>
+    public ProcessRef? Process { get; internal set; }
+
+    /// <summary>True once lookups gave up: the owner could not be found (short-lived socket, capture file ...).</summary>
+    public bool ProcessUnknown { get; internal set; }
+
     public bool IsFromClient(IPAddress source, int port) => Client.Address.Equals(source) && Client.Port == port;
 }
 

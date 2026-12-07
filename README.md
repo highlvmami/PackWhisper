@@ -27,8 +27,8 @@ her alanın ne işe yaradığını da sade bir Türkçeyle görürsün. Paket i�
 telemetri yoktur, her şey kendi bilgisayarında kalır.
 
 > [!NOTE]
-> Proje 14 aşamada geliştiriliyor; şu an **Aşama 4 / 14** tamam (ana arayüz ve temel görselleştirme).
-> Grafikler, harita, analizler ve laboratuvar sekmeleri sonraki aşamalarda doluyor. Ayrıntılar [yol haritasında](#️-yol-haritası).
+> Proje 14 aşamada geliştiriliyor; şu an **Aşama 5 / 14** tamam (yakalama ileri özellikleri).
+> Sıradaki aşama profesyonel arayüz (menü çubuğu, sağ tık menüleri, komut paleti). Ayrıntılar [yol haritasında](#️-yol-haritası).
 
 ## ✨ Özellikler
 
@@ -39,6 +39,10 @@ telemetri yoktur, her şey kendi bilgisayarında kalır.
 - ⏯️ **Zaman yolculuğu (G2):** Yakalamayı 0,25x ile 2x arasında yeniden oynat, adım adım ilerle, paket yoğunluğu çizelgesinde sürükle, "canlıya dön".
 - 🧠 **Protokolleri anlar (B1–B10):** TCP durum makinesi ve göreli seq/ack, DNS sorgu-cevap eşleme ve IP → alan adı, TLS ClientHello (SNI, ALPN), QUIC, şifresiz HTTP, ARP, ICMP, DHCP. Yeniden gönderim, yinelenen ACK, sıfır pencere ve RTT kendiliğinden işaretlenir.
 - 📂 **Canlı yakalama veya dosya (A1, A2):** Npcap ile canlı yakala ya da `.pcap` / `.pcapng` dosyasını sürükle-bırak. Npcap yoksa uygulama çökmez, dosya açma çalışmaya devam eder.
+- 🪪 **Hangi uygulama konuşuyor? (A5):** Her bağlantının yanında onu açan uygulamanın adı ve simgesi; uygulamaya göre gruplama ve `app:chrome` filtresi.
+- 🎚️ **Yakalama filtresi (A4):** `tcp port 443` gibi BPF filtreleri ve hazır şablonlar, "Sadece bu uygulama" dahil. Hatalı filtrede neyin yanlış olduğunu söyler.
+- 💾 **Kaydet ve paylaş (A3, G4, P11):** Paketleri Wireshark'ın açtığı pcap/pcapng olarak dışa aktar (tümü, filtreye uyanlar ya da tek bağlantı). Paketlere ve bağlantılara yer işareti ve not ekle (B tuşu); notlar pcapng'de paket yorumu olur. Her şeyi tek bir `.pwsession` dosyasına kaydedip kaldığın yerden devam et.
+- ♾️ **Saatlerce yakala (A6):** Halka tampon, bellek sınırı (varsayılan 500 MB) dolunca en eski paketleri atar; durum çubuğu tampon kullanımını gösterir.
 - 🔄 **Kendini günceller (O3):** Açılışta yeni sürümü kontrol eder, yalnızca değişen bileşenleri indirir, SHA-256 ile doğrular, sorun çıkarsa eski hâline döner.
 - 🌗 **Koyu / açık tema (G3), klavye kısayolları (G6), Türkçe ve İngilizce arayüz (E5).**
 - 🧩 **Eklenti mimarisi (O1):** Yerleşik çözücüler de eklentidir; kendi protokol çözücünü aynı arayüzle yazabilirsin ([docs/PLUGINS.md](docs/PLUGINS.md)).
@@ -90,8 +94,8 @@ dotnet run --project src/PackWhisper.Desktop
 **Testler:**
 
 ```powershell
-dotnet test                   # 179 test: çözücüler, bağlantı takibi, sunucu, güncelleme, kurulum planlayıcı
-cd frontend; npm test         # 43 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, açıklamalar
+dotnet test                   # 206 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, sunucu, güncelleme
+cd frontend; npm test         # 49 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri
 ```
 
 Test dosyaları (`tests/fixtures`) belgeleme için ayrılmış adres aralıklarını kullanır ve betikle üretilir (`python scripts/fixtures/make_fixtures.py`); kişisel veri içermez.
@@ -145,16 +149,42 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma:
 | 2 | Güncelleme ve kurulum | O3, H5, kurulum sihirbazı | ✅ |
 | 3 | Protokol çözümleme | B1–B10 | ✅ |
 | 4 | Ana arayüz ve temel görselleştirme | C1, C2, C9, G1–G3, G6, E1, H1 | ✅ |
-| 5 | Yakalama ileri özellikleri | A3–A6, G4 | ⏳ sırada |
-| 6 | Grafikler ve harita | C3–C8, G5, H6 | |
-| 7 | Analizler | F1–F5, N1–N5 | |
-| 8 | Laboratuvar I | D1–D7 | |
-| 9 | Laboratuvar II | K1–K6 | |
-| 10 | Ağ araçları | J1–J6 | |
-| 11 | Öğrenme | E2–E5 | |
-| 12 | Oyunlaştırma ve CTF | L1–L4 | |
+| 5 | Yakalama ileri özellikleri | A3–A6, G4, P11 | ✅ |
+| 6 | Profesyonel arayüz | P9, P10, P12–P17 | ⏳ sırada |
+| 7 | Grafikler ve harita | C3–C8, G5, H6 | |
+| 8 | Analizler | F1–F5, N1–N5, P5–P8 | |
+| 9 | Laboratuvar I | D1–D7 | |
+| 10 | Laboratuvar II | K1–K6 | |
+| 11 | Ağ araçları | J1–J6 | |
+| 12 | Öğrenme | E2–E5 | |
 | 13 | Sınıf ve paylaşım | M1–M4 | |
-| 14 | CLI, eklentiler ve cila | O2, O1, O4, I1, I2 | |
+| 14 | CLI, eklentiler ve cila | O2, O1, O4, I1, I2, P4, P18–P22 | |
+
+<details>
+<summary><b>P grubu: profesyonel cila</b></summary>
+
+| ID | Özellik |
+|---|---|
+| P4 | winget paketi (`winget install PackWhisper`) |
+| P5 | Wireshark tarzı filtre: `ip.addr == 1.2.3.4`, `tcp.flags.syn == 1`, `&&`, `\|\|` |
+| P6 | Akışı takip et: bir TCP/UDP konuşmasının tamamı metin veya hex olarak |
+| P7 | İstatistikler menüsü: Konuşmalar, Uç noktalar, Protokol hiyerarşisi, Paket boyutları |
+| P8 | Uzman bilgisi: tüm uyarı ve hatalar seviyeli tek listede |
+| P9 | Renklendirme kuralları |
+| P10 | Sütun düzenleyici |
+| P11 | Notlar pcapng'ye paket yorumu olarak ✅ |
+| P12 | Klasik menü çubuğu ve ikon seti |
+| P13 | Sağ tık menüleri |
+| P14 | Ctrl+K komut paleti |
+| P15 | Paneller: boyutlandırma, gizleme, düzenin hatırlanması |
+| P16 | Başlangıç ekranı ve son açılan dosyalar |
+| P17 | Erişilebilirlik ve yüksek DPI |
+| P18 | Performans ölçümü (5.000 / 20.000 paket/sn, 1 GB dosya) |
+| P19 | Kod kapsamı, CodeQL, Dependabot |
+| P20 | Kullanıcı kılavuzu sitesi |
+| P21 | CONTRIBUTING, SECURITY.md, şablonlar |
+| P22 | İngilizce README |
+</details>
 
 Her sürümün değişiklikleri: [docs/changelog](docs/changelog).
 
@@ -164,7 +194,9 @@ Her sürümün değişiklikleri: [docs/changelog](docs/changelog).
 - TLS ve QUIC içerikleri şifrelidir; yalnızca el sıkışma bilgileri gösterilir. HTTP/2 ve HTTP/3 çerçeveleri çözülmez.
 - Yakalama bir bağlantının ortasından başladıysa göreli numaralar ilk görülen bayttan sayılır ve bazı HTTP/TLS mesajları kaçabilir.
 - Duraklatma canlı yakalamada paketleri atar (sayısı durum çubuğunda görünür); dosya okumada hiçbir şey kaybolmaz.
-- Bellek sınırı (halka tampon, A6) Aşama 5'te geliyor; şimdilik çok uzun yakalamalar belleği büyütür.
+- Halka tampon dolunca en eski paketler ve onlara ait olaylar bellekten atılır; bağlantı özetleri kalır, dışa aktarma yalnızca bellekteki paketleri kapsar.
+- Uygulama eşleme (A5) Windows'un bağlantı tablosunu saniyede bir okur. Açılıp hemen kapanan bağlantılar bazen yakalanamaz ve "Bilinmeyen uygulama" olarak görünür. Dosyalarda uygulama bilgisi yoktur.
+- "Sadece bu uygulama" yakalama filtresi uygulamanın o anki portlarından yazılır; uygulama sonradan yeni bağlantı açarsa o bağlantı yakalanmaz.
 - Npcap için asgari sürüm 1.70.
 - Kurulum sihirbazı ve güncelleyici henüz kod imzalı değil.
 </details>

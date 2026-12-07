@@ -31,6 +31,14 @@ export async function openSettingsDialog(
         </select>
       </label>
       <label class="check"><input type="checkbox" name="openInBrowser" /> ${escapeHtml(t('settings.openInBrowser'))}</label>
+      <h3>${escapeHtml(t('settings.capture'))}</h3>
+      <label>${escapeHtml(t('settings.ringBuffer'))}
+        <input type="number" name="ringBufferMegabytes" min="50" max="32000" step="50" />
+      </label>
+      <p class="muted small">${escapeHtml(t('settings.ringBufferHelp'))}</p>
+      <label>${escapeHtml(t('settings.ringBufferPackets'))}
+        <input type="number" name="ringBufferPackets" min="0" step="10000" />
+      </label>
       <h3>${escapeHtml(t('update.currentVersion'))}</h3>
       <div class="update-box" data-update-box></div>
       <label class="check"><input type="checkbox" name="autoUpdateCheck" /> ${escapeHtml(t('settings.autoUpdate'))}</label>
@@ -64,6 +72,8 @@ export async function openSettingsDialog(
     (form.elements.namedItem('openInBrowser') as HTMLInputElement).checked = s.openInBrowser;
     (form.elements.namedItem('autoUpdateCheck') as HTMLInputElement).checked = s.autoUpdateCheck;
     (form.elements.namedItem('updateChannel') as HTMLSelectElement).value = s.updateChannel;
+    (form.elements.namedItem('ringBufferMegabytes') as HTMLInputElement).value = String(s.ringBufferMegabytes);
+    (form.elements.namedItem('ringBufferPackets') as HTMLInputElement).value = String(s.ringBufferPackets);
   };
   fill(settings);
 
@@ -102,6 +112,8 @@ export async function openSettingsDialog(
       openInBrowser: (form.elements.namedItem('openInBrowser') as HTMLInputElement).checked,
       autoUpdateCheck: (form.elements.namedItem('autoUpdateCheck') as HTMLInputElement).checked,
       updateChannel: (form.elements.namedItem('updateChannel') as HTMLSelectElement).value as AppSettings['updateChannel'],
+      ringBufferMegabytes: Number((form.elements.namedItem('ringBufferMegabytes') as HTMLInputElement).value) || current.ringBufferMegabytes,
+      ringBufferPackets: Math.max(0, Number((form.elements.namedItem('ringBufferPackets') as HTMLInputElement).value) || 0),
     };
     current = await api.saveSettings(next);
     onChange(current);

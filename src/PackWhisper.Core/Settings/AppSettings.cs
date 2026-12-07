@@ -39,6 +39,15 @@ public sealed record AppSettings
     /// <summary>Packets sent to the UI packet list at most (older rows scroll out of the DOM, not out of memory).</summary>
     public int UiPacketListLimit { get; init; } = 5000;
 
+    /// <summary>Memory the packet ring buffer may use, in MB (A6). Oldest packets are dropped beyond it.</summary>
+    public int RingBufferMegabytes { get; init; } = 500;
+
+    /// <summary>Packets kept at most (A6). 0 = only the memory limit applies.</summary>
+    public int RingBufferPackets { get; init; }
+
+    /// <summary>Capture filter (BPF, A4) used last time; offered again on the next start.</summary>
+    public string? CaptureFilter { get; init; }
+
     public static AppSettings Defaults { get; } = new();
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["tr", "en"];
@@ -49,5 +58,8 @@ public sealed record AppSettings
         Language = SupportedLanguages.Contains(Language) ? Language : Defaults.Language,
         UiPacketListLimit = PackWhisper.Core.Compat.NetCompat.Clamp(UiPacketListLimit, 100, 100_000),
         DisabledPlugins = DisabledPlugins ?? Array.Empty<string>(),
+        RingBufferMegabytes = PackWhisper.Core.Compat.NetCompat.Clamp(RingBufferMegabytes, 50, 32_000),
+        RingBufferPackets = PackWhisper.Core.Compat.NetCompat.Clamp(RingBufferPackets, 0, 100_000_000),
+        CaptureFilter = string.IsNullOrWhiteSpace(CaptureFilter) ? null : CaptureFilter!.Trim(),
     };
 }

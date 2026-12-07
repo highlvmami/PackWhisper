@@ -24,7 +24,8 @@
     "active": "Traffic",
     "idle": "Quiet",
     "noInterfaces": "No capture interface found.",
-    "promiscuousNote": "Only this computer's own traffic is captured (promiscuous mode off)."
+    "promiscuousNote": "Only this computer's own traffic is captured (promiscuous mode off).",
+    "save": "Save"
   },
   "kinds": {
     "ethernet": "Ethernet",
@@ -80,7 +81,12 @@
     "disconnected": "Connection lost, retrying…",
     "tracking": "{connections} connections · {events} events",
     "sampled": "{count} rows sampled",
-    "sampledHelp": "Under heavy traffic some ordinary packets were not shown so the UI stays fluid. All of them are in memory. Handshakes, resets and problem packets are never skipped."
+    "sampledHelp": "Under heavy traffic some ordinary packets were not shown so the UI stays fluid. All of them are in memory. Handshakes, resets and problem packets are never skipped.",
+    "buffer": "Buffer: {used} / {limit} MB",
+    "bufferHelp": "Ring buffer: when the limit is reached the oldest packets are dropped from memory. Change the limit in Settings → Capture.",
+    "evicted": "Oldest {count} packets dropped",
+    "captureFilter": "Capture filter: {filter}",
+    "bookmarks": "★ {count}"
   },
   "npcap": {
     "notInstalled": {
@@ -118,7 +124,11 @@
     "saved": "Settings saved.",
     "profile": "Profile: {name}",
     "plugins": "Plugins",
-    "pluginBuiltin": "built-in"
+    "pluginBuiltin": "built-in",
+    "capture": "Capture",
+    "ringBuffer": "Memory limit (MB)",
+    "ringBufferHelp": "When the limit is reached the oldest packets are dropped (ring buffer), so long captures don't slow your computer down.",
+    "ringBufferPackets": "Max packets (0 = no limit)"
   },
   "errors": {
     "generic": "Something unexpected happened.",
@@ -138,7 +148,9 @@
       "loadfailed": "Npcap could not be loaded."
     },
     "session": {
-      "failed": "The session ended with an error: {detail}"
+      "failed": "The session ended with an error: {detail}",
+      "invalidFile": "This is not a PackWhisper session file, or it is damaged.",
+      "tooNew": "This session file was saved by a newer PackWhisper. Update and try again."
     },
     "packet": {
       "notFound": "The packet is not in memory."
@@ -146,6 +158,14 @@
     "system": {
       "restartFailed": "Could not restart as administrator.",
       "urlNotAllowed": "This address cannot be opened."
+    },
+    "export": {
+      "nothing": "There are no packets to export.",
+      "mixedLinkTypes": "These packets come from different link layers; pcap can hold only one. Choose pcapng."
+    },
+    "filter": {
+      "invalid": "Invalid capture filter: {detail}",
+      "appNoPorts": "This application has no open ports right now."
     }
   },
   "desktop": {
@@ -517,7 +537,8 @@
       "tls": "Encrypted (TLS/QUIC)",
       "problems": "Problems",
       "handshakes": "Handshakes",
-      "title": "Preset filters"
+      "title": "Preset filters",
+      "bookmarks": "Bookmarks"
     },
     "errors": {
       "dangling": "Incomplete expression: a condition was expected after '{token}'.",
@@ -552,7 +573,9 @@
     "zoomIn": "Zoom the arrow diagram in",
     "zoomOut": "Zoom the arrow diagram out",
     "toggleTheme": "Switch theme (dark / light / system)",
-    "help": "Show this list"
+    "help": "Show this list",
+    "save": "Save / export",
+    "bookmark": "Bookmark the selected packet (or connection) / remove it"
   },
   "connections": {
     "title": "Connections",
@@ -643,9 +666,7 @@
     "title": "What does this mean?",
     "empty": "Select a packet, field, arrow or connection to see a plain explanation here.",
     "why": "Why it matters:",
-    "kurose": "Kurose & Ross §{section}",
-    "progressTitle": "Quests and lesson progress",
-    "progressSoon": "Lessons, quests and badges will appear here in stages 11–12."
+    "kurose": "Kurose & Ross §{section}"
   },
   "timeline": {
     "stepBack": "Step back (←)",
@@ -654,5 +675,58 @@
     "pause": "Pause (Space)",
     "speed": "Playback speed",
     "live": "Back to live"
+  },
+  "captureFilter": {
+    "placeholder": "Capture filter (BPF)",
+    "help": "The capture filter runs in the driver: packets that don't match are never captured. Examples: \"port 53\", \"tcp port 443\", \"host 192.168.1.1\", \"not arp\". It can't be changed while capturing.",
+    "presets": "Presets",
+    "preset": {
+      "dns": "DNS only",
+      "web": "Web only",
+      "icmp": "Ping only (ICMP)",
+      "lan": "ARP and DHCP",
+      "noWeb": "Everything but web",
+      "app": "Only this application…"
+    },
+    "invalid": "Invalid capture filter: {detail}",
+    "appTitle": "Only this application",
+    "appHelp": "The filter is built from the ports the application uses right now. A connection it opens later uses a new port and is not captured; pick the filter again in that case.",
+    "appNone": "No application with open connections was found.",
+    "appPorts": "{tcp} TCP · {udp} UDP ports"
+  },
+  "bookmarks": {
+    "title": "Bookmarks",
+    "add": "★ Bookmark",
+    "empty": "Select a packet or connection and press B; you can add a note here. Bookmarks are saved with the session file (.pwsession).",
+    "jump": "Go",
+    "editNote": "Write a note",
+    "remove": "Remove",
+    "notePlaceholder": "Note (Ctrl+Enter saves)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "packet": "Packet #{n}",
+    "added": "Bookmark added",
+    "removed": "Bookmark removed"
+  },
+  "save": {
+    "title": "Save",
+    "warning": "This file contains the full content of your traffic (addresses you visited, unencrypted pages, maybe cookies). Consider anonymising it before sharing (stage 13).",
+    "sessionTitle": "Save session (.pwsession)",
+    "sessionHelp": "All packets in memory, {bookmarks} bookmarks and notes in one file. Open it again in PackWhisper to continue where you left off.",
+    "sessionButton": "Save session",
+    "exportTitle": "Export packets (Wireshark)",
+    "scope": {
+      "all": "All packets in memory ({count})",
+      "filtered": "Matching the display filter ({count})",
+      "filteredNone": "Matching the display filter (no filter)",
+      "connection": "Selected connection: {name}",
+      "connectionNone": "Selected connection (none selected)"
+    },
+    "format": "Format",
+    "pcapng": "recommended; notes are written as packet comments",
+    "pcap": "for older tools; no notes",
+    "exportButton": "Export",
+    "working": "Preparing…",
+    "done": "{name} saved"
   }
 }

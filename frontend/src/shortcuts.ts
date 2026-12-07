@@ -3,7 +3,7 @@
 export type ShortcutAction =
   | 'captureToggle' | 'openFile' | 'playPause' | 'stepBack' | 'stepForward' | 'goLive'
   | 'focusFilter' | 'clearFilter' | 'tab1' | 'tab2' | 'tab3' | 'tab4' | 'tab5' | 'tab6' | 'tab7'
-  | 'toggleTheme' | 'help' | 'zoomIn' | 'zoomOut';
+  | 'toggleTheme' | 'help' | 'zoomIn' | 'zoomOut' | 'bookmark' | 'save';
 
 export interface Shortcut {
   action: ShortcutAction;
@@ -19,6 +19,8 @@ export interface Shortcut {
 export const SHORTCUTS: readonly Shortcut[] = [
   { action: 'captureToggle', keys: 'Ctrl+E', ctrl: true, key: 'e', inInputs: true },
   { action: 'openFile', keys: 'Ctrl+O', ctrl: true, key: 'o', inInputs: true },
+  { action: 'save', keys: 'Ctrl+S', ctrl: true, key: 's', inInputs: true },
+  { action: 'bookmark', keys: 'B', key: 'b' },
   { action: 'playPause', keys: 'Space', key: ' ' },
   { action: 'stepBack', keys: '←', key: 'arrowleft' },
   { action: 'stepForward', keys: '→', key: 'arrowright' },

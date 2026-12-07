@@ -7,8 +7,14 @@ neden tuttuğunu ve ne zaman sildiğini sade bir dille anlatır.
 - Yakalanan veya açılan paketler **yalnızca bellekte**, o oturum boyunca tutulur. Uygulamayı kapattığında ya da yeni bir yakalama başlattığında silinir.
 - Paket içerikleri (payload) **asla** veritabanına veya log dosyalarına yazılmaz.
 - Bir pcap dosyası açtığında dosya uygulamanın sunucusuna akış halinde okunur; bir kopyası diske yazılmaz.
-- Ekranda eğitim amacıyla gösterilenler: DNS sorgu adları, TLS SNI, şifresiz HTTP başlıkları/gövdesi (sonraki aşamalarda).
-- **Tek istisna senin açık isteğindir:** Bir oturumu `.pcap` olarak dışa aktarırsan (Aşama 5) dosya trafiğinin tam içeriğini içerir. Uygulama bunu dışa aktarmadan önce uyarır ve paylaşmadan önce anonimleştirmeyi önerir.
+- Ekranda eğitim amacıyla gösterilenler: DNS sorgu adları, TLS SNI, şifresiz HTTP başlıkları/gövdesi.
+- Bellek sınırlıdır (halka tampon, varsayılan 500 MB): sınıra ulaşınca en eski paketler bellekten atılır.
+- **Tek istisna senin açık isteğindir:** Paketleri `.pcap`/`.pcapng` olarak dışa aktarırsan ya da oturumu `.pwsession` olarak kaydedersen dosya trafiğinin tam içeriğini, yer işaretlerini ve notlarını içerir. Uygulama kaydetmeden önce her seferinde uyarır ve paylaşmadan önce anonimleştirmeyi önerir. Dosyayı nereye kaydedeceğine sen karar verirsin.
+- `.pwsession` dosyası açılırken içi diske çıkarılmaz, bellekte okunur.
+
+## Uygulama eşleme
+Canlı yakalamada bir bağlantının hangi uygulamaya ait olduğunu bulmak için Windows'un bağlantı tablosu
+(IP Helper API) okunur: uygulamanın adı ve simgesi yalnızca ekranda gösterilir, hiçbir yere kaydedilmez.
 
 ## Yalnızca kendi trafiğin
 Ağ kartı promiscuous modda açılmaz: yalnızca bu bilgisayara gelen ve buradan çıkan trafik görülür,
@@ -19,7 +25,7 @@ Konum: `%LocalAppData%\PackWhisper` (taşınabilir sürümde uygulama klasörün
 
 | Dosya | İçerik | Ne zaman silinir |
 |---|---|---|
-| `packwhisper.db` | Ayarlar (dil, tema, son seçilen arayüz …). Sonraki aşamalarda yer işaretleri, notlar, rozetler, ders ilerlemesi. | Uygulamayı kaldırırken "ayarlarımı da sil" seçilirse |
+| `packwhisper.db` | Ayarlar (dil, tema, son seçilen arayüz, son yakalama filtresi, bellek sınırı …). Yer işaretleri ve notlar burada değil, senin kaydettiğin `.pwsession` dosyasında durur. | Uygulamayı kaldırırken "ayarlarımı da sil" seçilirse |
 | `logs\packwhisper-*.log` | Uygulama olayları ve hatalar; paket içeriği, alan adı veya adres içermez | 14 günden eskiler otomatik |
 | `crash-reports\` | Yalnızca sen "Hata raporunu kaydet" dersen oluşur | Sen silene kadar |
 | `WebView2\` | Arayüz penceresinin tarayıcı önbelleği | Uygulamayı kaldırırken |

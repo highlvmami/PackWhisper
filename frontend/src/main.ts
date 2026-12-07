@@ -1,13 +1,19 @@
 // PackWhisper web UI. Stage 1: interface picker, live capture, file open, packet list.
 // Stage 4: window layout (connections | tabbed views | "Bu ne demek?"), arrow diagram (C1),
 // packet onion + hex (C2, C9), display filter (G1), timeline (G2), theme (G3), shortcuts (G6).
+// Stage 5: capture filter (A4), applications (A5), ring buffer status (A6), export (A3),
+// bookmarks, notes and session files (G4).
 import './styles/app.css';
-import { api, ApiError, uploadCaptureFile } from './api';
+import { api, ApiError, download, uploadCaptureFile } from './api';
+import { BookmarkSet, toRanges } from './bookmarks';
+import { BookmarkPanel } from './views/bookmarkPanel';
+import { CaptureFilterBox } from './views/captureFilter';
+import { openSaveDialog, type ExportScope } from './views/saveDialog';
 import { connectLive } from './live';
 import { onLanguageChange, setLanguage, t } from './i18n';
 import { escapeHtml, formatBytes, formatNumber } from './format';
 import { PacketList } from './views/packetList';
-import { ConnectionList } from './views/connectionList';
+import { ConnectionList, displayName } from './views/connectionList';
 import { ArrowDiagram } from './views/arrowDiagram';
 import { OnionView } from './views/onionView';
 import { renderExplainPanel, type ExplainSubject } from './views/explainPanel';
@@ -20,7 +26,7 @@ import { matchShortcut } from './shortcuts';
 import { renderNpcapBanner } from './views/npcapBanner';
 import { openSettingsDialog } from './views/settingsDialog';
 import { renderUpdateDialog } from './views/updateDialog';
-import type { AppInfo, AppSettings, CaptureInterface, NpcapStatus, PacketDetail, SessionStatus, UpdateStatus } from './types';
+import type { AppInfo, AppSettings, Bookmark, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, SessionStatus, UpdateStatus } from './types';
 
 interface State {
   app: AppInfo | null;
@@ -47,8 +53,8 @@ interface State {
 
 const TABS = ['packets', 'arrows', 'onion', 'charts', 'map', 'graph', 'analyses'] as const;
 type Tab = (typeof TABS)[number];
-/** Tabs whose content arrives in later stages (C3–C8 in stage 6, F/N in stage 7). */
-const LATER: Partial<Record<Tab, string>> = { charts: '6', map: '6', graph: '6', analyses: '7' };
+/** Tabs whose content arrives in later stages (C3–C8 in stage 7, F/N in stage 8). */
+const LATER: Partial<Record<Tab, string>> = { charts: '7', map: '7', graph: '7', analyses: '8' };
 
 const state: State = {
   app: null,
@@ -82,12 +88,14 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <div class="capture-controls">
       <select data-interface aria-label="interface"></select>
       <button type="button" class="ghost icon" data-refresh>⟳</button>
+      <div data-capture-filter></div>
       <button type="button" data-start></button>
       <button type="button" data-pause class="ghost"></button>
       <button type="button" data-stop class="ghost"></button>
       <span class="divider"></span>
       <button type="button" data-open class="ghost"></button>
-      <input type="file" data-file accept=".pcap,.pcapng,.cap" hidden />
+      <button type="button" data-save class="ghost"></button>
+      <input type="file" data-file accept=".pcap,.pcapng,.cap,.pwsession" hidden />
     </div>
     <div class="filter-box">
       <input class="filter" data-filter spellcheck="false" autocomplete="off" />
@@ -113,7 +121,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         <section class="tab-page later" data-page="analyses" hidden></section>
       </div>
     </section>
-    <aside class="right-panel" data-explain></aside>
+    <aside class="right-panel"><div data-explain></div><div data-bookmarks></div></aside>
   </main>
   <section class="timeline-host" data-timeline></section>
   <div class="drop-overlay" data-drop hidden></div>
@@ -121,7 +129,9 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <footer class="statusbar" data-status></footer>
   <dialog data-dialog></dialog>
   <dialog data-help-dialog></dialog>
-  <dialog data-update-dialog class="update-dialog"></dialog>`;
+  <dialog data-update-dialog class="update-dialog"></dialog>
+  <dialog data-save-dialog></dialog>
+  <dialog data-small-dialog></dialog>`;
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const ui = {
@@ -133,6 +143,9 @@ const ui = {
   pause: $<HTMLButtonElement>('[data-pause]'),
   stop: $<HTMLButtonElement>('[data-stop]'),
   open: $<HTMLButtonElement>('[data-open]'),
+  save: $<HTMLButtonElement>('[data-save]'),
+  saveDialog: $<HTMLDialogElement>('[data-save-dialog]'),
+  smallDialog: $<HTMLDialogElement>('[data-small-dialog]'),
   file: $<HTMLInputElement>('[data-file]'),
   filter: $<HTMLInputElement>('[data-filter]'),
   presets: $<HTMLSelectElement>('[data-presets]'),
@@ -168,6 +181,25 @@ const onion = new OnionView($('[data-onion]'), {
 const timeline = new Timeline($('[data-timeline]'), playback, () =>
   state.selectedConnection && state.tab === 'arrows' ? arrows.times() : store.packetTimes);
 timeline.setTimes(() => store.packetTimes);
+const bookmarks = new BookmarkSet();
+const captureFilter = new CaptureFilterBox($('[data-capture-filter]'), ui.smallDialog, (text) => showMessage(text, 'error'));
+const bookmarkPanel = new BookmarkPanel($('[data-bookmarks]'), bookmarks, {
+  jump: (b) => {
+    if (b.kind === 'packet') { showTab('packets'); void selectPacket(Number(b.target), 'timeline'); }
+    else void selectConnection(b.target);
+  },
+  save: (b, note) => void saveBookmark(b.kind, b.target, note),
+  remove: (b) => void removeBookmark(b),
+  toggleCurrent: () => void toggleBookmark(),
+  label: bookmarkLabel,
+  canBookmark: () => state.selectedPacket !== null || state.selectedConnection !== null,
+});
+bookmarks.onChange(() => {
+  list.setMarked(bookmarks.packetNumbers());
+  connections.setMarked(bookmarks.connectionKeys());
+  if (state.filterText) applyFilter(state.filterText);
+  renderStatus();
+});
 
 // ---------- rendering ----------
 
@@ -178,6 +210,10 @@ function renderStatic(): void {
       title="${escapeHtml(enabled ? t(`modes.${m}`) : t('modes.comingSoon'))}">${escapeHtml(t(`modes.${m}`))}</button>`;
   }).join('');
   ui.open.textContent = t('file.open');
+  ui.save.textContent = t('capture.save');
+  ui.save.title = 'Ctrl+S';
+  captureFilter.retranslate();
+  bookmarkPanel.render();
   ui.refresh.title = t('capture.refresh');
   ui.filter.placeholder = t('filter.placeholder');
   ui.filter.title = t('filter.help');
@@ -240,6 +276,8 @@ function renderControls(): void {
   ui.pause.disabled = !running;
   ui.stop.disabled = !running;
   ui.open.disabled = state.upload !== null;
+  ui.save.disabled = state.upload !== null || (state.session?.packets ?? 0) === 0;
+  captureFilter.setLocked(running && live);
 }
 
 function renderStatus(): void {
@@ -252,6 +290,14 @@ function renderStatus(): void {
     `<span>${escapeHtml(t('status.tracking', { connections: formatNumber(s?.connections ?? 0), events: formatNumber(s?.events ?? 0) }))}</span>`,
     `<span>${escapeHtml(t('status.memory', { mb: formatNumber((s?.managedMemoryBytes ?? 0) / 1048576) }))}</span>`,
   ];
+  if (s?.bufferLimitBytes) {
+    parts.push(`<span title="${escapeHtml(t('status.bufferHelp'))}">${escapeHtml(t('status.buffer', {
+      used: formatNumber(Math.round((s.bufferBytes ?? 0) / 1048576)), limit: formatNumber(Math.round(s.bufferLimitBytes / 1048576)),
+    }))}</span>`);
+  }
+  if (s?.evicted) parts.push(`<span class="warn" title="${escapeHtml(t('status.bufferHelp'))}">${escapeHtml(t('status.evicted', { count: formatNumber(s.evicted) }))}</span>`);
+  if (s?.captureFilter) parts.push(`<span class="mono">${escapeHtml(t('status.captureFilter', { filter: s.captureFilter }))}</span>`);
+  if (bookmarks.size > 0) parts.push(`<span>${escapeHtml(t('status.bookmarks', { count: bookmarks.size }))}</span>`);
   if (store.skippedRows > 0) parts.push(`<span class="warn" title="${escapeHtml(t('status.sampledHelp'))}">${escapeHtml(t('status.sampled', { count: formatNumber(store.skippedRows) }))}</span>`);
   if (s && s.dropped > 0) parts.push(`<span class="warn">${escapeHtml(t('status.dropped', { count: formatNumber(s.dropped) }))}</span>`);
   parts.push('<span class="spacer"></span>');
@@ -340,6 +386,11 @@ function switchSession(id: string | null): void {
   if (state.sessionId !== null) resetForNewSession(id);
   else store.reset(id);
   state.sessionId = id;
+  void loadBookmarks();
+}
+
+async function loadBookmarks(): Promise<void> {
+  try { bookmarks.replace(await api.bookmarks()); } catch { /* no session yet */ }
 }
 
 function resetForNewSession(id: string | null = null): void {
@@ -354,13 +405,18 @@ function resetForNewSession(id: string | null = null): void {
   arrows.setConnection(null, []);
   onion.show(null);
   setExplain(null);
+  bookmarks.replace([]);
 }
 
 async function startLive(): Promise<void> {
   if (!state.selectedInterface) return;
+  if (!(await captureFilter.ensureValid())) {
+    showMessage(t('captureFilter.invalid', { detail: '' }), 'error');
+    return;
+  }
   resetForNewSession();
   try {
-    state.session = await api.startLive(state.selectedInterface);
+    state.session = await api.startLive(state.selectedInterface, captureFilter.value);
     state.sessionId = state.session.id;
   } catch (error) {
     showError(error);
@@ -383,6 +439,7 @@ async function openFile(file: File): Promise<void> {
     showMessage(t('file.done', { name: file.name, count: formatNumber(status.packets) }));
     // The live batches may still be in flight: load the final connection list once.
     store.upsertConnections(await api.connections());
+    await loadBookmarks(); // .pwsession bookmarks and pcapng packet comments (G4)
     if (status.truncated) showMessage(t('file.truncated'), 'error');
   } catch (error) {
     if (error instanceof ApiError && error.status === 499) showMessage(t('file.cancelled'));
@@ -463,14 +520,104 @@ function applyFilter(text: string): void {
   ui.filter.title = t('filter.help');
   state.filter = parsed.empty ? null : parsed.test;
   const test = parsed.test;
-  list.setFilter(parsed.empty ? null : (row) => test(rowTarget(row)));
+  list.setFilter(parsed.empty ? null : (row) => test(rowTarget(row, rowContext(row))));
   renderConnections();
+}
+
+/** Application (A5) and bookmark (G4) of a row, which the row itself doesn't carry. */
+function rowContext(row: PacketRow): { app: string | null; bookmarked: boolean } {
+  return {
+    app: row.conn ? store.connections.get(row.conn)?.app ?? null : null,
+    bookmarked: bookmarks.has('packet', row.n),
+  };
 }
 
 function renderConnections(): void {
   const all = [...store.connections.values()];
   const filter = state.filter;
-  connections.set(filter ? all.filter((c) => filter(connectionTarget(c))) : all);
+  connections.set(filter ? all.filter((c) => filter(connectionTarget(c, bookmarks.has('connection', c.key)))) : all);
+}
+
+// ---------- bookmarks and notes (G4) ----------
+
+function bookmarkLabel(b: Bookmark): string {
+  if (b.kind === 'packet') {
+    const row = list.row(Number(b.target));
+    return `${t('bookmarks.packet', { n: b.target })}${row ? ` · ${row.proto} ${row.info}` : ''}`;
+  }
+  const c = store.connections.get(b.target);
+  return c ? displayName(c) : b.target;
+}
+
+/** B: bookmark the selected packet (else the selected connection), or remove the bookmark. */
+async function toggleBookmark(): Promise<void> {
+  const kind = state.selectedPacket !== null && state.tab !== 'arrows' || state.selectedConnection === null ? 'packet' : 'connection';
+  const target = kind === 'packet' ? state.selectedPacket : state.selectedConnection;
+  if (target === null) return;
+  const existing = bookmarks.get(kind, target);
+  if (existing) {
+    await removeBookmark(existing);
+    showMessage(t('bookmarks.removed'));
+    return;
+  }
+  const created = await saveBookmark(kind, String(target), '');
+  if (created) {
+    showMessage(t('bookmarks.added'));
+    bookmarkPanel.edit(created.id);
+  }
+}
+
+async function saveBookmark(kind: Bookmark['kind'], target: string, note: string): Promise<Bookmark | null> {
+  try {
+    const saved = await api.setBookmark(kind, target, note);
+    bookmarks.upsert(saved);
+    return saved;
+  } catch (error) {
+    showError(error);
+    return null;
+  }
+}
+
+async function removeBookmark(b: Bookmark): Promise<void> {
+  try {
+    await api.removeBookmark(b.id);
+    bookmarks.remove(b.id);
+  } catch (error) {
+    showError(error);
+  }
+}
+
+// ---------- save / export (A3, G4) ----------
+
+function openSave(): void {
+  if (ui.save.disabled) return;
+  const filtered = state.filter ? list.visibleRows() : null;
+  const selected = state.selectedConnection ? store.connections.get(state.selectedConnection) : undefined;
+  openSaveDialog(ui.saveDialog, {
+    packets: state.session?.packets ? state.session.packets - (state.session.evicted ?? 0) : 0,
+    filteredCount: filtered ? filtered.length : null,
+    connectionName: selected ? displayName(selected) : null,
+    bookmarks: bookmarks.size,
+    exportPackets: async (format, scope: ExportScope) => {
+      const body = {
+        format,
+        ranges: scope === 'filtered' && filtered ? toRanges(filtered.map((r) => r.n)) : null,
+        connection: scope === 'connection' ? state.selectedConnection : null,
+      };
+      await run(() => download('/api/export', body, `capture.${format}`));
+    },
+    saveSession: () => run(() => download('/api/session/save', {}, 'capture.pwsession')),
+  });
+}
+
+async function run(work: () => Promise<string>): Promise<void> {
+  try {
+    const name = await work();
+    showMessage(t('save.done', { name }));
+  } catch (error) {
+    showError(error);
+    throw error;
+  }
 }
 
 function syncPlayhead(): void {
@@ -497,6 +644,7 @@ ui.stop.addEventListener('click', async () => {
   renderStatus();
 });
 ui.open.addEventListener('click', () => ui.file.click());
+ui.save.addEventListener('click', () => openSave());
 ui.file.addEventListener('change', () => {
   const file = ui.file.files?.[0];
   ui.file.value = '';
@@ -564,6 +712,8 @@ window.addEventListener('keydown', (e) => {
       break;
     }
     case 'openFile': ui.open.click(); break;
+    case 'save': openSave(); break;
+    case 'bookmark': void toggleBookmark(); break;
     case 'playPause': playback.toggle(); break;
     case 'stepBack': timeline.stepBack(); break;
     case 'stepForward': timeline.stepForward(); break;
@@ -640,6 +790,7 @@ async function boot(): Promise<void> {
     document.title = app.name;
     ui.appName.textContent = app.name;
     onSettingsChanged(settings);
+    captureFilter.set(settings.captureFilter);
   } catch (error) {
     showError(error);
   }
@@ -658,6 +809,7 @@ async function boot(): Promise<void> {
       store.addRows(rows);
       if (rows.length) { playback.extend(rows[0].t); playback.extend(rows[rows.length - 1].t); }
       store.upsertConnections(await api.connections());
+      await loadBookmarks();
     }
     renderControls();
     renderStatus();

@@ -25,11 +25,18 @@ public sealed class NetEventEngine
     private readonly Dictionary<(IPAddress Client, int Port, ushort Id), (DateTimeOffset At, long Packet, string? Name)> _dnsPending = new();
     private readonly Dictionary<(IPAddress From, IPAddress To, int Id, int Seq), (DateTimeOffset At, long Packet)> _echoPending = new();
     private readonly Dictionary<IPAddress, (DateTimeOffset At, long Packet)> _arpPending = new();
+    private readonly IProcessResolver? _processes;
     private long _sequence;
 
-    public NetEventEngine(Guid sessionId, LocalAddressPolicy? local = null, IEnumerable<IStreamAnalyzer>? streamAnalyzers = null)
+    /// <summary>How long we keep retrying to find a connection's process before calling it "Unknown".</summary>
+    private static readonly TimeSpan ProcessLookupWindow = TimeSpan.FromSeconds(5);
+
+    /// <param name="processes">Maps local sockets to applications (A5); null for capture files.</param>
+    public NetEventEngine(Guid sessionId, LocalAddressPolicy? local = null, IEnumerable<IStreamAnalyzer>? streamAnalyzers = null,
+        IProcessResolver? processes = null)
     {
         _sessionId = sessionId;
+        _processes = processes;
         _local = local ?? new LocalAddressPolicy();
         _streamAnalyzers = streamAnalyzers?.ToArray() ?? [];
     }
@@ -109,6 +116,7 @@ public sealed class NetEventEngine
         }
 
         ctx.Connection = c;
+        ResolveProcess(c, now);
         var fromClient = c.IsFromClient(src.Address, src.Port);
         var s = fromClient ? c.ClientFlow : c.ServerFlow;   // sender
         var r = fromClient ? c.ServerFlow : c.ClientFlow;   // receiver
@@ -542,6 +550,7 @@ public sealed class NetEventEngine
         }
 
         ctx.Connection = c;
+        ResolveProcess(c, ctx.Packet.Timestamp);
         var fromClient = c.IsFromClient(src.Address, src.Port);
         Touch(c, ctx.Packet.Timestamp, fromClient, ctx.Packet.Raw.Data.Length);
         c.Domain ??= Names.Lookup(c.Server.Address);
@@ -684,6 +693,25 @@ public sealed class NetEventEngine
 
     // ------------------------------------------------------------------ helpers
 
+    /// <summary>
+    /// A5: asks the resolver which application owns our end of the connection. The socket
+    /// table is polled, so the first packets of a new connection may arrive before the table
+    /// knows it; we retry on later packets for a few seconds, then mark it "Unknown".
+    /// </summary>
+    private void ResolveProcess(Connection c, DateTimeOffset now)
+    {
+        if (c.Process is not null || c.ProcessUnknown) return;
+        if (_processes is null)
+        {
+            c.ProcessUnknown = true;
+            return;
+        }
+
+        var local = _local.IsLocal(c.Client.Address) ? c.Client : _local.IsLocal(c.Server.Address) ? c.Server : null;
+        c.Process = local is null ? null : _processes.Resolve(c.Transport, local);
+        if (c.Process is null && (local is null || now - c.FirstSeen > ProcessLookupWindow)) c.ProcessUnknown = true;
+    }
+
     private static void Touch(Connection c, DateTimeOffset now, bool fromClient, int bytes)
     {
         c.LastSeen = now;
@@ -722,6 +750,7 @@ public sealed class NetEventEngine
             SessionId = _sessionId,
             Timestamp = ctx.Packet.Timestamp,
             Connection = ctx.Connection?.Id,
+            Process = ctx.Connection?.Process,
             Direction = _local.Direction(f.SourceAddress, f.DestinationAddress),
             PacketNumbers = e.PacketNumbers.Count > 0 ? e.PacketNumbers : [ctx.Packet.Number],
             Layers = ctx.Packet.Layers.Select(l => l.ProtocolId).ToArray(),

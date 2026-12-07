@@ -9,6 +9,7 @@
 //   app:chrome                    application (A5; unknown apps never match)
 //   event:retransmission          analysis notes / events: retransmission, fastretransmission,
 //                                 outoforder, dupack, zerowindow, windowupdate, rst, syn, fin, problem
+//   bookmark                      bookmarked packets / connections (G4)
 //   !term   not term              negation
 //   a b   a and b   a && b        all must match
 //   a or b   a || b               either side
@@ -22,6 +23,13 @@ export interface FilterTarget {
   domains: string[];
   app: string | null;
   events: Set<string>;
+  bookmarked?: boolean;
+}
+
+/** What a packet row can't know by itself: its connection's application and the bookmarks. */
+export interface RowContext {
+  app?: string | null;
+  bookmarked?: boolean;
 }
 
 type Predicate = (t: FilterTarget) => boolean;
@@ -43,6 +51,7 @@ export const PRESET_FILTERS = [
   { id: 'tls', filter: 'tls or quic' },
   { id: 'problems', filter: 'event:problem' },
   { id: 'handshakes', filter: 'event:syn' },
+  { id: 'bookmarks', filter: 'bookmark' },
 ] as const;
 
 export function parseFilter(text: string): ParsedFilter {
@@ -81,6 +90,7 @@ function parseTerm(token: string): { ok: true; test: Predicate } | { ok: false; 
   const colon = token.indexOf(':');
   if (colon < 0) {
     if (PROTOCOLS.has(token)) return { ok: true, test: (t) => t.protocols.has(token) };
+    if (token === 'bookmark' || token === 'bookmarked' || token === 'yerisareti') return { ok: true, test: (t) => !!t.bookmarked };
     if (EVENTS.has(token) || EVENT_ALIASES[token]) return parseTerm(`event:${token}`);
     return { ok: false, error: 'filter.errors.unknownWord' };
   }
@@ -121,7 +131,7 @@ function noteEvent(note: string): string {
   return note.split('#')[0].replace(/^tcp\./, '').toLowerCase();
 }
 
-export function rowTarget(row: PacketRow): FilterTarget {
+export function rowTarget(row: PacketRow, context: RowContext = {}): FilterTarget {
   const protocols = new Set<string>([row.proto.toLowerCase()]);
   if (row.flags) protocols.add('tcp');
   else if (UDP_PROTOCOLS.has(row.proto)) protocols.add('udp');
@@ -140,10 +150,13 @@ export function rowTarget(row: PacketRow): FilterTarget {
     if (flag === 'FIN') events.add('fin');
   }
   const ports = [row.srcPort, row.dstPort].filter((p): p is number => typeof p === 'number');
-  return { protocols, addresses: [row.src, row.dst], ports, domains: row.domain ? [row.domain] : [], app: null, events };
+  return {
+    protocols, addresses: [row.src, row.dst], ports, domains: row.domain ? [row.domain] : [],
+    app: context.app ?? null, events, bookmarked: context.bookmarked ?? false,
+  };
 }
 
-export function connectionTarget(c: ConnectionInfo): FilterTarget {
+export function connectionTarget(c: ConnectionInfo, bookmarked = false): FilterTarget {
   const protocols = new Set<string>([c.transport.toLowerCase(), ...c.protocols.map((p) => p.toLowerCase())]);
   protocols.add(c.client.address.includes(':') ? 'ipv6' : 'ipv4');
   const events = new Set<string>();
@@ -160,5 +173,6 @@ export function connectionTarget(c: ConnectionInfo): FilterTarget {
     domains,
     app: c.app ?? null,
     events,
+    bookmarked,
   };
 }

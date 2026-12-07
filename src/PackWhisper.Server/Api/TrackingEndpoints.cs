@@ -61,7 +61,10 @@ public record ConnectionDto(
     double? RttAverageMs,
     string? TlsServerName,
     string? TlsVersion,
-    string? QuicVersion)
+    string? QuicVersion,
+    string? App = null,
+    int? AppPid = null,
+    bool AppUnknown = false)
 {
     public static ConnectionDto From(Connection c)
     {
@@ -71,7 +74,7 @@ public record ConnectionDto(
             c.Domain, c.FirstSeen.ToUnixTimeMilliseconds(), c.LastSeen.ToUnixTimeMilliseconds(), c.Packets, c.BytesFromClient, c.BytesFromServer,
             c.Protocols.ToArray(), tcp?.ClientState.ToString(), tcp?.ServerState.ToString(), tcp?.JoinedMidStream, tcp?.Closed, tcp?.WasReset,
             tcp?.Retransmissions, tcp?.DuplicateAcks, tcp is { Rtt.Count: > 0 } ? tcp.Rtt.Average.TotalMilliseconds : null,
-            c.TlsServerName, c.TlsVersion, c.QuicVersion);
+            c.TlsServerName, c.TlsVersion, c.QuicVersion, c.Process?.Name, c.Process?.ProcessId, c.Process is null && c.ProcessUnknown);
     }
 }
 

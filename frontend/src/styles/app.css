@@ -233,8 +233,6 @@ marker path { fill: currentColor; }
 .explain-card h3 { margin: 2px 0 6px; font-size: 14px; }
 .explain-card p { margin: 4px 0; line-height: 1.45; font-size: 13px; }
 .explain-card .why { color: var(--text); }
-.progress-box { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 8px; }
-.progress-box h3 { font-size: 13px; margin: 4px 0; }
 
 /* G2 timeline */
 .timeline-host { border-top: 1px solid var(--border); background: var(--panel); --tl-bg: var(--panel-2); --tl-bar: color-mix(in srgb, var(--accent) 60%, transparent); --tl-head: var(--text); }
@@ -265,3 +263,44 @@ kbd { font-family: "Cascadia Mono", Consolas, monospace; background: var(--panel
   --c-dns: #a16207;
   --c-tls: #0e7490;
 }
+
+/* ---------- Stage 5: capture filter (A4), apps (A5), bookmarks (G4), save dialog (A3) ---------- */
+.capture-filter { display: flex; gap: 4px; }
+.capture-filter input { width: 210px; font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+.capture-filter select { max-width: 92px; }
+.capture-filter input.active { border-color: var(--c-ack); }
+.capture-filter input.invalid { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, var(--panel-2)); }
+.capture-filter input:disabled { opacity: 0.7; }
+
+img.app-icon { object-fit: contain; padding: 2px; background: transparent; }
+.app-icon.unknown { opacity: 0.6; }
+
+.star { color: #fbbf24; margin-right: 4px; }
+.pl-row.bookmarked { box-shadow: inset 3px 0 0 #fbbf24; }
+.cl-item.bookmarked { box-shadow: inset 3px 0 0 #fbbf24; }
+
+.right-panel [data-bookmarks] { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 10px; }
+.bp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bp-head h2 { margin: 0; }
+.bookmark-panel ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.bp-item { min-width: 0; overflow: hidden; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+.bp-row { display: flex; align-items: center; gap: 4px; }
+.bp-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; font-size: 12.5px; }
+.bp-label:hover { color: var(--accent); }
+.bp-star { color: #fbbf24; }
+.bp-note { margin: 4px 0 0; font-size: 12.5px; white-space: pre-wrap; color: var(--text); }
+.bookmark-panel textarea { box-sizing: border-box; width: 100%; margin-top: 6px; resize: vertical; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px; font: inherit; font-size: 12.5px; }
+.bp-actions { display: flex; gap: 6px; margin-top: 4px; }
+button.small { padding: 2px 8px; font-size: 12px; }
+button.icon.small { width: 22px; height: 22px; padding: 0; }
+
+.save-dialog { display: grid; gap: 12px; max-width: 560px; }
+.save-dialog section { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; }
+.save-dialog h3 { margin: 0; font-size: 14px; }
+.save-dialog fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
+.save-dialog section > button { justify-self: start; }
+.privacy-warning { margin: 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--warn) 14%, var(--panel)); border: 1px solid color-mix(in srgb, var(--warn) 50%, var(--border)); font-size: 13px; }
+.app-picker ul { list-style: none; padding: 0; max-height: 50vh; overflow-y: auto; display: grid; gap: 2px; }
+.app-picker button { width: 100%; text-align: left; display: flex; justify-content: space-between; gap: 12px; }
+.statusbar .mono { font-family: "Cascadia Mono", Consolas, monospace; }
+p.small { font-size: 12px; margin: 0; }

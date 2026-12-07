@@ -24,7 +24,8 @@
     "active": "Trafik var",
     "idle": "Sessiz",
     "noInterfaces": "Yakalama yapılabilecek arayüz bulunamadı.",
-    "promiscuousNote": "Yalnızca bu bilgisayarın kendi trafiği dinlenir (promiscuous mod kapalı)."
+    "promiscuousNote": "Yalnızca bu bilgisayarın kendi trafiği dinlenir (promiscuous mod kapalı).",
+    "save": "Kaydet"
   },
   "kinds": {
     "ethernet": "Ethernet",
@@ -80,7 +81,12 @@
     "disconnected": "Bağlantı koptu, yeniden deneniyor…",
     "tracking": "{connections} bağlantı · {events} olay",
     "sampled": "{count} satır örneklendi",
-    "sampledHelp": "Yoğun trafikte arayüz akıcı kalsın diye bazı sıradan paketler listede gösterilmedi. Hepsi bellekte duruyor. El sıkışma, RST ve sorunlu paketler asla atlanmaz."
+    "sampledHelp": "Yoğun trafikte arayüz akıcı kalsın diye bazı sıradan paketler listede gösterilmedi. Hepsi bellekte duruyor. El sıkışma, RST ve sorunlu paketler asla atlanmaz.",
+    "buffer": "Tampon: {used} / {limit} MB",
+    "bufferHelp": "Halka tampon: sınıra ulaşınca en eski paketler bellekten atılır. Sınırı Ayarlar → Yakalama bölümünden değiştirebilirsin.",
+    "evicted": "En eski {count} paket atıldı",
+    "captureFilter": "Yakalama filtresi: {filter}",
+    "bookmarks": "★ {count}"
   },
   "npcap": {
     "notInstalled": {
@@ -118,7 +124,11 @@
     "saved": "Ayarlar kaydedildi.",
     "profile": "Profil: {name}",
     "plugins": "Eklentiler",
-    "pluginBuiltin": "yerleşik"
+    "pluginBuiltin": "yerleşik",
+    "capture": "Yakalama",
+    "ringBuffer": "Bellek sınırı (MB)",
+    "ringBufferHelp": "Sınıra ulaşınca en eski paketler atılır (halka tampon). Uzun kayıtlarda bilgisayarın yavaşlamaz.",
+    "ringBufferPackets": "En fazla paket (0 = sınırsız)"
   },
   "errors": {
     "generic": "Beklenmeyen bir hata oluştu.",
@@ -138,7 +148,9 @@
       "loadfailed": "Npcap yüklenemedi."
     },
     "session": {
-      "failed": "Oturum hata ile bitti: {detail}"
+      "failed": "Oturum hata ile bitti: {detail}",
+      "invalidFile": "Bu bir PackWhisper oturum dosyası değil ya da bozuk.",
+      "tooNew": "Bu oturum dosyası PackWhisper'ın daha yeni bir sürümüyle kaydedilmiş. Güncelleyip tekrar dene."
     },
     "packet": {
       "notFound": "Paket bellekte yok."
@@ -146,6 +158,14 @@
     "system": {
       "restartFailed": "Yönetici olarak yeniden başlatılamadı.",
       "urlNotAllowed": "Bu adres açılamaz."
+    },
+    "export": {
+      "nothing": "Dışa aktarılacak paket yok.",
+      "mixedLinkTypes": "Bu paketler farklı bağlantı katmanlarından geliyor; pcap tek tür tutabilir. pcapng seç."
+    },
+    "filter": {
+      "invalid": "Geçersiz yakalama filtresi: {detail}",
+      "appNoPorts": "Bu uygulamanın şu an açık portu yok."
     }
   },
   "desktop": {
@@ -504,7 +524,7 @@
     "map": "Harita",
     "graph": "Ağ grafiği",
     "analyses": "Analizler",
-    "later": "Bu görünüm Aşama {stage}'da geliyor."
+    "later": "Bu görünüm sonraki bir aşamada geliyor (Aşama {stage})."
   },
   "filter": {
     "placeholder": "Filtre: dns · port:443 · host:google.com · event:retransmission",
@@ -517,7 +537,8 @@
       "tls": "Şifreli (TLS/QUIC)",
       "problems": "Sorunlar",
       "handshakes": "El sıkışmalar",
-      "title": "Hazır filtreler"
+      "title": "Hazır filtreler",
+      "bookmarks": "Yer işaretleri"
     },
     "errors": {
       "dangling": "Eksik ifade: '{token}' sonrasında bir koşul bekleniyordu.",
@@ -552,7 +573,9 @@
     "zoomIn": "Ok diyagramını yakınlaştır",
     "zoomOut": "Ok diyagramını uzaklaştır",
     "toggleTheme": "Tema değiştir (koyu / açık / sistem)",
-    "help": "Bu listeyi göster"
+    "help": "Bu listeyi göster",
+    "save": "Kaydet / dışa aktar",
+    "bookmark": "Seçili pakete (yoksa bağlantıya) yer işareti koy / kaldır"
   },
   "connections": {
     "title": "Bağlantılar",
@@ -643,9 +666,7 @@
     "title": "Bu ne demek?",
     "empty": "Bir paket, alan, ok veya bağlantı seç; burada sade bir açıklaması çıkar.",
     "why": "Neden önemli?",
-    "kurose": "Kurose & Ross §{section}",
-    "progressTitle": "Görev ve ders ilerlemesi",
-    "progressSoon": "Dersler, görevler ve rozetler Aşama 11–12'de burada görünecek."
+    "kurose": "Kurose & Ross §{section}"
   },
   "timeline": {
     "stepBack": "Bir adım geri (←)",
@@ -654,5 +675,58 @@
     "pause": "Duraklat (Boşluk)",
     "speed": "Oynatma hızı",
     "live": "Canlıya dön"
+  },
+  "captureFilter": {
+    "placeholder": "Yakalama filtresi (BPF)",
+    "help": "Yakalama filtresi sürücüde çalışır: eşleşmeyen paketler hiç yakalanmaz. Örnekler: \"port 53\", \"tcp port 443\", \"host 192.168.1.1\", \"not arp\". Yakalama sürerken değiştirilemez.",
+    "presets": "Hazır",
+    "preset": {
+      "dns": "Sadece DNS",
+      "web": "Sadece web",
+      "icmp": "Sadece ping (ICMP)",
+      "lan": "ARP ve DHCP",
+      "noWeb": "Web hariç",
+      "app": "Sadece bu uygulama…"
+    },
+    "invalid": "Geçersiz yakalama filtresi: {detail}",
+    "appTitle": "Sadece bu uygulama",
+    "appHelp": "Uygulamanın şu an kullandığı portlardan bir filtre yazılır. Uygulama sonradan yeni bir bağlantı açarsa o bağlantı yeni bir port kullanır ve yakalanmaz; o durumda filtreyi yeniden seç.",
+    "appNone": "Açık bağlantısı olan uygulama bulunamadı.",
+    "appPorts": "{tcp} TCP · {udp} UDP port"
+  },
+  "bookmarks": {
+    "title": "Yer işaretleri",
+    "add": "★ İşaretle",
+    "empty": "Bir paket veya bağlantı seçip B tuşuna bas; buraya not da ekleyebilirsin. Yer işaretleri oturum dosyasıyla (.pwsession) birlikte kaydedilir.",
+    "jump": "Git",
+    "editNote": "Not yaz",
+    "remove": "Kaldır",
+    "notePlaceholder": "Not (Ctrl+Enter ile kaydet)",
+    "save": "Kaydet",
+    "cancel": "Vazgeç",
+    "packet": "Paket #{n}",
+    "added": "Yer işareti eklendi",
+    "removed": "Yer işareti kaldırıldı"
+  },
+  "save": {
+    "title": "Kaydet",
+    "warning": "Bu dosya trafiğinin tam içeriğini içerir (ziyaret ettiğin adresler, şifresiz sayfalar, çerezler olabilir). Paylaşmadan önce anonimleştirmeyi kullanmayı düşün (Aşama 13).",
+    "sessionTitle": "Oturumu kaydet (.pwsession)",
+    "sessionHelp": "Bellekteki tüm paketler, {bookmarks} yer işareti ve notlar tek dosyada. PackWhisper ile tekrar açınca kaldığın yerden devam edersin.",
+    "sessionButton": "Oturumu kaydet",
+    "exportTitle": "Paketleri dışa aktar (Wireshark)",
+    "scope": {
+      "all": "Bellekteki tüm paketler ({count})",
+      "filtered": "Görüntüleme filtresine uyanlar ({count})",
+      "filteredNone": "Görüntüleme filtresine uyanlar (filtre yok)",
+      "connection": "Seçili bağlantı: {name}",
+      "connectionNone": "Seçili bağlantı (seçili değil)"
+    },
+    "format": "Biçim",
+    "pcapng": "önerilen; notlar paket yorumu olarak yazılır",
+    "pcap": "eski araçlar için; not içermez",
+    "exportButton": "Dışa aktar",
+    "working": "Hazırlanıyor…",
+    "done": "{name} kaydedildi"
   }
 }

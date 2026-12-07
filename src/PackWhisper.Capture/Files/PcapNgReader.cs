@@ -152,8 +152,30 @@ internal sealed class PcapNgReader : ICaptureFileReader
             throw new CaptureFileException(CaptureFileException.Corrupt, "Enhanced packet length exceeds block.");
         }
 
+        // Options after the padded packet data: opt_comment (1) holds a packet comment (P11).
+        var comment = ReadComment(body[(20 + ((captured + 3) & ~3))..]);
         return new RawPacket(StreamExtensions.FromUnixUnits(timestamp, iface.UnitsPerSecond), iface.LinkType,
-            body.Slice(20, captured).ToArray(), original, iface.Name);
+            body.Slice(20, captured).ToArray(), original, iface.Name) { Comment = comment };
+    }
+
+    private string? ReadComment(ReadOnlySpan<byte> options)
+    {
+        List<string>? comments = null;
+        var i = 0;
+        while (i + 4 <= options.Length)
+        {
+            var code = _endian.U16(options[i..]);
+            var length = _endian.U16(options[(i + 2)..]);
+            if (code == 0 || i + 4 + length > options.Length) break;
+            if (code == 1 && length > 0)
+            {
+                (comments ??= new()).Add(System.Text.Encoding.UTF8.GetString(options.Slice(i + 4, length)).TrimEnd('\0'));
+            }
+
+            i += 4 + ((length + 3) & ~3);
+        }
+
+        return comments is null ? null : string.Join("\n", comments);
     }
 
     private RawPacket ParseSimplePacket(ReadOnlySpan<byte> body)

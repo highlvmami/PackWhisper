@@ -25,12 +25,21 @@ public sealed class CaptureSession : IAsyncDisposable
     private long _droppedWhilePaused;
 
     /// <param name="tracking">Creates the connection tracker for this session; null = packets only (no NetEvents).</param>
-    public CaptureSession(IPacketSource source, DissectionPipeline pipeline, Func<Guid, NetEventEngine>? tracking = null)
+    /// <param name="limits">Ring buffer limits (A6); null = unlimited.</param>
+    public CaptureSession(IPacketSource source, DissectionPipeline pipeline, Func<Guid, NetEventEngine>? tracking = null,
+        RingBufferLimits? limits = null)
     {
         Source = source;
         _pipeline = pipeline;
         Tracker = tracking?.Invoke(Id);
+        Packets = new PacketStore(limits);
     }
+
+    /// <summary>Info of the <c>.pwsession</c> this session was opened from (G4); null otherwise. Typed by the Capture layer.</summary>
+    public object? SessionFile { get; set; }
+
+    /// <summary>Bookmarks and notes of this session (G4).</summary>
+    public BookmarkStore Bookmarks { get; } = new();
 
     /// <summary>Connection tracking and event production (B1–B10). Null when tracking is off.</summary>
     public NetEventEngine? Tracker { get; }
@@ -43,7 +52,7 @@ public sealed class CaptureSession : IAsyncDisposable
 
     public Guid Id { get; } = Guid.NewGuid();
     public IPacketSource Source { get; }
-    public PacketStore Packets { get; } = new();
+    public PacketStore Packets { get; }
     public SessionState State { get; private set; } = SessionState.Created;
     public DateTimeOffset StartedAt { get; private set; }
     public Exception? Error { get; private set; }
@@ -123,9 +132,22 @@ public sealed class CaptureSession : IAsyncDisposable
                 }
 
                 var info = _pipeline.Decode(raw, _nextNumber++);
+                if (!string.IsNullOrWhiteSpace(raw.Comment))
+                {
+                    // pcapng packet comments (Wireshark, or our own export: P11) become notes (G4).
+                    Bookmarks.Set(BookmarkTarget.Packet, info.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), raw.Comment, raw.Timestamp);
+                }
+
                 // Tracking runs before listeners see the packet, so its notes (retransmission ...) are in the row.
                 var events = Tracker?.Process(info);
+                var evictedBefore = Packets.Evicted;
                 Packets.Add(info);
+                if (Packets.Evicted != evictedBefore && Packets.FirstNumber is { } first)
+                {
+                    // A6: events that only point at dropped packets go with them.
+                    Events.EvictBefore(first);
+                }
+
                 PacketDecoded?.Invoke(this, info);
                 if (events is { Count: > 0 })
                 {

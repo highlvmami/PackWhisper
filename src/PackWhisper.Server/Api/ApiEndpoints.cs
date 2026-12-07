@@ -70,9 +70,10 @@ public static class ApiEndpoints
         {
             try
             {
-                await sessions.StartLiveAsync(request.InterfaceId);
                 var current = await settings.LoadAsync();
-                await settings.SaveAsync(current with { LastInterfaceId = request.InterfaceId });
+                var filter = string.IsNullOrWhiteSpace(request.Filter) ? null : request.Filter.Trim();
+                await sessions.StartLiveAsync(request.InterfaceId, filter, Limits(current));
+                await settings.SaveAsync(current with { LastInterfaceId = request.InterfaceId, CaptureFilter = filter });
                 return Results.Ok(sessions.GetStatus());
             }
             catch (NpcapUnavailableException ex)
@@ -82,6 +83,10 @@ public static class ApiEndpoints
             catch (ArgumentException)
             {
                 return Results.NotFound(new ApiError("errors.capture.interfaceNotFound"));
+            }
+            catch (SharpPcap.PcapException ex) when (!string.IsNullOrWhiteSpace(request.Filter) && ex.Message.Contains("filter", StringComparison.OrdinalIgnoreCase))
+            {
+                return Results.BadRequest(new ApiError("errors.filter.invalid", ex.Message));
             }
             catch (SharpPcap.PcapException ex)
             {
@@ -95,14 +100,15 @@ public static class ApiEndpoints
 
         // The file is streamed in the request body and parsed on the fly: nothing is written to disk.
         // Progress arrives over SignalR; aborting the request cancels the import.
-        api.MapPost("/capture/file", async (HttpContext http, SessionManager sessions, string? name) =>
+        api.MapPost("/capture/file", async (HttpContext http, SessionManager sessions, ISettingsStore settings, string? name) =>
         {
             var sizeFeature = http.Features.Get<IHttpMaxRequestBodySizeFeature>();
             if (sizeFeature is { IsReadOnly: false }) sizeFeature.MaxRequestBodySize = null; // capture files can be large
             try
             {
+                var limits = Limits(await settings.LoadAsync());
                 var session = await sessions.OpenFileAsync(http.Request.Body, SafeFileName(name),
-                    http.Request.ContentLength, http.RequestAborted);
+                    http.Request.ContentLength, http.RequestAborted, limits);
                 var status = sessions.GetStatus();
                 return session.Error is CaptureFileException cfe
                     ? Results.UnprocessableEntity(new ApiError(cfe.Code, cfe.Message))
@@ -111,6 +117,10 @@ public static class ApiEndpoints
             catch (OperationCanceledException)
             {
                 return Results.StatusCode(499);
+            }
+            catch (CaptureFileException ex)
+            {
+                return Results.UnprocessableEntity(new ApiError(ex.Code, ex.Message));
             }
         });
 
@@ -131,12 +141,14 @@ public static class ApiEndpoints
 
         // ---- Settings (O4) & plugins (O1) ----
         api.MapTrackingApi();
+        api.MapCaptureToolsApi();
 
         api.MapGet("/settings", async (ISettingsStore store) => Results.Ok(await store.LoadAsync()));
-        api.MapPut("/settings", async (AppSettings settings, ISettingsStore store) =>
+        api.MapPut("/settings", async (AppSettings settings, ISettingsStore store, SessionManager sessions) =>
         {
             var normalized = settings.Normalize();
             await store.SaveAsync(normalized);
+            sessions.Current?.Packets.SetLimits(Limits(normalized)); // A6: applies to the running session too
             return Results.Ok(normalized);
         });
         api.MapPost("/settings/reset", async (ISettingsStore store) => Results.Ok(await store.ResetAsync()));
@@ -164,6 +176,9 @@ public static class ApiEndpoints
     private static IResult NpcapError(NpcapStatus status) =>
         Results.Json(new { code = "errors.npcap." + status.State.ToString().ToLowerInvariant(), npcap = status },
             statusCode: StatusCodes.Status409Conflict);
+
+    private static PackWhisper.Core.Sessions.RingBufferLimits Limits(AppSettings settings) =>
+        PackWhisper.Core.Sessions.RingBufferLimits.FromMegabytes(settings.RingBufferMegabytes, settings.RingBufferPackets);
 
     private static string SafeFileName(string? name)
     {
