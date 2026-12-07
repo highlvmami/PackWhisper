@@ -3,6 +3,9 @@
 import type {
   ApiErrorBody, AppInfo, AppSettings, AppSocketsInfo, Bookmark, CaptureFilterCheck, CaptureFilterPreset, ConnectionInfo, NetEventDto, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, PluginEntry, SessionStatus, UpdateStatus,
 } from './types';
+import type { ThroughputData } from './chartData';
+import type { ProtocolShare } from './views/chartsView';
+import type { GeoMapData } from './views/mapView';
 
 export class ApiError extends Error {
   constructor(public readonly status: number, public readonly body: ApiErrorBody) {
@@ -40,6 +43,10 @@ export const api = {
   // P10: values of protocol fields (e.g. ip.ttl) for the given packets.
   fields: (numbers: readonly number[], keys: readonly string[]) =>
     request<Record<string, Record<string, string>>>('GET', `/api/packets/fields?numbers=${numbers.join(',')}&keys=${keys.map(encodeURIComponent).join(',')}`),
+  // Stage 7 charts and map.
+  throughput: (connection: string | null) => request<ThroughputData>('GET', `/api/charts/throughput${connection ? `?connection=${encodeURIComponent(connection)}` : ''}`),
+  protocols: () => request<ProtocolShare[]>('GET', '/api/charts/protocols'),
+  geoMap: () => request<GeoMapData>('GET', '/api/geo/map'),
   // P16: open a capture by path (recent files, command line, native picker).
   openPath: (path: string) => request<SessionStatus>('POST', '/api/capture/open-path', { path }),
   pickFile: () => request<{ path: string } | undefined>('POST', '/api/system/pick-file'),

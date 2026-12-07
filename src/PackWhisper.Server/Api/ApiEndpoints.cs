@@ -145,6 +145,7 @@ public static class ApiEndpoints
         api.MapTrackingApi();
         api.MapCaptureToolsApi();
         api.MapWorkspaceApi();
+        api.MapChartsApi();
 
         api.MapGet("/settings", async (ISettingsStore store) => Results.Ok(await store.LoadAsync()));
         api.MapPut("/settings", async (AppSettings settings, ISettingsStore store, SessionManager sessions) =>

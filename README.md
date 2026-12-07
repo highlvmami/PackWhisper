@@ -27,8 +27,8 @@ her alanın ne işe yaradığını da sade bir Türkçeyle görürsün. Paket i�
 telemetri yoktur, her şey kendi bilgisayarında kalır.
 
 > [!NOTE]
-> Proje 14 aşamada geliştiriliyor, şu an 6. aşama tamamlandı.
-> Sıradaki aşama grafikler ve harita. Ayrıntılar [yol haritasında](#yol-haritası).
+> Proje 14 aşamada geliştiriliyor, şu an 7. aşama tamamlandı.
+> Sıradaki aşama analizler. Ayrıntılar [yol haritasında](#yol-haritası).
 
 ## Özellikler
 
@@ -38,6 +38,9 @@ telemetri yoktur, her şey kendi bilgisayarında kalır.
 - Bir paketin katmanları (Ethernet, IP, TCP, HTTP) iç içe kutular olarak gösterilir. Bir alana tıklayınca hex görünümünde ilgili baytlar vurgulanır, bir bayta tıklayınca da ait olduğu alan seçilir.
 - "Bu ne demek?" paneli seçili paketin, alanın ya da bağlantının ne olduğunu, neden önemli olduğunu ve Kurose & Ross'ta hangi bölümde anlatıldığını yazar.
 - Yakalamayı 0,25x ile 2x arasında yeniden oynatabilir, adım adım ilerleyebilir, paket yoğunluğu çizelgesinde istediğin ana gidebilirsin.
+- Seq/ACK grafiği (tcptrace tarzı) SACK bloklarını ve yeniden gönderimleri gösterir. Hız grafiği yön ve uygulamaya göre, protokol dağılımı halka grafikle çizilir. Kayan pencere görünümü gönderilmiş, yoldaki ve gönderilebilir baytları gösterir (pencere ölçeği uygulanmadığı için tahmindir).
+- Dünya haritası bağlantıların ülkelerini gösterir. Konum verisi bilgisayarında durur ve özel adresler hiç konumlandırılmaz. Bir de bilgisayar, uygulamalar ve sunuculardan oluşan bağlantı ağı grafiği var.
+- Grafikler ve ok diyagramı PNG, SVG ya da GIF olarak dışa aktarılır. Yavaş bilgisayarlar için performans modu animasyonları ve çizim yükünü azaltır.
 
 ### Yakalama ve analiz
 
@@ -121,8 +124,8 @@ dotnet run --project src/PackWhisper.Desktop
 **Testler:**
 
 ```powershell
-dotnet test                   # 212 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
-cd frontend; npm test         # 61 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
+dotnet test                   # 230 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
+cd frontend; npm test         # 69 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
 ```
 
 Test dosyaları (`tests/fixtures`) belgeleme için ayrılmış adres aralıklarını kullanır ve betikle üretilir (`python scripts/fixtures/make_fixtures.py`); kişisel veri içermez.
@@ -178,8 +181,8 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma:
 | 4 | Ana arayüz ve temel görselleştirme | C1, C2, C9, G1–G3, G6, E1, H1 | Tamam |
 | 5 | Yakalama ileri özellikleri | A3–A6, G4, P11 | Tamam |
 | 6 | Profesyonel arayüz | P9, P10, P12–P17 | Tamam |
-| 7 | Grafikler ve harita | C3–C8, G5, H6 | Sırada |
-| 8 | Analizler | F1–F5, N1–N5, P5–P8 | |
+| 7 | Grafikler ve harita | C3–C8, G5, H6 | Tamam |
+| 8 | Analizler | F1–F5, N1–N5, P5–P8 | Sırada |
 | 9 | Laboratuvar I | D1–D7 | |
 | 10 | Laboratuvar II | K1–K6 | |
 | 11 | Ağ araçları | J1–J6 | |

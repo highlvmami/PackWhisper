@@ -106,6 +106,10 @@ jobs:
           & $signtool.FullName sign /f $pfx /p $env:SIGNING_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $files
           Remove-Item $pfx
 
+      - name: GeoIP data
+        shell: pwsh
+        run: python scripts/geoip/build_geoip.py --out artifacts/layout/content/geoip
+
       - name: Previous manifest
         shell: pwsh
         run: gh release download --repo ${{ github.repository }} --pattern manifest.json --dir artifacts/previous 2>$null; exit 0

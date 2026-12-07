@@ -69,6 +69,9 @@ public sealed record AppSettings
     /// <summary>Colour packet rows by the rules above.</summary>
     public bool ColorRows { get; init; } = true;
 
+    /// <summary>H6 — "auto" (turn on when the UI struggles), "on" or "off".</summary>
+    public string PerformanceMode { get; init; } = "auto";
+
     public LayoutSetting Layout { get; init; } = new();
 
     /// <summary>UI zoom (P17): 1 = 100 %.</summary>
@@ -100,6 +103,7 @@ public sealed record AppSettings
         DisabledPlugins = DisabledPlugins ?? Array.Empty<string>(),
         RingBufferMegabytes = PackWhisper.Core.Compat.NetCompat.Clamp(RingBufferMegabytes, 50, 32_000),
         RingBufferPackets = PackWhisper.Core.Compat.NetCompat.Clamp(RingBufferPackets, 0, 100_000_000),
+        PerformanceMode = PerformanceMode is "on" or "off" ? PerformanceMode : "auto",
         CaptureFilter = string.IsNullOrWhiteSpace(CaptureFilter) ? null : CaptureFilter!.Trim(),
         PacketColumns = PacketColumns is { Count: > 0 } columns
             ? columns.Where(c => !string.IsNullOrWhiteSpace(c.Id)).Take(40)

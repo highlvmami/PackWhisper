@@ -30,6 +30,12 @@ export async function openSettingsDialog(
           ${(['dark', 'light', 'system'] as const).map((m) => `<option value="${m}">${escapeHtml(t(`settings.themes.${m}`))}</option>`).join('')}
         </select>
       </label>
+      <label>${escapeHtml(t('perf.mode'))}
+        <select name="performanceMode">
+          ${(['auto', 'on', 'off'] as const).map((m) => `<option value="${m}">${escapeHtml(t(`perf.${m}`))}</option>`).join('')}
+        </select>
+      </label>
+      <p class="muted small">${escapeHtml(t('perf.help'))}</p>
       <label class="check"><input type="checkbox" name="openInBrowser" /> ${escapeHtml(t('settings.openInBrowser'))}</label>
       <h3>${escapeHtml(t('settings.capture'))}</h3>
       <label>${escapeHtml(t('settings.ringBuffer'))}
@@ -69,6 +75,7 @@ export async function openSettingsDialog(
   const fill = (s: AppSettings) => {
     (form.elements.namedItem('language') as HTMLSelectElement).value = s.language;
     (form.elements.namedItem('theme') as HTMLSelectElement).value = s.theme;
+    (form.elements.namedItem('performanceMode') as HTMLSelectElement).value = s.performanceMode ?? 'auto';
     (form.elements.namedItem('openInBrowser') as HTMLInputElement).checked = s.openInBrowser;
     (form.elements.namedItem('autoUpdateCheck') as HTMLInputElement).checked = s.autoUpdateCheck;
     (form.elements.namedItem('updateChannel') as HTMLSelectElement).value = s.updateChannel;
@@ -109,6 +116,7 @@ export async function openSettingsDialog(
       ...current,
       language: (form.elements.namedItem('language') as HTMLSelectElement).value,
       theme: (form.elements.namedItem('theme') as HTMLSelectElement).value as AppSettings['theme'],
+      performanceMode: (form.elements.namedItem('performanceMode') as HTMLSelectElement).value as AppSettings['performanceMode'],
       openInBrowser: (form.elements.namedItem('openInBrowser') as HTMLInputElement).checked,
       autoUpdateCheck: (form.elements.namedItem('autoUpdateCheck') as HTMLInputElement).checked,
       updateChannel: (form.elements.namedItem('updateChannel') as HTMLSelectElement).value as AppSettings['updateChannel'],

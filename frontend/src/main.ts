@@ -41,6 +41,13 @@ import { allFields, fieldId } from './onion';
 import { DEFAULT_COLUMNS, type ColumnSetting } from './columns';
 import { applyLayout, clampLayout, DEFAULT_LAYOUT, makeSplitter, type Layout } from './layout';
 import { icon } from './icons';
+import { ChartsView } from './views/chartsView';
+import { MapView } from './views/mapView';
+import { GraphView } from './views/graphView';
+import { buildGraph } from './graph';
+import { FrameMonitor, isReduced, perfSettings } from './perf';
+import { makeGif, safeFileName, saveBlob, savePng, saveSvg } from './exportImage';
+import { theme } from './views/chartKit';
 import type { AppInfo, AppSettings, Bookmark, RecentFile, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, SessionStatus, UpdateStatus } from './types';
 
 interface State {
@@ -68,8 +75,8 @@ interface State {
 
 const TABS = ['packets', 'arrows', 'onion', 'charts', 'map', 'graph', 'analyses'] as const;
 type Tab = (typeof TABS)[number];
-/** Tabs whose content arrives in later stages (C3–C8 in stage 7, F/N in stage 8). */
-const LATER: Partial<Record<Tab, string>> = { charts: '7', map: '7', graph: '7', analyses: '8' };
+/** Tabs whose content arrives in later stages (F/N in stage 8). */
+const LATER: Partial<Record<Tab, string>> = { analyses: '8' };
 
 const state: State = {
   app: null,
@@ -134,9 +141,9 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         <div class="start-host" data-start-screen hidden></div>
         <section class="tab-page" data-page="arrows" data-arrows hidden></section>
         <section class="tab-page" data-page="onion" data-onion hidden></section>
-        <section class="tab-page later" data-page="charts" hidden></section>
-        <section class="tab-page later" data-page="map" hidden></section>
-        <section class="tab-page later" data-page="graph" hidden></section>
+        <section class="tab-page" data-page="charts" data-charts hidden></section>
+        <section class="tab-page" data-page="map" data-map hidden></section>
+        <section class="tab-page" data-page="graph" data-graph hidden></section>
         <section class="tab-page later" data-page="analyses" hidden></section>
       </div>
     </section>
@@ -212,6 +219,20 @@ const onion = new OnionView($('[data-onion]'), {
 const timeline = new Timeline($('[data-timeline]'), playback, () =>
   state.selectedConnection && state.tab === 'arrows' ? arrows.times() : store.packetTimes);
 timeline.setTimes(() => store.packetTimes);
+const charts = new ChartsView($('[data-charts]'), {
+  connection: () => (state.selectedConnection ? store.connections.get(state.selectedConnection) ?? null : null),
+  events: (key) => store.events.get(key) ?? [],
+  throughput: (connection) => api.throughput(connection),
+  protocols: () => api.protocols(),
+  fields: (numbers, keys) => api.fields(numbers, keys),
+  playhead: () => (playback.following ? null : playback.position),
+});
+const worldMap = new MapView($('[data-map]'), () => api.geoMap());
+const networkGraph = new GraphView($('[data-graph]'), () => buildGraph([...store.connections.values()], {
+  selfLabel: t('graph.self'), unknownApp: t('graph.unknownApp'), maxServers: perfSettings(perfReduced).maxGraphServers,
+}));
+let perfReduced = false;
+let perfAuto = false;
 const bookmarks = new BookmarkSet();
 const captureFilter = new CaptureFilterBox($('[data-capture-filter]'), ui.smallDialog, (text) => showMessage(text, 'error'));
 const bookmarkPanel = new BookmarkPanel($('[data-bookmarks]'), bookmarks, {
@@ -373,6 +394,10 @@ function registerCommands(): void {
     { id: 'columns', label: 'cmd.columns', icon: 'columns', run: () => openColumnDialog(ui.tools, columnSettings, (cols) => { columnSettings = cols; list.setColumns(cols); void persist({ packetColumns: cols }); }), keywords: 'sütun column alan field' },
     { id: 'coloring', label: 'cmd.coloring', icon: 'palette', run: () => openColoringDialog(ui.tools, state.settings?.coloringRules ?? DEFAULT_RULES, state.settings?.colorRows !== false, (r, on) => { void persist({ coloringRules: r, colorRows: on }); rules = compileRules(r); list.refresh(); }), keywords: 'renk color kural rules' },
     { id: 'colorRows', label: 'cmd.colorRows', icon: 'palette', run: () => { const on = state.settings?.colorRows === false; void persist({ colorRows: on }); list.refresh(); showMessage(t(on ? 'view.colorsOn' : 'view.colorsOff')); }, checked: () => state.settings?.colorRows !== false },
+    { id: 'exportPng', label: 'charts.exportPng', icon: 'export', run: () => void exportVisual('png'), enabled: () => currentVisual() !== null },
+    { id: 'exportSvg', label: 'charts.exportSvg', icon: 'export', run: () => void exportVisual('svg'), enabled: () => currentVisual() !== null },
+    { id: 'exportGif', label: 'charts.exportGif', icon: 'export', run: () => void exportArrowGif(), enabled: () => state.tab === 'arrows' && state.selectedConnection !== null && arrows.times().length > 1 },
+    { id: 'performance', label: 'perf.toggle', icon: 'timeline', keywords: 'performans performance yavaş slow animasyon', run: () => void setPerformanceMode(perfReduced ? 'off' : 'on'), checked: () => perfReduced },
     { id: 'followStream', label: 'cmd.followStream', run: () => undefined, enabled: () => false },
     { id: 'whatsNew', label: 'cmd.whatsNew', icon: 'info', run: () => state.update && renderUpdateDialog(ui.updateDialog, state.update), enabled: () => state.update !== null },
   );
@@ -420,17 +445,118 @@ async function refreshRecent(): Promise<void> {
   } catch { /* the list is a convenience */ }
 }
 
+// ----- visual export (G5) -----
+interface Visual { svg: () => SVGSVGElement | null; name: string }
+
+/** The picture of the tab in front of the user: an arrow diagram, a chart, the map or the graph. */
+function currentVisual(): Visual | null {
+  const c = state.selectedConnection ? store.connections.get(state.selectedConnection) : undefined;
+  switch (state.tab) {
+    case 'arrows': return c ? { svg: () => arrows.exportSvg(), name: `arrows-${displayName(c)}` } : null;
+    case 'charts': return charts.svg() ? { svg: () => charts.svg(), name: charts.exportName() } : null;
+    case 'map': return worldMap.svg() ? { svg: () => worldMap.svg(), name: worldMap.exportName() } : null;
+    case 'graph': return networkGraph.svg() ? { svg: () => networkGraph.svg(), name: networkGraph.exportName() } : null;
+    default: return null;
+  }
+}
+
+async function exportVisual(kind: 'png' | 'svg'): Promise<void> {
+  const visual = currentVisual();
+  const svg = visual?.svg();
+  if (!visual || !svg) { showMessage(t('charts.exportNothing'), 'error'); return; }
+  const name = safeFileName(visual.name, kind);
+  try {
+    if (kind === 'png') await savePng(svg, name, theme().bg);
+    else saveSvg(svg, name, theme().bg);
+    showMessage(t('charts.exportDone', { name }));
+  } catch { showMessage(t('errors.generic'), 'error'); }
+}
+
+let gifJob: { cancelled: boolean } | null = null;
+
+/** G5: the arrow diagram as an animated GIF: one frame per step through the connection's packets. */
+async function exportArrowGif(): Promise<void> {
+  const c = state.selectedConnection ? store.connections.get(state.selectedConnection) : undefined;
+  if (!c || gifJob) return;
+  const times = arrows.times();
+  if (times.length < 2) { showMessage(t('charts.exportNothing'), 'error'); return; }
+  const step = Math.max(1, Math.ceil(times.length / 40));
+  const positions = times.filter((_, i) => i % step === 0 || i === times.length - 1);
+  const job = { cancelled: false };
+  gifJob = job;
+  const saved = { position: playback.position, following: playback.following };
+  try {
+    const blob = await makeGif({
+      positions, background: theme().bg, width: 900,
+      frame: async (position) => {
+        arrows.setPlayhead(position, false);
+        await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+        return arrows.exportSvg();
+      },
+      progress: (fraction) => {
+        showMessage(t('charts.gifBusy', { percent: Math.round(fraction * 100) }));
+        return !job.cancelled;
+      },
+    });
+    if (blob) {
+      const name = safeFileName(`arrows-${displayName(c)}`, 'gif');
+      saveBlob(blob, name);
+      showMessage(t('charts.exportDone', { name }));
+    }
+  } catch {
+    showMessage(t('errors.generic'), 'error');
+  } finally {
+    gifJob = null;
+    arrows.setPlayhead(saved.position, saved.following);
+  }
+}
+
+// ----- performance mode (H6) -----
+const frameMonitor = new FrameMonitor(() => {
+  if ((state.settings?.performanceMode ?? 'auto') !== 'auto' || perfReduced) return;
+  perfAuto = true;
+  applyPerformance();
+  showMessage(t('perf.autoOn'));
+});
+
+function applyPerformance(): void {
+  const mode = state.settings?.performanceMode ?? 'auto';
+  perfReduced = isReduced(mode, perfAuto, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const p = perfSettings(perfReduced);
+  document.documentElement.classList.toggle('perf-reduced', !p.animations);
+  worldMap.setFancy(p.fancyMap);
+  networkGraph.setReduced(perfReduced);
+  restartChartTimer(p.chartIntervalMs);
+}
+
+async function setPerformanceMode(mode: 'auto' | 'on' | 'off'): Promise<void> {
+  perfAuto = false;
+  await persist({ performanceMode: mode });
+  applyPerformance();
+}
+
+let chartTimer: number | undefined;
+/** Live charts and the map poll the server; the reduced profile polls less often. */
+function restartChartTimer(intervalMs: number): void {
+  clearInterval(chartTimer);
+  chartTimer = window.setInterval(() => {
+    if (document.hidden) return;
+    if (state.tab === 'charts') charts.refresh();
+    else if (state.tab === 'map') void worldMap.refresh();
+  }, intervalMs);
+}
+
 // ----- menus (P12) -----
 const SEP = { separator: true } as const;
 const menuBar = new MenuBar(ui.menubar, [
   {
     id: 'file', label: 'menu.file',
-    entries: () => [cmd('open'), recentSubmenuEntries(), cmd('save'), SEP, cmd('settings')].flat(),
+    entries: () => [cmd('open'), recentSubmenuEntries(), cmd('save'), cmd('exportPng'), cmd('exportSvg'), cmd('exportGif'), SEP, cmd('settings')].flat(),
   },
   { id: 'edit', label: 'menu.edit', entries: () => [cmd('copyRow'), cmd('bookmark'), SEP, cmd('focusFilter'), cmd('clearFilter'), SEP, cmd('gotoPacket'), cmd('palette')] },
   {
     id: 'view', label: 'menu.view',
-    entries: () => [...TABS.map((tab) => cmd(`tab.${tab}`)), SEP, cmd('toggleLeft'), cmd('toggleRight'), cmd('toggleTimeline'), cmd('resetLayout'), SEP, cmd('columns'), cmd('coloring'), cmd('colorRows'), SEP, cmd('theme'), cmd('uiZoomIn'), cmd('uiZoomOut'), cmd('uiZoomReset')],
+    entries: () => [...TABS.map((tab) => cmd(`tab.${tab}`)), SEP, cmd('toggleLeft'), cmd('toggleRight'), cmd('toggleTimeline'), cmd('resetLayout'), SEP, cmd('columns'), cmd('coloring'), cmd('colorRows'), SEP, cmd('theme'), cmd('performance'), cmd('uiZoomIn'), cmd('uiZoomOut'), cmd('uiZoomReset')],
   },
   { id: 'capture', label: 'menu.capture', entries: () => [cmd('start'), cmd('pause'), cmd('stop'), SEP, cmd('refresh')] },
   { id: 'analyze', label: 'menu.analyze', entries: () => [cmd('tab.arrows'), cmd('tab.onion'), cmd('followStream')] },
@@ -565,6 +691,9 @@ function renderStatic(): void {
   arrows.retranslate();
   onion.retranslate();
   timeline.retranslate();
+  charts.refresh();
+  void worldMap.refresh();
+  networkGraph.refresh();
   renderExplainPanel(ui.explain, state.explain);
   ui.drop.textContent = t('file.drop');
   renderInterfaces();
@@ -692,6 +821,9 @@ function applyTheme(settings: AppSettings): void {
   const dark = settings.theme === 'system' ? window.matchMedia('(prefers-color-scheme: dark)').matches : settings.theme === 'dark';
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   timeline.redraw();
+  charts.refresh();
+  void worldMap.refresh();
+  networkGraph.refresh();
 }
 
 // ---------- actions ----------
@@ -804,6 +936,9 @@ function showTab(tab: Tab): void {
   renderTabs();
   document.querySelectorAll<HTMLElement>('[data-page]').forEach((page) => { page.hidden = page.dataset.page !== tab; });
   renderStart();
+  charts.setVisible(tab === 'charts');
+  worldMap.setVisible(tab === 'map');
+  networkGraph.setVisible(tab === 'graph');
 }
 
 function setExplain(subject: ExplainSubject | null): void {
@@ -837,11 +972,13 @@ async function selectConnection(key: string, switchTab = true): Promise<void> {
   if (info) setExplain({ kind: 'connection', connection: info });
   if (switchTab && state.tab !== 'arrows') showTab('arrows');
   arrows.setConnection(info ?? null, store.events.get(key) ?? []);
+  charts.refresh();
   // Live batches can be sampled under load (H1): fetch the complete event list once.
   try {
     const events = await api.events(key);
     if (state.selectedConnection !== key) return;
     store.setConnectionEvents(key, events);
+    charts.refresh();
   } catch (error) {
     showError(error);
   }
@@ -1017,8 +1154,13 @@ ui.presets.addEventListener('change', () => {
 ui.themeToggle.addEventListener('click', () => void toggleTheme());
 ui.help.addEventListener('click', () => openShortcutsDialog(ui.helpDialog));
 
+let graphTimer: number | undefined;
 store.onChange((what) => {
   if (what === 'connections' || what === 'reset') renderConnections();
+  if (state.tab === 'charts' && (what === 'events' || what === 'reset')) charts.refresh();
+  if (state.tab === 'graph' && (what === 'connections' || what === 'reset') && graphTimer === undefined) {
+    graphTimer = window.setTimeout(() => { graphTimer = undefined; networkGraph.refresh(); }, 2500);
+  }
   if ((what === 'events' || what === 'connections') && state.selectedConnection) {
     arrows.setConnection(store.connections.get(state.selectedConnection) ?? null, store.events.get(state.selectedConnection) ?? []);
   }
@@ -1034,7 +1176,8 @@ playback.onChange(() => {
     void selectPacket(row.n, 'timeline');
   }
 });
-const frame = () => {
+const frame = (now: number) => {
+  frameMonitor.frame(now);
   playback.tick();
   requestAnimationFrame(frame);
 };
@@ -1124,6 +1267,8 @@ function onSettingsChanged(next: AppSettings): void {
   applyTheme(next);
   list.setLimit(next.uiPacketListLimit);
   applySettingsToUi(next);
+  applyPerformance();
+  charts.refresh();
 }
 
 onLanguageChange(() => {

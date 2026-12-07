@@ -27,10 +27,20 @@ Yalnızca testlerde: xUnit (Apache-2.0), Microsoft.NET.Test.Sdk (MIT), xunit.run
 | Paket | Lisans | Neden |
 |---|---|---|
 | [@microsoft/signalr](https://www.npmjs.com/package/@microsoft/signalr) | MIT | Canlı olay akışı istemcisi |
+| d3-scale, d3-axis, d3-selection, d3-shape, d3-force, d3-geo, d3-zoom, d3-array, d3-drag, d3-transition | ISC | Grafikler, harita ve bağlantı ağı grafiği |
+| [topojson-client](https://www.npmjs.com/package/topojson-client) | ISC | Harita verisini açma |
+| [world-atlas](https://www.npmjs.com/package/world-atlas) (Natural Earth) | ISC, veri public domain | Dünya haritası çizimi |
+| [gifenc](https://www.npmjs.com/package/gifenc) | MIT | Animasyonlu GIF dışa aktarma |
 | Vite, TypeScript, Vitest, jsdom (yalnızca geliştirme) | MIT | Derleme ve test |
 
-Sonraki aşamalarda eklenecekler (henüz eklenmedi): D3.js (ISC), Natural Earth (public domain),
-DB-IP Lite (CC BY 4.0, atıf gerekir), açık lisanslı izleyici listesi, QuestPDF (lisans koşulları
+## IP konum verisi
+
+Ülke bilgisi için [DB-IP Lite Country](https://db-ip.com/db/download/ip-to-country-lite) verisi
+(CC BY 4.0, atıf: "IP Geolocation by DB-IP") kullanılır. Veri sürüm sırasında `scripts/geoip/build_geoip.py`
+ile `content/geoip` altına derlenir. Arama tamamen bilgisayarında yapılır, hiçbir adres dışarı gönderilmez;
+özel ve yerel adresler hiç konumlandırılmaz.
+
+Sonraki aşamalarda eklenecekler (henüz eklenmedi): açık lisanslı izleyici listesi, QuestPDF (lisans koşulları
 eklenirken değerlendirilecek).
 
 ## Npcap

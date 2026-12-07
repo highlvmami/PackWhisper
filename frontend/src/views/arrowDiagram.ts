@@ -96,6 +96,18 @@ export class ArrowDiagram {
     return this.arrows.map((a) => a.t);
   }
 
+  /** G5: the complete diagram up to the playhead as a detached SVG (not just the rows in view). */
+  exportSvg(): SVGSVGElement | null {
+    const holder = document.createElement('div');
+    this.render(holder, true);
+    return holder.querySelector('svg');
+  }
+
+  /** Where the animation starts and ends (first and last arrow time), for the GIF export. */
+  timeRange(): [number, number] | null {
+    return this.arrows.length ? [this.arrows[0].t, this.arrows[this.arrows.length - 1].t] : null;
+  }
+
   zoom(direction: number): void {
     this.zoomLevel = Math.min(2.5, Math.max(0.5, this.zoomLevel * (direction > 0 ? 1.25 : 0.8)));
     this.queue();
@@ -134,18 +146,18 @@ export class ArrowDiagram {
       .join('');
   }
 
-  private render(): void {
+  private render(target: HTMLElement = this.scroller, full = false): void {
     const c = this.connection;
     if (!c) {
       this.heading.textContent = '';
-      this.scroller.innerHTML = `<div class="empty">${escapeHtml(t('arrows.pickConnection'))}</div>`;
+      target.innerHTML = `<div class="empty">${escapeHtml(t('arrows.pickConnection'))}</div>`;
       return;
     }
     this.heading.innerHTML = `<strong>${escapeHtml(displayName(c))}</strong> <span class="muted">${escapeHtml(t('arrows.count', { count: this.arrows.length }))}${c.midStream ? ` · ${escapeHtml(t('arrows.midStream'))}` : ''}</span>`;
 
     const visible = this.shown.filter((a) => a.t <= this.playhead);
     if (visible.length === 0) {
-      this.scroller.innerHTML = `<div class="empty">${escapeHtml(t(this.shown.length ? 'arrows.beforePlayhead' : 'arrows.noEvents'))}</div>`;
+      target.innerHTML = `<div class="empty">${escapeHtml(t(this.shown.length ? 'arrows.beforePlayhead' : 'arrows.noEvents'))}</div>`;
       return;
     }
 
@@ -157,14 +169,15 @@ export class ArrowDiagram {
     const height = HEADER + visible.length * step + slope + 24;
     const first = visible[0].t;
 
-    if (this.following) {
+    if (this.following && !full) {
       // Live: keep the newest arrow in view.
       const bottom = height - this.scroller.clientHeight;
       if (bottom > 0 && this.scroller.scrollTop < bottom - step * 3) this.scroller.scrollTop = bottom;
     }
     const top = this.scroller.scrollTop;
-    const start = Math.max(0, Math.floor((top - HEADER) / step) - OVERSCAN);
-    const end = Math.min(visible.length, Math.ceil((top + this.scroller.clientHeight - HEADER) / step) + OVERSCAN);
+    // The whole diagram is drawn when exporting (G5); otherwise only the rows in view.
+    const start = full ? 0 : Math.max(0, Math.floor((top - HEADER) / step) - OVERSCAN);
+    const end = full ? visible.length : Math.min(visible.length, Math.ceil((top + this.scroller.clientHeight - HEADER) / step) + OVERSCAN);
 
     let rows = '';
     for (let i = start; i < end; i++) {
@@ -177,7 +190,7 @@ export class ArrowDiagram {
       const midX = (x0 + x1) / 2;
       const midY = (y0 + y1) / 2;
       const label = escapeHtml(a.label.map(labelText).join(' '));
-      const fresh = !this.seen.has(a.packet);
+      const fresh = !full && !this.seen.has(a.packet);
       if (fresh) this.seen.add(a.packet);
       const cls = `arrow cat-${a.category}${a.summary ? ' summary' : ''}${a.packet === this.selected ? ' selected' : ''}${fresh ? ' enter' : ''}`;
       const flip = Math.abs(angle) > 90;
@@ -195,7 +208,7 @@ export class ArrowDiagram {
     ).join('');
     const clientName = `${c.client.address}:${c.client.port}`;
     const serverName = displayName(c);
-    this.scroller.innerHTML = `<svg width="${width}" height="${height}" style="font-size:${Math.round(12 * Math.min(1.3, Math.max(0.85, this.zoomLevel)))}px">
+    target.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" style="font-size:${Math.round(12 * Math.min(1.3, Math.max(0.85, this.zoomLevel)))}px">
       <defs>${markers}</defs>
       <text class="ad-end" x="${left}" y="22" text-anchor="middle">${escapeHtml(t('arrows.client'))}</text>
       <text class="ad-end-sub" x="${left}" y="40" text-anchor="middle">${escapeHtml(clientName)}</text>

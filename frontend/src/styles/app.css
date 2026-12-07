@@ -378,3 +378,23 @@ kbd { font-family: inherit; font-size: 11px; border: 1px solid var(--border); bo
 .menu-item:focus-visible, .palette-input input:focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .pl-row.selected, .cl-item.selected { outline: 2px solid Highlight; } .splitter { background: ButtonText; } }
+
+/* ---------- Stage 7: charts, map, graph (C3–C8) ---------- */
+.charts-view, .map-view, .graph-view { display: grid; height: 100%; min-height: 0; background: var(--bg); }
+.charts-view { grid-template-rows: auto minmax(0, 1fr) auto; }
+.map-view { grid-template-rows: minmax(0, 1fr) auto; }
+.graph-view { grid-template-rows: auto minmax(0, 1fr) auto; }
+.cv-bar, .gv-bar { display: flex; align-items: center; gap: 14px; padding: 6px 10px; border-bottom: 1px solid var(--border); background: var(--panel); flex-wrap: wrap; }
+.cv-tabs, .cv-options { display: flex; gap: 4px; align-items: center; }
+.cv-tab, .cv-opt { background: transparent !important; color: var(--muted) !important; border: 1px solid transparent !important; border-radius: 6px; font-weight: 500 !important; padding: 3px 10px; }
+.cv-tab.active, .cv-opt.active { background: var(--panel-2) !important; color: var(--text) !important; border-color: var(--border) !important; }
+.cv-slider { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.cv-slider input[type="range"] { width: 240px; padding: 0; }
+.cv-body, .mv-body, .gv-body { min-height: 0; min-width: 0; overflow: hidden; position: relative; }
+.cv-body svg.chart, .mv-body svg.chart, .gv-body svg.chart { display: block; width: 100%; height: 100%; }
+.cv-info, .mv-info, .gv-info { padding: 8px 14px; border-top: 1px solid var(--border); background: var(--panel); color: var(--muted); font-size: 12.5px; line-height: 1.45; min-height: 2.4em; }
+.mv-info strong, .gv-info strong { color: var(--text); }
+.mv-country.has-data:hover { stroke: var(--text); stroke-width: 1; }
+.mv-flow { animation: flow 1.6s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -22; } }
+.perf-reduced *, .perf-reduced *::before, .perf-reduced *::after { animation: none !important; transition: none !important; }

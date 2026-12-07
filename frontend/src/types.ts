@@ -246,6 +246,8 @@ export interface AppSettings {
   /** P9 — row colouring rules; null = defaults. */
   coloringRules: ColoringRule[] | null;
   colorRows: boolean;
+  /** H6 — 'auto' turns the reduced profile on when the UI struggles. */
+  performanceMode: 'auto' | 'on' | 'off';
   /** P15 — panel sizes and visibility. */
   layout: Layout;
   /** P17 — interface zoom (0.8–2). */
