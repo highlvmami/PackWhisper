@@ -45,6 +45,8 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 
 export const api = {
   app: () => request<AppInfo>('GET', '/api/app'),
+  // M3: what an anonymised export would change.
+  anonymizePreview: (body: unknown) => request<AnonymizePreview>('POST', '/api/export/anonymized/preview', body),
   // P10: values of protocol fields (e.g. ip.ttl) for the given packets.
   fields: (numbers: readonly number[], keys: readonly string[]) =>
     request<Record<string, Record<string, string>>>('GET', `/api/packets/fields?numbers=${numbers.join(',')}&keys=${keys.map(encodeURIComponent).join(',')}`),
@@ -224,4 +226,13 @@ export function uploadCaptureFile(
     xhr.send(file);
   });
   return { done, abort: () => xhr.abort() };
+}
+
+export interface AnonymizePreview {
+  packets: number;
+  skipped: number;
+  ipAddresses: number;
+  macAddresses: number;
+  dnsNames: number;
+  examples: { kind: 'ip' | 'mac' | 'dns'; from: string; to: string }[];
 }

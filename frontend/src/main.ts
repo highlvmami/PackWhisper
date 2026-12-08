@@ -1172,7 +1172,19 @@ function openSave(): void {
       await run(() => download('/api/export', body, `capture.${format}`));
     },
     saveSession: () => run(() => download('/api/session/save', {}, 'capture.pwsession')),
+    previewAnonymized: (choices, scope) => api.anonymizePreview(anonymizeBody(choices, scope, filtered)),
+    exportAnonymized: async (choices, scope) => {
+      await run(() => download('/api/export/anonymized', anonymizeBody(choices, scope, filtered), 'capture-anonymous.pcapng'));
+    },
   });
+}
+
+function anonymizeBody(choices: { removePayload: boolean; scrubDnsNames: boolean; normalizeTime: boolean }, scope: ExportScope, filtered: readonly { n: number }[] | null) {
+  return {
+    ...choices,
+    ranges: scope === 'filtered' && filtered ? toRanges(filtered.map((r) => r.n)) : null,
+    connection: scope === 'connection' ? state.selectedConnection : null,
+  };
 }
 
 async function run(work: () => Promise<string>): Promise<void> {

@@ -3,8 +3,11 @@
 // Section 2: both files contain full packet contents, so the warning is always shown.
 import { t } from '../i18n';
 import { escapeHtml, formatNumber } from '../format';
+import type { AnonymizePreview } from '../api';
 
 export type ExportScope = 'all' | 'filtered' | 'connection';
+
+export interface AnonymizeChoices { removePayload: boolean; scrubDnsNames: boolean; normalizeTime: boolean }
 
 export interface SaveDialogOptions {
   packets: number;
@@ -13,6 +16,8 @@ export interface SaveDialogOptions {
   bookmarks: number;
   exportPackets: (format: 'pcapng' | 'pcap', scope: ExportScope) => Promise<void>;
   saveSession: () => Promise<void>;
+  previewAnonymized: (choices: AnonymizeChoices, scope: ExportScope) => Promise<AnonymizePreview>;
+  exportAnonymized: (choices: AnonymizeChoices, scope: ExportScope) => Promise<void>;
 }
 
 export function openSaveDialog(dialog: HTMLDialogElement, o: SaveDialogOptions): void {
@@ -43,6 +48,18 @@ export function openSaveDialog(dialog: HTMLDialogElement, o: SaveDialogOptions):
         </label>
         <button type="button" data-export ${o.packets === 0 ? 'disabled' : ''}>${escapeHtml(t('save.exportButton'))}</button>
       </section>
+      <section>
+        <h3>${escapeHtml(t('save.anon.title'))}</h3>
+        <p class="muted">${escapeHtml(t('save.anon.help'))}</p>
+        <label class="check"><input type="checkbox" name="anonPayload" checked /> ${escapeHtml(t('save.anon.payload'))}</label>
+        <label class="check"><input type="checkbox" name="anonDns" checked /> ${escapeHtml(t('save.anon.dns'))}</label>
+        <label class="check"><input type="checkbox" name="anonTime" checked /> ${escapeHtml(t('save.anon.time'))}</label>
+        <div class="anon-preview" data-anon-preview aria-live="polite"></div>
+        <div class="row">
+          <button type="button" data-anon-preview-btn ${o.packets === 0 ? 'disabled' : ''}>${escapeHtml(t('save.anon.preview'))}</button>
+          <button type="button" data-anon-export ${o.packets === 0 ? 'disabled' : ''}>${escapeHtml(t('save.anon.export'))}</button>
+        </div>
+      </section>
       <p class="muted" data-save-status></p>
       <div class="dialog-actions"><button value="close" class="ghost">${escapeHtml(t('detail.close'))}</button></div>
     </form>`;
@@ -66,5 +83,34 @@ export function openSaveDialog(dialog: HTMLDialogElement, o: SaveDialogOptions):
     const format = (form.elements.namedItem('format') as HTMLSelectElement).value as 'pcapng' | 'pcap';
     void busy(() => o.exportPackets(format, scope));
   };
+  const choices = (): AnonymizeChoices => ({
+    removePayload: (form.elements.namedItem('anonPayload') as HTMLInputElement).checked,
+    scrubDnsNames: (form.elements.namedItem('anonDns') as HTMLInputElement).checked,
+    normalizeTime: (form.elements.namedItem('anonTime') as HTMLInputElement).checked,
+  });
+  const scopeNow = () => (form.querySelector<HTMLInputElement>('input[name=scope]:checked')?.value ?? 'all') as ExportScope;
+  const previewBox = form.querySelector<HTMLElement>('[data-anon-preview]')!;
+  const dnsBox = form.elements.namedItem('anonDns') as HTMLInputElement;
+  const payloadBox = form.elements.namedItem('anonPayload') as HTMLInputElement;
+  const syncDns = () => { dnsBox.disabled = payloadBox.checked; };
+  payloadBox.onchange = syncDns;
+  syncDns();
+  form.querySelector<HTMLButtonElement>('[data-anon-preview-btn]')!.onclick = async () => {
+    status.textContent = t('save.working');
+    try {
+      const p = await o.previewAnonymized(choices(), scopeNow());
+      previewBox.innerHTML = renderPreview(p);
+    } catch { previewBox.textContent = ''; }
+    status.textContent = '';
+  };
+  form.querySelector<HTMLButtonElement>('[data-anon-export]')!.onclick = () => void busy(() => o.exportAnonymized(choices(), scopeNow()));
   if (!dialog.open) dialog.showModal();
+}
+
+function renderPreview(p: AnonymizePreview): string {
+  const rows = p.examples.map((e) => `<tr><td>${escapeHtml(t(`save.anon.kind.${e.kind}`))}</td><td>${escapeHtml(e.from)}</td><td>${escapeHtml(e.to)}</td></tr>`).join('');
+  return `<p>${escapeHtml(t('save.anon.summary', {
+    packets: formatNumber(p.packets), ips: formatNumber(p.ipAddresses), macs: formatNumber(p.macAddresses), names: formatNumber(p.dnsNames),
+  }))}${p.skipped ? ' ' + escapeHtml(t('save.anon.skipped', { count: formatNumber(p.skipped) })) : ''}</p>
+    <table class="anon-table"><thead><tr><th>${escapeHtml(t('save.anon.kind.title'))}</th><th>${escapeHtml(t('save.anon.before'))}</th><th>${escapeHtml(t('save.anon.after'))}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }

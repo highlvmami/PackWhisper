@@ -43,6 +43,28 @@ public class Stage5ServerTests(ServerFixture fixture) : IClassFixture<ServerFixt
     }
 
     [Fact]
+    public async Task Anonymised_export_previews_and_hides_the_original_addresses()
+    {
+        using var client = fixture.Client();
+        await OpenFixture(client);
+
+        var preview = await client.PostAsJsonAsync("/api/export/anonymized/preview", new { });
+        preview.EnsureSuccessStatusCode();
+        var json = await preview.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(json.GetProperty("packets").GetInt32() > 0);
+        Assert.True(json.GetProperty("ipAddresses").GetInt32() > 0);
+        Assert.NotEmpty(json.GetProperty("examples").EnumerateArray());
+
+        var file = await client.PostAsJsonAsync("/api/export/anonymized", new { removePayload = true });
+        file.EnsureSuccessStatusCode();
+        Assert.EndsWith("-anonymous.pcapng", file.Content.Headers.ContentDisposition!.FileName!.Trim('"'));
+        Assert.Equal([0x0A, 0x0D, 0x0D, 0x0A], (await file.Content.ReadAsByteArrayAsync())[..4]);
+
+        var none = await client.PostAsJsonAsync("/api/export/anonymized", new { ranges = new[] { new long[] { 500, 600 } } });
+        Assert.Equal(HttpStatusCode.BadRequest, none.StatusCode);
+    }
+
+    [Fact]
     public async Task Bookmarks_survive_a_session_file_round_trip()
     {
         using var client = fixture.Client();

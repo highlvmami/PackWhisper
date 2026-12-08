@@ -732,7 +732,7 @@
   },
   "save": {
     "title": "Kaydet",
-    "warning": "Bu dosya trafiğinin tam içeriğini içerir (ziyaret ettiğin adresler, şifresiz sayfalar, çerezler olabilir). Paylaşmadan önce anonimleştirmeyi kullanmayı düşün (Aşama 13).",
+    "warning": "Bu dosya trafiğinin tam içeriğini içerir (ziyaret ettiğin adresler, şifresiz sayfalar, çerezler olabilir). Paylaşmadan önce anonimleştirmeyi kullanmayı düşün.",
     "sessionTitle": "Oturumu kaydet (.pwsession)",
     "sessionHelp": "Bellekteki tüm paketler, {bookmarks} yer işareti ve notlar tek dosyada. PackWhisper ile tekrar açınca kaldığın yerden devam edersin.",
     "sessionButton": "Oturumu kaydet",
@@ -749,7 +749,26 @@
     "pcap": "eski araçlar için; not içermez",
     "exportButton": "Dışa aktar",
     "working": "Hazırlanıyor…",
-    "done": "{name} kaydedildi"
+    "done": "{name} kaydedildi",
+    "anon": {
+      "title": "Anonimleştirilmiş dışa aktar",
+      "help": "Paylaşmak için: IP ve MAC adresleri tutarlı takma adlarla değiştirilir (özel adresler özel, genel adresler genel kalır), sağlama toplamları yeniden hesaplanır, notlar dosyaya yazılmaz.",
+      "payload": "Uygulama verisini sil (önerilir)",
+      "dns": "Veri kalırsa DNS adlarını takma adla değiştir",
+      "time": "Zamanı 2000 yılına taşı, aralıklar korunur",
+      "preview": "Önizle",
+      "export": "Anonim dışa aktar",
+      "summary": "{packets} paket, {ips} IP, {macs} MAC adresi, {names} DNS etiketi değişecek.",
+      "skipped": "{count} paket desteklenmeyen bağlantı türü olduğu için dosyaya alınmaz.",
+      "before": "Önce",
+      "after": "Sonra",
+      "kind": {
+        "title": "Tür",
+        "ip": "IP",
+        "mac": "MAC",
+        "dns": "DNS"
+      }
+    }
   },
   "menu": {
     "file": "Dosya",

@@ -72,6 +72,39 @@ public static class CaptureToolsEndpoints
             return Results.File(buffer, "application/vnd.tcpdump.pcap", $"{FileStem(session)}.{extension}");
         });
 
+        // ---- M3: anonymised export (addresses replaced by pseudonyms, payload cleared) ----
+        api.MapPost("/export/anonymized/preview", (AnonymizeRequest request, SessionManager s) =>
+        {
+            var session = s.Current;
+            if (session is null) return Results.NotFound(new ApiError("errors.export.nothing"));
+            var packets = SelectPackets(session, request.ToExportRequest());
+            if (packets.Count == 0) return Results.BadRequest(new ApiError("errors.export.nothing"));
+            var (_, report, examples) = PacketAnonymizer.Run(packets.Select(p => p.Raw), request.ToOptions());
+            return Results.Ok(new
+            {
+                report.Packets,
+                report.Skipped,
+                report.IpAddresses,
+                report.MacAddresses,
+                report.DnsNames,
+                examples = examples.Select(e => new { kind = e.Kind, from = e.From, to = e.To }).ToArray(),
+            });
+        });
+
+        api.MapPost("/export/anonymized", (AnonymizeRequest request, SessionManager s) =>
+        {
+            var session = s.Current;
+            if (session is null) return Results.NotFound(new ApiError("errors.export.nothing"));
+            var packets = SelectPackets(session, request.ToExportRequest());
+            if (packets.Count == 0) return Results.BadRequest(new ApiError("errors.export.nothing"));
+            var (items, _, _) = PacketAnonymizer.Run(packets.Select(p => p.Raw), request.ToOptions());
+            if (items.Count == 0) return Results.BadRequest(new ApiError("errors.export.nothing"));
+            var buffer = new MemoryStream();
+            CaptureExporter.Write(buffer, items.ToArray(), ExportFormat.PcapNg);
+            buffer.Position = 0;
+            return Results.File(buffer, "application/vnd.tcpdump.pcap", $"{FileStem(session)}-anonymous.pcapng");
+        });
+
         // ---- G4: bookmarks and notes ----
         api.MapGet("/bookmarks", (SessionManager s) =>
             Results.Ok(s.Current?.Bookmarks.List().Select(BookmarkDto.From).ToArray() ?? []));

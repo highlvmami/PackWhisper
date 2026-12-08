@@ -732,7 +732,7 @@
   },
   "save": {
     "title": "Save",
-    "warning": "This file contains the full content of your traffic (addresses you visited, unencrypted pages, maybe cookies). Consider anonymising it before sharing (stage 13).",
+    "warning": "This file contains the full content of your traffic (addresses you visited, unencrypted pages, maybe cookies). Consider anonymising it before sharing.",
     "sessionTitle": "Save session (.pwsession)",
     "sessionHelp": "All packets in memory, {bookmarks} bookmarks and notes in one file. Open it again in PackWhisper to continue where you left off.",
     "sessionButton": "Save session",
@@ -749,7 +749,26 @@
     "pcap": "for older tools; no notes",
     "exportButton": "Export",
     "working": "Preparing…",
-    "done": "{name} saved"
+    "done": "{name} saved",
+    "anon": {
+      "title": "Anonymised export",
+      "help": "For sharing: IP and MAC addresses are replaced with consistent pseudonyms (private stay private, public stay public), checksums are recomputed and notes are not written.",
+      "payload": "Remove application data (recommended)",
+      "dns": "If data is kept, replace DNS names with pseudonyms",
+      "time": "Move time to the year 2000, spacing is kept",
+      "preview": "Preview",
+      "export": "Export anonymised",
+      "summary": "{packets} packets, {ips} IP, {macs} MAC addresses and {names} DNS labels will change.",
+      "skipped": "{count} packets use an unsupported link type and are left out.",
+      "before": "Before",
+      "after": "After",
+      "kind": {
+        "title": "Kind",
+        "ip": "IP",
+        "mac": "MAC",
+        "dns": "DNS"
+      }
+    }
   },
   "menu": {
     "file": "File",

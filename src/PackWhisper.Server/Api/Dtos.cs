@@ -94,6 +94,14 @@ public sealed record SetBookmarkRequest(string Kind, string Target, string? Note
 /// <param name="Connection">Only packets of this connection.</param>
 public sealed record ExportRequest(string Format, IReadOnlyList<long[]>? Ranges, string? Connection);
 
+/// <summary>M3: same selection as <see cref="ExportRequest"/> plus what to remove.</summary>
+public sealed record AnonymizeRequest(IReadOnlyList<long[]>? Ranges, string? Connection, bool RemovePayload = true, bool ScrubDnsNames = true, bool NormalizeTime = true)
+{
+    public ExportRequest ToExportRequest() => new("pcapng", Ranges, Connection);
+
+    public PackWhisper.Capture.Files.AnonymizeOptions ToOptions() => new(RemovePayload, ScrubDnsNames, NormalizeTime);
+}
+
 public sealed record CheckFilterRequest(string? Expression);
 
 public sealed record AppFilterRequest(string Name);

@@ -595,3 +595,7 @@ button.link { background: none !important; border: none !important; color: var(-
 .glossary-entry dt { font-weight: 700; }
 .glossary-entry dd { margin: 3px 0 0; line-height: 1.5; }
 abbr.term { text-decoration: underline dotted var(--accent); text-underline-offset: 3px; cursor: help; }
+.save-dialog .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.anon-preview p { margin: 0 0 6px; font-size: 13px; }
+.anon-table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: var(--mono, monospace); }
+.anon-table th, .anon-table td { text-align: left; padding: 2px 6px; border-bottom: 1px solid var(--border); }
