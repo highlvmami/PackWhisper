@@ -33,6 +33,7 @@
       "id": "geoip",
       "name": { "tr": "GeoIP veritabanı", "en": "GeoIP database" },
       "description": { "tr": "IP adreslerinin ülke bilgisini çevrimdışı gösterir.", "en": "Shows the country of IP addresses offline." },
+      "recommended": true,
       "paths": ["content/geoip/"]
     },
     {
