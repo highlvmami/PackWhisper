@@ -386,7 +386,7 @@
     "type": {
       "heading": "How do you want to install?",
       "full": "Full",
-      "fullDesc": "Every component: lessons, demo captures, CTF, GeoIP, command-line tool and sample plugin.",
+      "fullDesc": "Every component: lessons, demo captures, GeoIP, command-line tool and sample plugin.",
       "recommended": "Recommended",
       "recommendedDesc": "For most users: the app, lessons and demo captures.",
       "custom": "Custom",
@@ -1852,6 +1852,67 @@
         "benchmarking": "Reserved for benchmarking",
         "uniqueLocal": "Unique local (IPv6)"
       }
+    }
+  },
+  "learn": {
+    "title": "Learn",
+    "loadFailed": "The learning content could not be loaded.",
+    "tabs": {
+      "lessons": "Lessons",
+      "quiz": "Quiz",
+      "glossary": "Glossary"
+    },
+    "lessons": {
+      "pick": "Pick a lesson on the left. Steps advance with real traffic: start a capture or open a pcap file.",
+      "step": "Step {n}",
+      "waiting": "Waiting for traffic…",
+      "seen": "Seen in the capture.",
+      "prev": "Previous",
+      "next": "Next",
+      "skip": "Skip",
+      "searchOpen": "Search the open capture",
+      "end": "The lesson is finished. You can pick another one.",
+      "go": {
+        "lab": "Go to the lab",
+        "tools": "Go to the tools"
+      }
+    },
+    "quiz": {
+      "topic": "Topic",
+      "allTopics": "All topics",
+      "topics": {
+        "tcp": "TCP",
+        "congestion": "Congestion control",
+        "dns": "DNS",
+        "tls": "TLS",
+        "http": "HTTP",
+        "udp": "UDP",
+        "ip": "IP",
+        "link": "Link layer",
+        "routing": "Routing",
+        "nat": "NAT",
+        "tools": "Tools"
+      },
+      "count": "Number of questions",
+      "capture": "Also make questions from my open capture",
+      "start": "Start",
+      "about": "No points or rankings; you see an explanation after each answer. With an open capture, some questions are made from its packets.",
+      "pick": "Choose a topic on the left and start the quiz.",
+      "none": "No questions were found for this topic.",
+      "finished": "Quiz finished",
+      "result": "You answered {correct} of {total} correctly.",
+      "again": "New quiz",
+      "progress": "Question {n} of {total}",
+      "fromCapture": "made from your capture",
+      "right": "Correct.",
+      "wrong": "Not quite.",
+      "next": "Next question",
+      "finish": "Finish"
+    },
+    "glossary": {
+      "search": "Search",
+      "about": "Hover underlined terms in explanations for a short definition; click one to open it here.",
+      "none": "No matching term."
     }
   }
 }

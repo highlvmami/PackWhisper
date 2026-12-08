@@ -10,6 +10,7 @@ import type * as A from './analysisTypes';
 import type * as L from './labTypes';
 import type * as X from './labExtraTypes';
 import type * as T from './toolsTypes';
+import type * as N from './learnTypes';
 
 export class ApiError extends Error {
   constructor(public readonly status: number, public readonly body: ApiErrorBody) {
@@ -137,6 +138,15 @@ export const api = {
   ping: (target: string, count: number, intervalMs: number, size: number) => request<T.PingRun>('POST', '/api/tools/ping', { target, count, intervalMs, size }),
   traceroute: (target: string, maxHops: number) => request<T.TraceResponse>('POST', '/api/tools/traceroute', { target, maxHops }),
   dnsResolve: (name: string, type: string) => request<T.DnsTrace>('POST', '/api/tools/dns', { name, type }),
+  // Stage 12: lessons, quiz and glossary (E2-E4).
+  learnLessons: () => request<N.Lesson[]>('GET', '/api/learn/lessons'),
+  learnGlossary: () => request<N.GlossaryTerm[]>('GET', '/api/learn/glossary'),
+  learnTopics: () => request<string[]>('GET', '/api/learn/topics'),
+  learnQuiz: (count: number, topic: string, capture: boolean) =>
+    request<N.QuizQuestion[]>('GET', `/api/learn/quiz?count=${count}&capture=${capture}${topic ? `&topic=${encodeURIComponent(topic)}` : ''}`),
+  learnPosition: () => request<N.Position>('GET', '/api/learn/position'),
+  learnCheck: (watch: string[], since: number | null, session: string | null, any: boolean) =>
+    request<N.StepCheck>('POST', '/api/learn/check', { watch, since, session, any }),
   lanSubnets: () => request<T.LanSubnet[]>('GET', '/api/tools/lan/subnets'),
   lanScan: (network: string | null, consent: boolean) => request<T.LanScan>('POST', '/api/tools/lan/scan', { network, consent }),
 };

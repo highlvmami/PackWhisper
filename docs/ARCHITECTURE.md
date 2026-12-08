@@ -49,3 +49,12 @@ Tek kaynak `content/i18n/<dil>.json`. Arayüz bu dosyaları derleme sırasında 
 - LAN discovery: `LanDiscovery.ScanAsync` refuses without consent, refuses any subnet that is not one of the machine's own private ones, cuts anything larger than /22 down to /24, and limits parallel probes. Vendor names come from `content/oui/oui.tsv` (built by `scripts/oui/build_oui.py`, shipped in the geoip component).
 - Subnet and IP info are pure functions (`SubnetCalculator`, `IpInfo`); the country uses the offline GeoIP file.
 - The frontend is `views/toolsView.ts`; the tools mode replaces the workspace like the laboratory does.
+
+## Learning (Stage 12)
+
+`PackWhisper.Learning` loads lessons, the quiz bank and the glossary from `content/lessons`, `content/quizzes` and `content/glossary` (JSON, each text as `{tr, en}`). `Api/LearnEndpoints.cs` serves them under `/api/learn/*`.
+
+- A lesson step with `watch` lists `NetEventKind` names. `StepChecker` finishes it when the open session holds such an event newer than the point where the step began (`/api/learn/position` gives that point); with `any` it searches the whole capture, which is how lessons work with pcap files and demo captures.
+- `QuizBuilder.Generate` makes questions from the open capture using the templates in `content/quizzes/generated.json`; `Build` mixes them into the bank deterministically for a seed.
+- The frontend wraps the first mention of each glossary alias in an `<abbr class="term">` (`glossary.ts`); `views/learnView.ts` is the Learn mode.
+- Nothing is stored: no scores, badges or progress files.

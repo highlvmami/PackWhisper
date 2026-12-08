@@ -2,6 +2,7 @@
 // why it matters and where to read more in Kurose & Ross. Texts come from content/explain.
 import { t } from '../i18n';
 import { escapeHtml } from '../format';
+import { termHtml } from '../glossary';
 import { explain, explainField, explainNote, type Explanation } from '../explain';
 import type { Arrow } from '../arrows';
 import type { ConnectionInfo, PacketRow, ProtocolField, ProtocolLayer } from '../types';
@@ -23,8 +24,8 @@ export function renderExplainPanel(host: HTMLElement, subject: ExplainSubject | 
 function card(e: Explanation): string {
   return `<article class="explain-card">
     <h3>${escapeHtml(e.title)}</h3>
-    <p>${escapeHtml(e.text)}</p>
-    <p class="why"><strong>${escapeHtml(t('explain.why'))}</strong> ${escapeHtml(e.why)}</p>
+    <p>${termHtml(e.text)}</p>
+    <p class="why"><strong>${escapeHtml(t('explain.why'))}</strong> ${termHtml(e.why)}</p>
     <p class="kurose">${escapeHtml(t('explain.kurose', { section: e.kurose }))}</p>
   </article>`;
 }

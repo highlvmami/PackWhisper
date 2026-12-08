@@ -44,6 +44,8 @@ import { icon } from './icons';
 import { ChartsView } from './views/chartsView';
 import { LabView } from './views/labView';
 import { ToolsView } from './views/toolsView';
+import { LearnView } from './views/learnView';
+import { loadGlossary } from './glossary';
 import { AnalysisView, SECTIONS, STATS_KINDS } from './views/analysisView';
 import type { Section, StatsKind } from './views/analysisView';
 import { openFollowStream } from './views/followStreamDialog';
@@ -139,6 +141,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div class="message" data-message hidden></div>
   <main class="lab-host" data-lab hidden></main>
   <main class="lab-host tools-host" data-tools hidden></main>
+  <main class="lab-host learn-host" data-learn hidden></main>
   <main class="workspace">
     <aside class="left-panel" data-connections></aside>
     <div class="splitter" data-split-left></div>
@@ -174,6 +177,7 @@ const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>
 const ui = {
   lab: $('[data-lab]'),
   toolsHost: $('[data-tools]'),
+  learnHost: $('[data-learn]'),
   menubar: $('[data-menubar]'),
   skip: $('[data-skip]'),
   startHost: $('[data-start-screen]'),
@@ -239,6 +243,7 @@ const charts = new ChartsView($('[data-charts]'), {
 });
 const lab = new LabView($('[data-lab]'));
 const toolsView = new ToolsView($('[data-tools]'));
+const learnView = new LearnView($('[data-learn]'), (mode) => setAppMode(mode));
 const analyses = new AnalysisView($('[data-analyses]'), {
   selectedConnection: () => state.selectedConnection,
   gotoPacket: (n) => { showTab('packets'); void selectPacket(n, 'list'); },
@@ -708,14 +713,22 @@ function setAppMode(mode: typeof appMode): void {
   appMode = mode;
   const inLab = mode === 'lab';
   const inTools = mode === 'tools';
+  const inLearn = mode === 'learn';
   ui.lab.hidden = !inLab;
   ui.toolsHost.hidden = !inTools;
-  ui.workspace.hidden = inLab || inTools;
-  ui.timelineHost.hidden = inLab || inTools;
+  ui.learnHost.hidden = !inLearn;
+  ui.workspace.hidden = inLab || inTools || inLearn;
+  ui.timelineHost.hidden = inLab || inTools || inLearn;
   ui.modes.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode || (mode === 'file' && b.dataset.mode === 'live')));
   if (inLab) void lab.show();
   if (inTools) void toolsView.show();
+  if (inLearn) void learnView.show(); else learnView.hide();
 }
+
+document.addEventListener('click', (e) => {
+  const term = (e.target as HTMLElement).closest<HTMLElement>('abbr.term[data-term]');
+  if (term && !term.closest('[data-learn]')) { setAppMode('learn'); learnView.showTerm(term.dataset.term!); }
+});
 
 ui.modes.addEventListener('click', (e) => {
   const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-mode]');
@@ -726,7 +739,7 @@ ui.modes.addEventListener('click', (e) => {
 
 function renderStatic(): void {
   ui.modes.innerHTML = MODES.map((m) => {
-    const enabled = m === 'live' || m === 'file' || m === 'lab' || m === 'tools';
+    const enabled = m === 'live' || m === 'file' || m === 'lab' || m === 'tools' || m === 'learn';
     return `<button type="button" data-mode="${m}" class="mode ${m === appMode || (m === 'live' && appMode === 'file') ? 'active' : ''}" ${enabled ? '' : 'disabled'}
       title="${escapeHtml(enabled ? t(`modes.${m}`) : t('modes.comingSoon'))}">${escapeHtml(t(`modes.${m}`))}</button>`;
   }).join('');
@@ -762,6 +775,7 @@ function renderStatic(): void {
   analyses.retranslate();
   lab.retranslate();
   toolsView.retranslate();
+  learnView.retranslate();
   arrows.retranslate();
   onion.retranslate();
   timeline.retranslate();
@@ -1370,6 +1384,7 @@ async function boot(): Promise<void> {
     showError(error);
   }
   renderStatic();
+  void loadGlossary();
 
   // Reloading the page keeps the current session: fetch the most recent packets.
   try {

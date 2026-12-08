@@ -386,7 +386,7 @@
     "type": {
       "heading": "Nasıl kurmak istersin?",
       "full": "Tam",
-      "fullDesc": "Tüm bileşenler: dersler, demo kayıtları, CTF, GeoIP, komut satırı aracı ve örnek eklenti.",
+      "fullDesc": "Tüm bileşenler: dersler, demo kayıtları, GeoIP, komut satırı aracı ve örnek eklenti.",
       "recommended": "Önerilen",
       "recommendedDesc": "Çoğu kullanıcı için: uygulama, dersler ve demo kayıtları.",
       "custom": "Özel",
@@ -1852,6 +1852,67 @@
         "benchmarking": "Ölçüm için ayrılmış",
         "uniqueLocal": "Benzersiz yerel (IPv6)"
       }
+    }
+  },
+  "learn": {
+    "title": "Öğren",
+    "loadFailed": "Öğrenme içeriği yüklenemedi.",
+    "tabs": {
+      "lessons": "Dersler",
+      "quiz": "Quiz",
+      "glossary": "Sözlük"
+    },
+    "lessons": {
+      "pick": "Soldan bir ders seç. Adımlar gerçek trafikle ilerler: yakalamayı başlat ya da bir pcap dosyası aç.",
+      "step": "{n}. adım",
+      "waiting": "Trafik bekleniyor…",
+      "seen": "Yakalamada görüldü.",
+      "prev": "Önceki",
+      "next": "Sonraki",
+      "skip": "Atla",
+      "searchOpen": "Açık yakalamada ara",
+      "end": "Ders bitti. Başka bir ders seçebilirsin.",
+      "go": {
+        "lab": "Laboratuvara git",
+        "tools": "Araçlara git"
+      }
+    },
+    "quiz": {
+      "topic": "Konu",
+      "allTopics": "Tüm konular",
+      "topics": {
+        "tcp": "TCP",
+        "congestion": "Tıkanıklık kontrolü",
+        "dns": "DNS",
+        "tls": "TLS",
+        "http": "HTTP",
+        "udp": "UDP",
+        "ip": "IP",
+        "link": "Bağlantı katmanı",
+        "routing": "Yönlendirme",
+        "nat": "NAT",
+        "tools": "Araçlar"
+      },
+      "count": "Soru sayısı",
+      "capture": "Açık yakalamamdan da soru üret",
+      "start": "Başlat",
+      "about": "Puan veya sıralama yok; her cevaptan sonra açıklama görürsün. Açık bir yakalama varsa bazı sorular onun paketlerinden üretilir.",
+      "pick": "Soldan konuyu seçip quizi başlat.",
+      "none": "Bu konu için soru bulunamadı.",
+      "finished": "Quiz bitti",
+      "result": "{total} sorudan {correct} tanesini doğru bildin.",
+      "again": "Yeni quiz",
+      "progress": "Soru {n} / {total}",
+      "fromCapture": "yakalamandan üretildi",
+      "right": "Doğru.",
+      "wrong": "Yanlış.",
+      "next": "Sonraki soru",
+      "finish": "Bitir"
+    },
+    "glossary": {
+      "search": "Ara",
+      "about": "Açıklamalardaki altı çizili terimlerin üzerine gelince kısa tanımı görürsün; tıklarsan burası açılır.",
+      "none": "Eşleşen terim yok."
     }
   }
 }

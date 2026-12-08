@@ -61,12 +61,12 @@
     {
       "id": "lessons",
       "name": {
-        "tr": "Dersler ve sözlük",
-        "en": "Lessons and glossary"
+        "tr": "Dersler, quiz ve sözlük",
+        "en": "Lessons, quiz and glossary"
       },
       "description": {
-        "tr": "Eğitim içerikleri, quizler ve terimler sözlüğü.",
-        "en": "Lessons, quizzes and the glossary."
+        "tr": "Rehberli dersler, quiz soruları ve terimler sözlüğü.",
+        "en": "Guided lessons, quiz questions and the glossary."
       },
       "recommended": true,
       "paths": [
@@ -89,20 +89,6 @@
       "paths": [
         "content/demo-pcaps/",
         "content/scenarios/"
-      ]
-    },
-    {
-      "id": "ctf",
-      "name": {
-        "tr": "CTF görevleri",
-        "en": "CTF challenges"
-      },
-      "description": {
-        "tr": "Ağ analizi pratik görevleri.",
-        "en": "Network analysis practice challenges."
-      },
-      "paths": [
-        "content/ctf/"
       ]
     },
     {
