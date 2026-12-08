@@ -117,7 +117,8 @@
       },
       "recommended": true,
       "paths": [
-        "content/geoip/"
+        "content/geoip/",
+        "content/oui/"
       ]
     },
     {
