@@ -112,8 +112,8 @@
         "en": "GeoIP database"
       },
       "description": {
-        "tr": "IP adreslerinin ülke bilgisini çevrimdışı gösterir.",
-        "en": "Shows the country of IP addresses offline."
+        "tr": "IP adreslerinin ülkesini ve yerel ağdaki cihazların üreticisini çevrimdışı gösterir.",
+        "en": "Shows the country of IP addresses and the vendor of local devices offline."
       },
       "recommended": true,
       "paths": [

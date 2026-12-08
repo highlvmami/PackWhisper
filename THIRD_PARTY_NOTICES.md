@@ -40,6 +40,12 @@ Yalnızca testlerde: xUnit (Apache-2.0), Microsoft.NET.Test.Sdk (MIT), xunit.run
 ile `content/geoip` altına derlenir. Arama tamamen bilgisayarında yapılır, hiçbir adres dışarı gönderilmez;
 özel ve yerel adresler hiç konumlandırılmaz.
 
+## Üretici (OUI) verisi
+
+Yerel ağ keşfinde cihaz üreticisini göstermek için IEEE OUI kayıt defteri,
+[oui-data](https://github.com/silverwind/oui-data) paketinden (BSD-2-Clause) alınır ve sürüm sırasında
+`scripts/oui/build_oui.py` ile `content/oui` altına derlenir. Arama bilgisayarında yapılır.
+
 İzleyici listesi (`content/trackers/trackers.json`) PackWhisper için yazılmış küçük bir listedir; bilinen reklam, analiz ve telemetri alan adlarını içerir ve üçüncü taraf bir liste kopyalamaz. Daha büyük bir açık liste kullanmak isteyen kendi dosyasını veri klasörüne koyabilir; o listenin lisansı ve atfı o dosyayı koyan kişiye aittir.
 
 Sonraki aşamalarda eklenecekler (henüz eklenmedi): QuestPDF (lisans koşulları

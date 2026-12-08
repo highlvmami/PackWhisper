@@ -106,9 +106,11 @@ jobs:
           & $signtool.FullName sign /f $pfx /p $env:SIGNING_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $files
           Remove-Item $pfx
 
-      - name: GeoIP data
+      - name: GeoIP and MAC vendor data
         shell: pwsh
-        run: python scripts/geoip/build_geoip.py --out artifacts/layout/content/geoip
+        run: |
+          python scripts/geoip/build_geoip.py --out artifacts/layout/content/geoip
+          python scripts/oui/build_oui.py --out artifacts/layout/content/oui
 
       - name: Previous manifest
         shell: pwsh
