@@ -1684,5 +1684,174 @@
       "htmlDone": "The HTML arrived ({ms} ms). The browser now sees the page's files and asks for all of them.",
       "pageDone": "The page finished loading at {ms} ms."
     }
+  },
+  "tools": {
+    "title": "Network tools",
+    "empty": "Pick a tool on the left and run it.",
+    "run": "Run",
+    "running": "Running…",
+    "target": "Target (address or name)",
+    "packetsNote": "The tool's packets also show up in Live mode while a capture is open.",
+    "errors": {
+      "target": "The target could not be resolved or cannot be used with this tool."
+    },
+    "status": {
+      "timeout": "Timed out",
+      "unreachable": "Unreachable",
+      "error": "Error",
+      "ttl": "TTL expired",
+      "ok": "Reply"
+    },
+    "tabs": {
+      "ping": "Ping",
+      "trace": "Traceroute",
+      "dns": "DNS resolver",
+      "lan": "Local network",
+      "subnet": "Subnet",
+      "ip": "IP info"
+    },
+    "ping": {
+      "about": "Sends a few ICMP echo requests to the target and measures the round-trip time (RTT). At most 50 requests, at least 200 ms apart.",
+      "count": "Count",
+      "interval": "Interval (ms)",
+      "size": "Size (bytes)",
+      "result": "Ping to {target} ({address})",
+      "sent": "Sent",
+      "received": "Received",
+      "loss": "Loss",
+      "avg": "Average",
+      "jitter": "Jitter",
+      "stddev": "Standard deviation",
+      "reply": "Reply",
+      "chart": "RTT chart"
+    },
+    "trace": {
+      "about": "Finds the routers a packet passes by starting with TTL 1 and raising it. Three probes per hop; stops after several silent hops.",
+      "hops": "Max hops",
+      "result": "Route to {target} ({address})",
+      "host": "Router",
+      "country": "Country",
+      "route": "Country path",
+      "reached": "The target was reached.",
+      "notReached": "The target was not reached; some routers never answer."
+    },
+    "dns": {
+      "about": "Resolves a name step by step, starting at the root servers. For each step you see who was asked what and what came back. At most 12 queries.",
+      "name": "Domain name",
+      "type": "Record type",
+      "result": "Resolving {name} {type}",
+      "asks": "Asking {server} over {transport}: {name} {type}",
+      "answer": "Answer",
+      "authority": "Authoritative servers",
+      "additional": "Additional",
+      "outcome": {
+        "referral": "No answer, it pointed to the next server.",
+        "answer": "Answer received.",
+        "cname": "Alias (CNAME) found, resolving the new name from the start.",
+        "nxdomain": "No such name.",
+        "nodata": "The name exists but has no record of this type.",
+        "timeout": "No reply.",
+        "truncated": "The reply was too big, asking again over TCP.",
+        "error": "Could not be resolved."
+      },
+      "errors": {
+        "input": "Enter a valid name and record type.",
+        "noGlue": "The referral has no safe server address.",
+        "tooMany": "Too many queries were needed, stopped."
+      }
+    },
+    "lan": {
+      "about": "Finds devices on your own network with ARP and shows the vendor from the MAC address. Only the private subnet this computer is on is scanned.",
+      "warning": "Use only on networks you own or have permission to scan.",
+      "network": "Network",
+      "none": "No private network found",
+      "consent": "I have permission to scan this network",
+      "scan": "Scan",
+      "result": "{subnet}: {count} devices found ({probed} addresses tried)",
+      "vendor": "Vendor",
+      "name": "Name",
+      "kind": "Type",
+      "self": "this computer",
+      "note": "The type is a guess from the vendor and may be wrong.",
+      "errors": {
+        "consent": "Tick the permission box to scan.",
+        "notOwn": "Only this computer's own network can be scanned.",
+        "noNetwork": "No private network to scan."
+      },
+      "kinds": {
+        "router": "Router",
+        "network": "Network device",
+        "singleBoard": "Single-board computer",
+        "iot": "Smart device",
+        "media": "TV / media",
+        "phoneOrComputer": "Phone or computer",
+        "computer": "Computer",
+        "randomized": "Random MAC (likely a phone)",
+        "unknown": "Unknown"
+      }
+    },
+    "subnet": {
+      "about": "Calculates IPv4 or IPv6 network details, splits a network into equal parts, or shares it by need (VLSM).",
+      "input": "Address and prefix (e.g. 192.168.1.0/24)",
+      "divide": "New prefix length (to split)",
+      "vlsm": "VLSM: one line per 'name hosts'",
+      "vlsmHint": "Sales 50\nStorage 20",
+      "calculate": "Calculate",
+      "parts": "Parts",
+      "name": "Name",
+      "f": {
+        "network": "Network",
+        "netmask": "Subnet mask",
+        "wildcard": "Wildcard",
+        "broadcast": "Broadcast",
+        "first": "First usable",
+        "last": "Last usable",
+        "total": "Total addresses",
+        "usable": "Usable hosts",
+        "binAddr": "Binary address",
+        "binMask": "Binary mask"
+      },
+      "errors": {
+        "input": "Enter a valid address and prefix.",
+        "prefix": "The prefix must be longer than the network's.",
+        "tooMany": "At most 1024 parts can be made.",
+        "ipv4Only": "VLSM works for IPv4 only.",
+        "requests": "Write the requests as 'name count'.",
+        "noRoom": "It does not fit in this network."
+      }
+    },
+    "ip": {
+      "about": "Tells what an address is: private or public, and the country. Everything is worked out on your computer.",
+      "input": "IP address",
+      "describe": "Show",
+      "f": {
+        "kind": "Type",
+        "version": "Version",
+        "country": "Country",
+        "reverse": "Reverse DNS name",
+        "binary": "Binary",
+        "hex": "Hex",
+        "subnet": "Network"
+      },
+      "publicNote": "The country comes from the offline database; city and owner are not known.",
+      "privateNote": "This address is not routed on the internet and has no country.",
+      "errors": {
+        "input": "Enter a valid IP address."
+      },
+      "kinds": {
+        "public": "Public (internet)",
+        "private": "Private (local network)",
+        "loopback": "Loopback (this computer)",
+        "linkLocal": "Link-local (automatic)",
+        "sharedSpace": "Shared address space (CGNAT)",
+        "multicast": "Multicast",
+        "documentation": "Reserved for documentation",
+        "reserved": "Reserved",
+        "unspecified": "Unspecified",
+        "broadcast": "Broadcast",
+        "benchmarking": "Reserved for benchmarking",
+        "uniqueLocal": "Unique local (IPv6)"
+      }
+    }
   }
 }

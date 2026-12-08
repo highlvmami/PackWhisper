@@ -67,7 +67,7 @@ public static class ToolsEndpoints
         // J6: what an address is, with an optional reverse name.
         t.MapPost("/ipinfo", async (InputRequest r, ToolsService s, CancellationToken ct) =>
         {
-            if (!IPAddress.TryParse((r.Input ?? "").Trim(), out var ip)) return Results.BadRequest(new ApiError("tools.ipinfo.errors.input"));
+            if (!IPAddress.TryParse((r.Input ?? "").Trim(), out var ip)) return Results.BadRequest(new ApiError("tools.ip.errors.input"));
             var name = await s.Reverse(ip, ct);
             return Results.Ok(IpInfo.Describe(ip.ToString(), s.Geo, name));
         });

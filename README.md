@@ -27,8 +27,8 @@ her alanın ne işe yaradığını da sade bir Türkçeyle görürsün. Paket i�
 telemetri yoktur, her şey kendi bilgisayarında kalır.
 
 > [!NOTE]
-> Proje 14 aşamada geliştiriliyor, şu an 10. aşama tamamlandı.
-> Sıradaki aşama, yerleşik ağ araçları (ping, traceroute, DNS çözümleyici, alt ağ hesaplayıcı ve daha fazlası). Ayrıntılar [yol haritasında](#yol-haritası).
+> Proje 14 aşamada geliştiriliyor, şu an 11. aşama tamamlandı.
+> Sıradaki aşama, öğrenme içerikleri (dersler, quizler, sözlük ve CTF görevleri). Ayrıntılar [yol haritasında](#yol-haritası).
 
 ## Özellikler
 
@@ -142,8 +142,8 @@ dotnet run --project src/PackWhisper.Desktop
 **Testler:**
 
 ```powershell
-dotnet test                   # 350 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
-cd frontend; npm test         # 104 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
+dotnet test                   # 389 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
+cd frontend; npm test         # 108 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
 ```
 
 Test dosyaları (`tests/fixtures`) belgeleme için ayrılmış adres aralıklarını kullanır ve betikle üretilir (`python scripts/fixtures/make_fixtures.py`); kişisel veri içermez.
@@ -203,8 +203,8 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma:
 | 8 | Analizler | F1–F5, N1–N5, P5–P8 | Tamam |
 | 9 | Laboratuvar I | D1–D7 | Tamam |
 | 10 | Laboratuvar II | K1–K6 | Tamam |
-| 11 | Ağ araçları | J1–J6 | Sırada |
-| 12 | Öğrenme | E2–E5 | |
+| 11 | Ağ araçları | J1–J6 | Tamam |
+| 12 | Öğrenme | E2–E5 | Sırada |
 | 13 | Sınıf ve paylaşım | M1–M4 | |
 | 14 | CLI, eklentiler ve cila | O2, O1, O4, I1, I2, P4, P18–P22 | |
 

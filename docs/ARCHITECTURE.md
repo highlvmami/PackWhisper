@@ -39,3 +39,13 @@ PackWhisper.Desktop (WPF + WebView2)      PackWhisper.Cli
 ## i18n
 Tek kaynak `content/i18n/<dil>.json`. Arayüz bu dosyaları derleme sırasında paketler, masaüstü kabuğu
 çalışma anında okur. Sunucu hata mesajı göndermez, **hata kodu** (i18n anahtarı) gönderir.
+
+## Network tools (Stage 11)
+
+`PackWhisper.Tools/Net` holds the logic and `Api/ToolsEndpoints.cs` the `/api/tools/*` routes. Everything that touches the network goes through an interface so tests never do: `IPinger` (ICMP), `IDnsTransport` (UDP and TCP DNS) and `IArpProber` (Windows `SendARP`; elsewhere ping plus `/proc/net/arp`). `ToolsService` holds the real implementations and lets tests replace them.
+
+- Ping and traceroute: `PingTools`; count is capped at 50, interval at 200 ms minimum, size at 1400 bytes; traceroute stops after six silent hops.
+- DNS: `DnsWire` encodes and decodes messages (with name compression); `DnsResolver` goes from the root hints down, at most 12 queries, and only follows referral addresses that are public, so a hostile zone cannot make the tool probe the local network.
+- LAN discovery: `LanDiscovery.ScanAsync` refuses without consent, refuses any subnet that is not one of the machine's own private ones, cuts anything larger than /22 down to /24, and limits parallel probes. Vendor names come from `content/oui/oui.tsv` (built by `scripts/oui/build_oui.py`, shipped in the geoip component).
+- Subnet and IP info are pure functions (`SubnetCalculator`, `IpInfo`); the country uses the offline GeoIP file.
+- The frontend is `views/toolsView.ts`; the tools mode replaces the workspace like the laboratory does.

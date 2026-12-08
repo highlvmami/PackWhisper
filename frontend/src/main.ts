@@ -43,6 +43,7 @@ import { applyLayout, clampLayout, DEFAULT_LAYOUT, makeSplitter, type Layout } f
 import { icon } from './icons';
 import { ChartsView } from './views/chartsView';
 import { LabView } from './views/labView';
+import { ToolsView } from './views/toolsView';
 import { AnalysisView, SECTIONS, STATS_KINDS } from './views/analysisView';
 import type { Section, StatsKind } from './views/analysisView';
 import { openFollowStream } from './views/followStreamDialog';
@@ -137,6 +138,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <section class="banner" data-npcap hidden></section>
   <div class="message" data-message hidden></div>
   <main class="lab-host" data-lab hidden></main>
+  <main class="lab-host tools-host" data-tools hidden></main>
   <main class="workspace">
     <aside class="left-panel" data-connections></aside>
     <div class="splitter" data-split-left></div>
@@ -171,6 +173,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const ui = {
   lab: $('[data-lab]'),
+  toolsHost: $('[data-tools]'),
   menubar: $('[data-menubar]'),
   skip: $('[data-skip]'),
   startHost: $('[data-start-screen]'),
@@ -235,6 +238,7 @@ const charts = new ChartsView($('[data-charts]'), {
   playhead: () => (playback.following ? null : playback.position),
 });
 const lab = new LabView($('[data-lab]'));
+const toolsView = new ToolsView($('[data-tools]'));
 const analyses = new AnalysisView($('[data-analyses]'), {
   selectedConnection: () => state.selectedConnection,
   gotoPacket: (n) => { showTab('packets'); void selectPacket(n, 'list'); },
@@ -703,11 +707,14 @@ function packetMenu(row: PacketRow): MenuEntry[] {
 function setAppMode(mode: typeof appMode): void {
   appMode = mode;
   const inLab = mode === 'lab';
+  const inTools = mode === 'tools';
   ui.lab.hidden = !inLab;
-  ui.workspace.hidden = inLab;
-  ui.timelineHost.hidden = inLab;
+  ui.toolsHost.hidden = !inTools;
+  ui.workspace.hidden = inLab || inTools;
+  ui.timelineHost.hidden = inLab || inTools;
   ui.modes.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode || (mode === 'file' && b.dataset.mode === 'live')));
   if (inLab) void lab.show();
+  if (inTools) void toolsView.show();
 }
 
 ui.modes.addEventListener('click', (e) => {
@@ -719,7 +726,7 @@ ui.modes.addEventListener('click', (e) => {
 
 function renderStatic(): void {
   ui.modes.innerHTML = MODES.map((m) => {
-    const enabled = m === 'live' || m === 'file' || m === 'lab';
+    const enabled = m === 'live' || m === 'file' || m === 'lab' || m === 'tools';
     return `<button type="button" data-mode="${m}" class="mode ${m === appMode || (m === 'live' && appMode === 'file') ? 'active' : ''}" ${enabled ? '' : 'disabled'}
       title="${escapeHtml(enabled ? t(`modes.${m}`) : t('modes.comingSoon'))}">${escapeHtml(t(`modes.${m}`))}</button>`;
   }).join('');
@@ -754,6 +761,7 @@ function renderStatic(): void {
   connections.retranslate();
   analyses.retranslate();
   lab.retranslate();
+  toolsView.retranslate();
   arrows.retranslate();
   onion.retranslate();
   timeline.retranslate();

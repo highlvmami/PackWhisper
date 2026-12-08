@@ -1684,5 +1684,174 @@
       "htmlDone": "HTML geldi ({ms} ms). Tarayıcı artık sayfadaki dosyaları görüyor ve hepsini istiyor.",
       "pageDone": "Sayfa {ms} ms'de tamamlandı."
     }
+  },
+  "tools": {
+    "title": "Ağ araçları",
+    "empty": "Soldan bir araç seç ve çalıştır.",
+    "run": "Çalıştır",
+    "running": "Çalışıyor…",
+    "target": "Hedef (adres veya ad)",
+    "packetsNote": "Araç paketleri bir yakalama açıkken Canlı kipinde de görünür.",
+    "errors": {
+      "target": "Hedef çözülemedi veya bu araçla kullanılamaz."
+    },
+    "status": {
+      "timeout": "Zaman aşımı",
+      "unreachable": "Ulaşılamıyor",
+      "error": "Hata",
+      "ttl": "TTL doldu",
+      "ok": "Yanıt"
+    },
+    "tabs": {
+      "ping": "Ping",
+      "trace": "Traceroute",
+      "dns": "DNS çözümleyici",
+      "lan": "Yerel ağ",
+      "subnet": "Alt ağ",
+      "ip": "IP bilgisi"
+    },
+    "ping": {
+      "about": "Hedefe birkaç ICMP yankı isteği gönderir ve gidiş-dönüş süresini (RTT) ölçer. Sayı en çok 50, aralık en az 200 ms'dir.",
+      "count": "Sayı",
+      "interval": "Aralık (ms)",
+      "size": "Boyut (bayt)",
+      "result": "{target} ({address}) için ping",
+      "sent": "Gönderilen",
+      "received": "Alınan",
+      "loss": "Kayıp",
+      "avg": "Ortalama",
+      "jitter": "Titreşim (jitter)",
+      "stddev": "Standart sapma",
+      "reply": "Yanıt",
+      "chart": "RTT grafiği"
+    },
+    "trace": {
+      "about": "Paketin hedefe giderken uğradığı yönlendiricileri TTL'i 1'den başlatarak bulur. Her adımda üç deneme yapılır; sürekli yanıt gelmezse durur.",
+      "hops": "En çok adım",
+      "result": "{target} ({address}) yolu",
+      "host": "Yönlendirici",
+      "country": "Ülke",
+      "route": "Ülke yolu",
+      "reached": "Hedefe ulaşıldı.",
+      "notReached": "Hedefe ulaşılamadı; bazı yönlendiriciler yanıt vermez."
+    },
+    "dns": {
+      "about": "Bir adı kök sunuculardan başlayarak adım adım çözer. Her adımda kime ne sorulduğunu ve ne cevap geldiğini görürsün. En çok 12 sorgu yapılır.",
+      "name": "Alan adı",
+      "type": "Kayıt türü",
+      "result": "{name} {type} çözümü",
+      "asks": "{server} sunucusuna {transport} ile soruluyor: {name} {type}",
+      "answer": "Cevap",
+      "authority": "Yetkili sunucular",
+      "additional": "Ek bilgi",
+      "outcome": {
+        "referral": "Cevap yok, bir sonraki sunucuya yönlendirdi.",
+        "answer": "Cevap geldi.",
+        "cname": "Takma ad (CNAME) bulundu, yeni adla baştan çözülüyor.",
+        "nxdomain": "Böyle bir ad yok.",
+        "nodata": "Ad var ama bu türde kayıt yok.",
+        "timeout": "Cevap gelmedi.",
+        "truncated": "Cevap büyük geldi, TCP ile tekrar sorulacak.",
+        "error": "Çözülemedi."
+      },
+      "errors": {
+        "input": "Geçerli bir ad ve kayıt türü gir.",
+        "noGlue": "Yönlendirmede güvenli bir sunucu adresi yok.",
+        "tooMany": "Çok fazla sorgu gerekti, durduruldu."
+      }
+    },
+    "lan": {
+      "about": "Kendi ağındaki cihazları ARP ile bulur ve MAC adresinden üreticisini gösterir. Yalnızca bu bilgisayarın bulunduğu özel alt ağ taranır.",
+      "warning": "Yalnızca sahibi olduğun veya tarama izni olan ağlarda kullan.",
+      "network": "Ağ",
+      "none": "Özel ağ bulunamadı",
+      "consent": "Bu ağı tarama iznim var",
+      "scan": "Tara",
+      "result": "{subnet}: {count} cihaz bulundu ({probed} adres denendi)",
+      "vendor": "Üretici",
+      "name": "Ad",
+      "kind": "Tür",
+      "self": "bu bilgisayar",
+      "note": "Tür tahmini üreticiden yapılır, kesin değildir.",
+      "errors": {
+        "consent": "Taramak için izin kutusunu işaretlemelisin.",
+        "notOwn": "Yalnızca bu bilgisayarın kendi ağı taranabilir.",
+        "noNetwork": "Taranacak özel ağ bulunamadı."
+      },
+      "kinds": {
+        "router": "Yönlendirici",
+        "network": "Ağ cihazı",
+        "singleBoard": "Tek kart bilgisayar",
+        "iot": "Akıllı cihaz",
+        "media": "TV / medya",
+        "phoneOrComputer": "Telefon veya bilgisayar",
+        "computer": "Bilgisayar",
+        "randomized": "Rastgele MAC (muhtemelen telefon)",
+        "unknown": "Bilinmiyor"
+      }
+    },
+    "subnet": {
+      "about": "IPv4 veya IPv6 ağ bilgisini hesaplar, ağı eşit parçalara böler veya ihtiyaca göre (VLSM) paylaştırır.",
+      "input": "Adres ve önek (örn. 192.168.1.0/24)",
+      "divide": "Yeni önek uzunluğu (bölmek için)",
+      "vlsm": "VLSM: her satır 'ad cihaz-sayısı'",
+      "vlsmHint": "Satış 50\nDepo 20",
+      "calculate": "Hesapla",
+      "parts": "Parçalar",
+      "name": "Ad",
+      "f": {
+        "network": "Ağ",
+        "netmask": "Alt ağ maskesi",
+        "wildcard": "Wildcard",
+        "broadcast": "Yayın adresi",
+        "first": "İlk kullanılabilir",
+        "last": "Son kullanılabilir",
+        "total": "Toplam adres",
+        "usable": "Kullanılabilir cihaz",
+        "binAddr": "İkili adres",
+        "binMask": "İkili maske"
+      },
+      "errors": {
+        "input": "Geçerli bir adres ve önek gir.",
+        "prefix": "Önek bu ağdan büyük olmalı.",
+        "tooMany": "En çok 1024 parça üretilebilir.",
+        "ipv4Only": "VLSM yalnızca IPv4 için.",
+        "requests": "İstekleri 'ad sayı' biçiminde yaz.",
+        "noRoom": "Bu ağa sığmıyor."
+      }
+    },
+    "ip": {
+      "about": "Bir adresin ne olduğunu söyler: özel mi, genel mi, hangi ülke. Hepsi bilgisayarında hesaplanır.",
+      "input": "IP adresi",
+      "describe": "Göster",
+      "f": {
+        "kind": "Tür",
+        "version": "Sürüm",
+        "country": "Ülke",
+        "reverse": "Ters DNS adı",
+        "binary": "İkili",
+        "hex": "Onaltılık",
+        "subnet": "Ağ"
+      },
+      "publicNote": "Ülke bilgisi çevrimdışı veritabanından gelir; şehir veya sahibi bilinmez.",
+      "privateNote": "Bu adres internette yönlendirilmez, ülkesi yoktur.",
+      "errors": {
+        "input": "Geçerli bir IP adresi gir."
+      },
+      "kinds": {
+        "public": "Genel (internet)",
+        "private": "Özel (yerel ağ)",
+        "loopback": "Geri döngü (bu bilgisayar)",
+        "linkLocal": "Bağlantı yerel (otomatik)",
+        "sharedSpace": "Paylaşımlı adres alanı (CGNAT)",
+        "multicast": "Çoklu yayın",
+        "documentation": "Belgeleme için ayrılmış",
+        "reserved": "Ayrılmış",
+        "unspecified": "Belirsiz",
+        "broadcast": "Yayın",
+        "benchmarking": "Ölçüm için ayrılmış",
+        "uniqueLocal": "Benzersiz yerel (IPv6)"
+      }
+    }
   }
 }

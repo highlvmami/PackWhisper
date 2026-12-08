@@ -9,6 +9,7 @@ import type { GeoMapData } from './views/mapView';
 import type * as A from './analysisTypes';
 import type * as L from './labTypes';
 import type * as X from './labExtraTypes';
+import type * as T from './toolsTypes';
 
 export class ApiError extends Error {
   constructor(public readonly status: number, public readonly body: ApiErrorBody) {
@@ -129,6 +130,15 @@ export const api = {
   acknowledgeUpdate: () => request<UpdateStatus>('POST', '/api/update/acknowledge'),
   restartAsAdmin: () => request<void>('POST', '/api/system/restart-admin'),
   openExternal: (url: string) => request<void>('POST', '/api/system/open-external', { url }),
+  // Stage 11: network tools (J1-J6).
+  toolsStatus: () => request<T.ToolsStatus>('GET', '/api/tools/status'),
+  subnet: (body: { input: string; newPrefix?: number; requests?: { name: string; hosts: number }[] }) => request<T.SubnetResponse>('POST', '/api/tools/subnet', body),
+  ipInfo: (input: string) => request<T.IpInfoResult>('POST', '/api/tools/ipinfo', { input }),
+  ping: (target: string, count: number, intervalMs: number, size: number) => request<T.PingRun>('POST', '/api/tools/ping', { target, count, intervalMs, size }),
+  traceroute: (target: string, maxHops: number) => request<T.TraceResponse>('POST', '/api/tools/traceroute', { target, maxHops }),
+  dnsResolve: (name: string, type: string) => request<T.DnsTrace>('POST', '/api/tools/dns', { name, type }),
+  lanSubnets: () => request<T.LanSubnet[]>('GET', '/api/tools/lan/subnets'),
+  lanScan: (network: string | null, consent: boolean) => request<T.LanScan>('POST', '/api/tools/lan/scan', { network, consent }),
 };
 
 /**

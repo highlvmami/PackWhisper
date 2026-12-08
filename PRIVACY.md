@@ -34,7 +34,9 @@ Konum: `%LocalAppData%\PackWhisper` (taşınabilir sürümde uygulama klasörün
 ## İnternet bağlantıları
 - **Telemetri yok.** Uygulama kullanım verisi göndermez.
 - Tek otomatik istek, güncelleme kontrolü için GitHub'a yapılır (Aşama 2; ayarlardan kapatılabilir).
-- Ping, traceroute ve DNS araçları yalnızca sen çalıştırdığında istek gönderir (Aşama 10).
+- Araçlar sekmesindeki ping, traceroute, DNS çözümleyici ve yerel ağ keşfi yalnızca sen düğmeye bastığında paket gönderir; arka planda hiçbir şey çalışmaz.
+- DNS çözümleyici kök sunuculardan başlayarak adı kendi bilgisayarından sorgular; bir yönlendirme özel veya yerel bir adrese işaret ediyorsa o adrese gitmez.
+- Yerel ağ keşfi için izin kutusunu işaretlemen gerekir; yalnızca bilgisayarının bulunduğu özel alt ağı tarar (en çok /22, daha büyükse /24) ve hız sınırı uygular. MAC üretici eşlemesi bilgisayarındaki dosyadan yapılır.
 
 ## Yerel sunucu
 Arayüz, yalnızca `127.0.0.1` adresinde çalışan küçük bir sunucudan gelir. Dışarıdan erişilemez;

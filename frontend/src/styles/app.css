@@ -541,3 +541,26 @@ button.link { background: none !important; border: none !important; color: var(-
 .lab-check-field input { justify-self: start; }
 .lab-diagrams.n3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .lab-gantt { width: 100%; height: auto; display: block; }
+
+/* Stage 11: network tools */
+#app > .lab-host.tools-host[hidden] { display: none; }
+.tool-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.lab-side .tool-tabs button { padding: 4px 9px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--text); cursor: pointer; font-size: 12.5px; }
+.lab-side .tool-tabs button:hover { border-color: var(--accent); }
+.lab-side .tool-tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tool-form .primary { margin-top: 10px; width: 100%; padding: 7px; border-radius: 6px; border: none; background: var(--accent); color: #fff; cursor: pointer; }
+.tool-form .primary:disabled { opacity: .6; cursor: wait; }
+.lab-note.warn { padding: 8px 10px; border-left: 3px solid var(--c-retrans, #f59e0b); background: color-mix(in srgb, var(--c-retrans, #f59e0b) 12%, transparent); }
+.tool-error { color: var(--c-rst, #ef4444); }
+.tool-route { font-weight: 600; margin: 10px 0; }
+.tool-chart { margin: 10px 0; max-width: 620px; }
+.dns-steps { list-style: none; padding: 0; margin: 10px 0; max-width: 900px; }
+.dns-step { border-left: 3px solid var(--border); padding: 6px 10px; margin: 8px 0; background: var(--panel); border-radius: 0 6px 6px 0; }
+.dns-step.dns-referral { border-left-color: var(--accent); }
+.dns-step.dns-answer { border-left-color: var(--c-data, #22c55e); }
+.dns-step.dns-timeout, .dns-step.dns-nxdomain { border-left-color: var(--c-rst, #ef4444); }
+.dns-out { font-size: 12px; color: var(--muted); margin: 2px 0 4px; }
+.dns-recs { display: flex; flex-direction: column; gap: 1px; font-size: 12px; margin: 3px 0; }
+.dns-recs > span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.dns-final { padding: 8px 10px; font-weight: 600; max-width: 900px; }
+.dns-final code { display: block; }
