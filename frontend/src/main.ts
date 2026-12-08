@@ -11,6 +11,7 @@ import { api, ApiError, download, uploadCaptureFile } from './api';
 import { BookmarkSet, toRanges } from './bookmarks';
 import { BookmarkPanel } from './views/bookmarkPanel';
 import { CaptureFilterBox } from './views/captureFilter';
+import { printReport } from './report';
 import { openSaveDialog, type ExportScope } from './views/saveDialog';
 import { connectLive } from './live';
 import { onLanguageChange, setLanguage, t } from './i18n';
@@ -415,6 +416,7 @@ function registerCommands(): void {
   commands.add(...tabCommands);
   commands.add(
     { id: 'open', label: 'cmd.open', keys: 'Ctrl+O', icon: 'open', run: () => void chooseFile(), enabled: () => state.upload === null, keywords: 'dosya file pcap yükle' },
+    { id: 'report', label: 'cmd.report', icon: 'export', run: () => void makeReport(), enabled: () => !ui.save.disabled, keywords: 'rapor report pdf yazdır print' },
     { id: 'save', label: 'cmd.save', keys: 'Ctrl+S', icon: 'save', run: () => openSave(), enabled: () => !ui.save.disabled, keywords: 'export dışa aktar pcapng oturum' },
     { id: 'settings', label: 'cmd.settings', icon: 'settings', run: () => ui.settings.click(), keywords: 'ayarlar preferences' },
     { id: 'bookmark', label: 'cmd.bookmark', keys: 'B', icon: 'bookmark', run: () => void toggleBookmark(), enabled: () => state.selectedPacket !== null || state.selectedConnection !== null, keywords: 'yer işareti not star' },
@@ -603,7 +605,7 @@ const SEP = { separator: true } as const;
 const menuBar = new MenuBar(ui.menubar, [
   {
     id: 'file', label: 'menu.file',
-    entries: () => [cmd('open'), recentSubmenuEntries(), cmd('save'), cmd('exportPng'), cmd('exportSvg'), cmd('exportGif'), SEP, cmd('settings')].flat(),
+    entries: () => [cmd('open'), recentSubmenuEntries(), cmd('save'), cmd('report'), cmd('exportPng'), cmd('exportSvg'), cmd('exportGif'), SEP, cmd('settings')].flat(),
   },
   { id: 'edit', label: 'menu.edit', entries: () => [cmd('copyRow'), cmd('bookmark'), SEP, cmd('focusFilter'), cmd('clearFilter'), SEP, cmd('gotoPacket'), cmd('palette')] },
   {
@@ -1185,6 +1187,15 @@ function anonymizeBody(choices: { removePayload: boolean; scrubDnsNames: boolean
     ranges: scope === 'filtered' && filtered ? toRanges(filtered.map((r) => r.n)) : null,
     connection: scope === 'connection' ? state.selectedConnection : null,
   };
+}
+
+async function makeReport(): Promise<void> {
+  try {
+    showMessage(t('report.preparing'));
+    await printReport(state.session?.sourceName ?? t('report.untitled'));
+  } catch (error) {
+    showError(error);
+  }
 }
 
 async function run(work: () => Promise<string>): Promise<void> {

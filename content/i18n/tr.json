@@ -833,7 +833,8 @@
     "updates": "Güncellemeleri denetle",
     "quit": "Çık",
     "guide": "Kullanıcı kılavuzu (yakında)",
-    "later": "{name} (sonraki aşamada)"
+    "later": "{name} (sonraki aşamada)",
+    "report": "Rapor oluştur (PDF)…"
   },
   "palette": {
     "title": "Komut paleti",
@@ -1933,5 +1934,54 @@
       "about": "Açıklamalardaki altı çizili terimlerin üzerine gelince kısa tanımı görürsün; tıklarsan burası açılır.",
       "none": "Eşleşen terim yok."
     }
+  },
+  "report": {
+    "title": "PackWhisper trafik raporu",
+    "preparing": "Rapor hazırlanıyor, yazdırma penceresinde PDF olarak kaydedebilirsin",
+    "untitled": "Adsız oturum",
+    "none": "Bu bölümde gösterilecek bir şey yok.",
+    "facts": {
+      "source": "Kaynak",
+      "created": "Oluşturulma",
+      "duration": "Süre",
+      "packets": "Paket",
+      "connections": "Bağlantı",
+      "bytes": "Toplam veri",
+      "rtt": "Ortalama gidiş-dönüş süresi",
+      "retrans": "Yeniden gönderim",
+      "quality": "Bağlantı kalitesi"
+    },
+    "sections": {
+      "summary": "Özet",
+      "protocols": "Protokoller",
+      "apps": "Uygulamalar",
+      "conversations": "En çok veri taşıyan konuşmalar",
+      "names": "Sorgulanan alan adları",
+      "countries": "Ülkeler",
+      "findings": "Dikkat çeken durumlar",
+      "plaintext": "Şifresiz istekler",
+      "expert": "Uzman bilgisi"
+    },
+    "findingsNote": "Her madde zararsız bir nedenle de oluşabilir; kesin bir sonuç değil, bakmaya değer bir ipucudur.",
+    "col": {
+      "protocol": "Protokol",
+      "packets": "Paket",
+      "bytes": "Veri",
+      "app": "Uygulama",
+      "connections": "Bağlantı",
+      "sent": "Giden",
+      "received": "Gelen",
+      "between": "Taraflar",
+      "transport": "Tür",
+      "name": "Ad",
+      "count": "Adet",
+      "country": "Ülke",
+      "level": "Seviye",
+      "finding": "Durum",
+      "host": "Sunucu",
+      "request": "İstek",
+      "group": "Grup"
+    },
+    "footer": "Bu rapor PackWhisper ile yerel olarak üretildi. Adresler ve alan adları içerir; paylaşmadan önce gözden geçir."
   }
 }

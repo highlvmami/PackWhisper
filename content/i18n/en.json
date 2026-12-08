@@ -833,7 +833,8 @@
     "updates": "Check for updates",
     "quit": "Exit",
     "guide": "User guide (coming soon)",
-    "later": "{name} (later stage)"
+    "later": "{name} (later stage)",
+    "report": "Create report (PDF)…"
   },
   "palette": {
     "title": "Command palette",
@@ -1933,5 +1934,54 @@
       "about": "Hover underlined terms in explanations for a short definition; click one to open it here.",
       "none": "No matching term."
     }
+  },
+  "report": {
+    "title": "PackWhisper traffic report",
+    "preparing": "Preparing the report; save it as PDF in the print window",
+    "untitled": "Untitled session",
+    "none": "Nothing to show in this section.",
+    "facts": {
+      "source": "Source",
+      "created": "Created",
+      "duration": "Duration",
+      "packets": "Packets",
+      "connections": "Connections",
+      "bytes": "Total data",
+      "rtt": "Average round trip",
+      "retrans": "Retransmissions",
+      "quality": "Connection quality"
+    },
+    "sections": {
+      "summary": "Summary",
+      "protocols": "Protocols",
+      "apps": "Applications",
+      "conversations": "Conversations with the most data",
+      "names": "Looked-up names",
+      "countries": "Countries",
+      "findings": "Things worth a look",
+      "plaintext": "Unencrypted requests",
+      "expert": "Expert info"
+    },
+    "findingsNote": "Each item can also have a harmless cause; it is a hint worth checking, not a verdict.",
+    "col": {
+      "protocol": "Protocol",
+      "packets": "Packets",
+      "bytes": "Data",
+      "app": "Application",
+      "connections": "Connections",
+      "sent": "Sent",
+      "received": "Received",
+      "between": "Between",
+      "transport": "Type",
+      "name": "Name",
+      "count": "Count",
+      "country": "Country",
+      "level": "Level",
+      "finding": "Finding",
+      "host": "Host",
+      "request": "Request",
+      "group": "Group"
+    },
+    "footer": "This report was generated locally by PackWhisper. It contains addresses and names; review it before sharing."
   }
 }
