@@ -107,3 +107,54 @@ public class Stage10ServerTests(ServerFixture fixture) : IClassFixture<ServerFix
         Assert.Equal("http3", http[2].GetProperty("version").GetString());
     }
 }
+
+/// <summary>Stage 11 API: network tools (J1-J6). Only the parts that need no network are called for real.</summary>
+public class Stage11ServerTests(ServerFixture fixture) : IClassFixture<ServerFixture>
+{
+    [Fact]
+    public async Task Subnet_describes_and_divides()
+    {
+        using var client = fixture.Client();
+        var response = await client.PostAsJsonAsync("/api/tools/subnet", new { input = "192.168.0.0/24", newPrefix = 26 });
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("255.255.255.0", json.GetProperty("subnet").GetProperty("netmask").GetString());
+        Assert.Equal(4, json.GetProperty("split").GetProperty("parts").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Subnet_rejects_garbage()
+    {
+        using var client = fixture.Client();
+        var response = await client.PostAsJsonAsync("/api/tools/subnet", new { input = "banana" });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Ping_refuses_a_multicast_target()
+    {
+        using var client = fixture.Client();
+        var response = await client.PostAsJsonAsync("/api/tools/ping", new { target = "224.0.0.1" });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Lan_scan_without_consent_probes_nothing()
+    {
+        using var client = fixture.Client();
+        var subnets = await client.GetFromJsonAsync<JsonElement>("/api/tools/lan/subnets");
+        if (subnets.GetArrayLength() == 0) return; // the build machine may have no private network
+        var response = await client.PostAsJsonAsync("/api/tools/lan/scan", new { consent = false });
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("tools.lan.errors.consent", json.GetProperty("errorKey").GetString());
+        Assert.Equal(0, json.GetProperty("probed").GetInt32());
+    }
+
+    [Fact]
+    public async Task Dns_rejects_an_unknown_type()
+    {
+        using var client = fixture.Client();
+        var json = await (await client.PostAsJsonAsync("/api/tools/dns", new { name = "example.com", type = "XYZ" })).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("error", json.GetProperty("result").GetString());
+    }
+}

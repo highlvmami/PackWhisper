@@ -148,6 +148,7 @@ public static class ApiEndpoints
         api.MapChartsApi();
         api.MapAnalysisApi();
         api.MapSimulationApi();
+        api.MapToolsApi();
 
         api.MapGet("/settings", async (ISettingsStore store) => Results.Ok(await store.LoadAsync()));
         api.MapPut("/settings", async (AppSettings settings, ISettingsStore store, SessionManager sessions) =>
