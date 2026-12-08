@@ -103,3 +103,52 @@ public class IpInfoTests
         Assert.Null(r.Country);
     }
 }
+
+public class PingToolsTests
+{
+    private sealed class Fake(Func<int, int, PingReply> f) : IPinger
+    {
+        private int _n;
+        public Task<PingReply> SendAsync(IPAddress t, int ttl, int size, int timeoutMs, CancellationToken ct) =>
+            Task.FromResult(f(ttl, _n++));
+    }
+
+    [Fact]
+    public void StatsCountLossAndJitter()
+    {
+        var r = new List<PingReply> { new(10, "ok", "1.1.1.1", 50), new(null, "timeout", null, null), new(20, "ok", "1.1.1.1", 50) };
+        var s = PingTools.Stats(r);
+        Assert.Equal(3, s.Sent);
+        Assert.Equal(2, s.Received);
+        Assert.Equal(15, s.Avg);
+        Assert.Equal(10, s.Jitter);
+        Assert.InRange(s.LossPercent, 33.3, 33.4);
+    }
+
+    [Fact]
+    public async Task CountIsCapped()
+    {
+        var p = new Fake((_, _) => new PingReply(1, "ok", "1.1.1.1", 50));
+        var run = await PingTools.PingAsync(p, IPAddress.Parse("1.1.1.1"), "x", 500, 0, 32, 100, CancellationToken.None);
+        Assert.Equal(PingTools.MaxCount, run.Replies.Count);
+    }
+
+    [Fact]
+    public async Task TraceStopsWhenReached()
+    {
+        var p = new Fake((ttl, _) => ttl < 3 ? new PingReply(5, "ttl", $"10.0.0.{ttl}", null) : new PingReply(9, "ok", "203.0.113.9", 50));
+        var run = await PingTools.TraceAsync(p, IPAddress.Parse("203.0.113.9"), "x", 30, 100, CancellationToken.None);
+        Assert.True(run.Reached);
+        Assert.Equal(3, run.Hops.Count);
+        Assert.Equal("10.0.0.1", run.Hops[0].Address);
+    }
+
+    [Fact]
+    public async Task TraceGivesUpAfterSilentHops()
+    {
+        var p = new Fake((_, _) => new PingReply(null, "timeout", null, null));
+        var run = await PingTools.TraceAsync(p, IPAddress.Parse("203.0.113.9"), "x", 30, 100, CancellationToken.None);
+        Assert.False(run.Reached);
+        Assert.Equal(PingTools.MaxSilentHops, run.Hops.Count);
+    }
+}
