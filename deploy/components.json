@@ -3,50 +3,150 @@
   "components": [
     {
       "id": "core",
-      "name": { "tr": "PackWhisper uygulaması", "en": "PackWhisper application" },
-      "description": { "tr": "Masaüstü uygulaması, yerel sunucu, arayüz ve güncelleyici.", "en": "Desktop app, local server, user interface and updater." },
+      "name": {
+        "tr": "PackWhisper uygulaması",
+        "en": "PackWhisper application"
+      },
+      "description": {
+        "tr": "Masaüstü uygulaması, yerel sunucu, arayüz ve güncelleyici.",
+        "en": "Desktop app, local server, user interface and updater."
+      },
       "required": true,
       "recommended": true,
-      "paths": ["*"]
+      "paths": [
+        "*"
+      ]
+    },
+    {
+      "id": "runtime",
+      "name": {
+        "tr": ".NET çalışma zamanı",
+        "en": ".NET runtime"
+      },
+      "description": {
+        "tr": "Uygulamanın çalıştığı .NET kütüphaneleri. Nadiren değişir, güncellemelerde yeniden indirilmez.",
+        "en": ".NET libraries the app runs on. Rarely changes, so updates do not download it again."
+      },
+      "required": true,
+      "recommended": true,
+      "paths": [
+        "System.*",
+        "Microsoft.*",
+        "Presentation*",
+        "UIAutomation*",
+        "WindowsBase.dll",
+        "mscor*",
+        "netstandard.dll",
+        "Accessibility.dll",
+        "DirectWriteForwarder.dll",
+        "ReachFramework.dll",
+        "WindowsFormsIntegration.dll",
+        "clrjit.dll",
+        "coreclr.dll",
+        "clretwrc.dll",
+        "clrgc.dll",
+        "hostpolicy.dll",
+        "D3DCompiler*",
+        "PenImc*",
+        "vcruntime*",
+        "wpfgfx*",
+        "api-ms-win-*",
+        "ucrtbase.dll",
+        "msquic*",
+        "createdump.exe",
+        "e_sqlite3.dll",
+        "WebView2Loader.dll"
+      ]
     },
     {
       "id": "lessons",
-      "name": { "tr": "Dersler ve sözlük", "en": "Lessons and glossary" },
-      "description": { "tr": "Eğitim içerikleri, quizler ve terimler sözlüğü.", "en": "Lessons, quizzes and the glossary." },
+      "name": {
+        "tr": "Dersler ve sözlük",
+        "en": "Lessons and glossary"
+      },
+      "description": {
+        "tr": "Eğitim içerikleri, quizler ve terimler sözlüğü.",
+        "en": "Lessons, quizzes and the glossary."
+      },
       "recommended": true,
-      "paths": ["content/lessons/", "content/quizzes/", "content/glossary/"]
+      "paths": [
+        "content/lessons/",
+        "content/quizzes/",
+        "content/glossary/"
+      ]
     },
     {
       "id": "demo",
-      "name": { "tr": "Demo kayıtları ve senaryolar", "en": "Demo captures and scenarios" },
-      "description": { "tr": "Npcap olmadan denemek için örnek pcap dosyaları ve simülasyon senaryoları.", "en": "Sample pcap files and simulation scenarios to try without Npcap." },
+      "name": {
+        "tr": "Demo kayıtları ve senaryolar",
+        "en": "Demo captures and scenarios"
+      },
+      "description": {
+        "tr": "Npcap olmadan denemek için örnek pcap dosyaları ve simülasyon senaryoları.",
+        "en": "Sample pcap files and simulation scenarios to try without Npcap."
+      },
       "recommended": true,
-      "paths": ["content/demo-pcaps/", "content/scenarios/"]
+      "paths": [
+        "content/demo-pcaps/",
+        "content/scenarios/"
+      ]
     },
     {
       "id": "ctf",
-      "name": { "tr": "CTF görevleri", "en": "CTF challenges" },
-      "description": { "tr": "Ağ analizi pratik görevleri.", "en": "Network analysis practice challenges." },
-      "paths": ["content/ctf/"]
+      "name": {
+        "tr": "CTF görevleri",
+        "en": "CTF challenges"
+      },
+      "description": {
+        "tr": "Ağ analizi pratik görevleri.",
+        "en": "Network analysis practice challenges."
+      },
+      "paths": [
+        "content/ctf/"
+      ]
     },
     {
       "id": "geoip",
-      "name": { "tr": "GeoIP veritabanı", "en": "GeoIP database" },
-      "description": { "tr": "IP adreslerinin ülke bilgisini çevrimdışı gösterir.", "en": "Shows the country of IP addresses offline." },
+      "name": {
+        "tr": "GeoIP veritabanı",
+        "en": "GeoIP database"
+      },
+      "description": {
+        "tr": "IP adreslerinin ülke bilgisini çevrimdışı gösterir.",
+        "en": "Shows the country of IP addresses offline."
+      },
       "recommended": true,
-      "paths": ["content/geoip/"]
+      "paths": [
+        "content/geoip/"
+      ]
     },
     {
       "id": "cli",
-      "name": { "tr": "Komut satırı aracı (pwhisper)", "en": "Command-line tool (pwhisper)" },
-      "description": { "tr": "Kayıt dosyalarını terminalden okumak ve betiklerde kullanmak için.", "en": "Read captures from a terminal and use them in scripts." },
-      "paths": ["pwhisper.exe"]
+      "name": {
+        "tr": "Komut satırı aracı (pwhisper)",
+        "en": "Command-line tool (pwhisper)"
+      },
+      "description": {
+        "tr": "Kayıt dosyalarını terminalden okumak ve betiklerde kullanmak için.",
+        "en": "Read captures from a terminal and use them in scripts."
+      },
+      "paths": [
+        "pwhisper.exe"
+      ]
     },
     {
       "id": "plugin-sample",
-      "name": { "tr": "Örnek eklenti", "en": "Sample plugin" },
-      "description": { "tr": "Kendi protokol çözücünü yazmak için örnek.", "en": "A sample to write your own protocol dissector." },
-      "paths": ["plugins/sample/"]
+      "name": {
+        "tr": "Örnek eklenti",
+        "en": "Sample plugin"
+      },
+      "description": {
+        "tr": "Kendi protokol çözücünü yazmak için örnek.",
+        "en": "A sample to write your own protocol dissector."
+      },
+      "paths": [
+        "plugins/sample/"
+      ]
     }
   ]
 }

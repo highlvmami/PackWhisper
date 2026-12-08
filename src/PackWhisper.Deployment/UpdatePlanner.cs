@@ -40,7 +40,8 @@ public static class UpdatePlanner
     {
         // Without install.json (development build) only the required components are considered installed.
         var local = installed?.Component(component.Id);
-        if (local is null) return installed is null && component.Required;
+        // A required component the install does not have yet (for example one split out of core later) must come along.
+        if (local is null) return component.Required;
         return !SemVersion.TryParse(local.Version, out var lv) || !SemVersion.TryParse(component.Version, out var rv) || !lv.Equals(rv);
     }
 }

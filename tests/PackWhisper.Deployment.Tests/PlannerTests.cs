@@ -30,6 +30,17 @@ public class PlannerTests
     }
 
     [Fact]
+    public void A_required_component_missing_from_the_install_is_downloaded()
+    {
+        var manifest = TestData.Manifest("1.1.0", null,
+            TestData.Component("core", "1.1.0", required: true),
+            TestData.Component("runtime", "1.0.0", required: true),
+            TestData.Component("ctf", "1.1.0"));
+        var result = UpdatePlanner.Plan(manifest, SemVersion.Parse("1.0.0"), Installed(("core", "1.0.0")), null);
+        Assert.Equal(["core", "runtime"], result.ComponentsToDownload.Select(c => c.Id));
+    }
+
+    [Fact]
     public void Below_min_supported_is_mandatory_and_cannot_be_skipped()
     {
         var result = UpdatePlanner.Plan(TestData.Manifest("2.0.0", "1.5.0"), SemVersion.Parse("1.0.0"), null, skippedVersion: "2.0.0");

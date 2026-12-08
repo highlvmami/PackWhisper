@@ -99,3 +99,7 @@ sil" işaretlenirse `%LocalAppData%\PackWhisper` klasörünü de siler. Npcap'e 
 
 - Kurulum programı tek dosya ve self-contained olduğu için ~70 MB; .NET kurulu olmayan
   bilgisayarlarda da çalışır. İleride bir "ince önyükleyici" ile küçültülebilir.
+
+## Runtime component
+
+The `runtime` component holds the .NET and WPF libraries (System.*, Microsoft.*, Presentation*, native runtime files). It is split from `core` so an update downloads only the few megabytes of PackWhisper's own files while the runtime keeps its version. The release script keeps a component's version when its content hash is unchanged. Installs made before the split get the runtime component on their next update because it is required.

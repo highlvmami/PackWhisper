@@ -112,6 +112,7 @@ public sealed record NpcapRequirement(string MinVersion, string DownloadPage);
 public static class ComponentIds
 {
     public const string Core = "core";
+    public const string Runtime = "runtime";
     public const string Lessons = "lessons";
     public const string Demo = "demo";
     public const string Ctf = "ctf";
