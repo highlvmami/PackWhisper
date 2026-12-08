@@ -1,0 +1,46 @@
+{
+  "id": "link-layer",
+  "order": 11,
+  "title": {
+    "tr": "Bağlantı katmanı",
+    "en": "The link layer"
+  },
+  "summary": {
+    "tr": "Ethernet, MAC adresleri, anahtarlar ve ortak ortam.",
+    "en": "Ethernet, MAC addresses, switches and shared media."
+  },
+  "kurose": "6.3, 6.4",
+  "steps": [
+    {
+      "id": "intro",
+      "text": {
+        "tr": "Bağlantı katmanı, paketi aynı ağdaki bir sonraki cihaza taşır. Her ağ kartının bir MAC adresi vardır ve çerçeveler bu adresle teslim edilir.",
+        "en": "The link layer moves a packet to the next device on the same network. Every network card has a MAC address and frames are delivered by it."
+      }
+    },
+    {
+      "id": "switch",
+      "text": {
+        "tr": "Bir anahtar hangi MAC'in hangi portta olduğunu çerçeveleri izleyerek öğrenir. Bilmediği hedefi tüm portlara yayar (flooding). Laboratuvarda anahtar deneyini çalıştır.",
+        "en": "A switch learns which MAC is on which port by watching frames. It floods frames for unknown destinations. Run the switch experiment in the lab."
+      },
+      "go": "lab"
+    },
+    {
+      "id": "access",
+      "text": {
+        "tr": "Ortak ortamda iki cihaz aynı anda konuşursa çarpışma olur. ALOHA ve CSMA/CD bunu farklı yollarla çözer; deneyde verim eğrilerini karşılaştır.",
+        "en": "On a shared medium two devices talking at once collide. ALOHA and CSMA/CD handle it in different ways; compare the throughput curves in the experiment."
+      },
+      "go": "lab"
+    },
+    {
+      "id": "mac",
+      "text": {
+        "tr": "MAC adresinin ilk yarısı üreticiyi gösterir. Yerel ağ keşfi aracı bunu kullanarak cihazların üreticisini yazar.",
+        "en": "The first half of a MAC address names the vendor. The local network tool uses it to show the vendor of each device."
+      },
+      "go": "tools"
+    }
+  ]
+}

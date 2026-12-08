@@ -1,0 +1,84 @@
+{
+  "id": "web-page",
+  "order": 1,
+  "title": {
+    "tr": "Bir web sayfası nasıl açılır?",
+    "en": "How does a web page open?"
+  },
+  "summary": {
+    "tr": "Adres çubuğuna bir ad yazdığında sırayla DNS, TCP, TLS ve HTTP çalışır.",
+    "en": "When you type a name, DNS, TCP, TLS and HTTP run one after the other."
+  },
+  "kurose": "2.2, 2.4, 3.5, 8.6",
+  "steps": [
+    {
+      "id": "intro",
+      "text": {
+        "tr": "Bir siteye girmeden önce tarayıcı sadece bir ad biliyor, bir IP adresi bilmiyor. Bu derste adın adrese, adresin bağlantıya, bağlantının da güvenli bir oturuma dönüşmesini gerçek trafikte izleyeceksin.",
+        "en": "Before you open a site the browser knows only a name, not an IP address. In this lesson you watch the name become an address, the address a connection and the connection a secure session, in real traffic."
+      }
+    },
+    {
+      "id": "dns",
+      "text": {
+        "tr": "Yakalamayı başlat ve tarayıcıda bir siteye gir. İlk olarak bir DNS sorgusu çıkmalı: tarayıcı adın IP adresini soruyor.",
+        "en": "Start a capture and open a site in the browser. A DNS query should come first: the browser asks for the IP address of the name."
+      },
+      "watch": [
+        "DnsQuery"
+      ],
+      "hint": {
+        "tr": "Sorgu görünmüyorsa tarayıcının DNS önbelleği yanıtı tutuyor olabilir; başka bir site dene.",
+        "en": "If you see no query the browser may have the answer cached; try another site."
+      }
+    },
+    {
+      "id": "dns-answer",
+      "text": {
+        "tr": "Cevap geldiğinde ad, bir IP adresine ve bir TTL değerine bağlanır. TTL, bu cevabın önbellekte ne kadar tutulacağını söyler.",
+        "en": "When the answer arrives the name is tied to an IP address and a TTL. The TTL says how long the answer may be cached."
+      },
+      "watch": [
+        "DnsResponse"
+      ]
+    },
+    {
+      "id": "tcp",
+      "text": {
+        "tr": "Şimdi tarayıcı o adrese bir TCP bağlantısı açar: SYN, SYN-ACK, ACK. Ok diyagramında üç okun tamamlandığını gör.",
+        "en": "Now the browser opens a TCP connection to that address: SYN, SYN-ACK, ACK. See the three arrows complete in the arrow diagram."
+      },
+      "watch": [
+        "TcpHandshakeComplete"
+      ]
+    },
+    {
+      "id": "tls",
+      "text": {
+        "tr": "Bağlantının üstünde TLS başlar. İstemci ilk mesajında (ClientHello) hangi siteye gitmek istediğini açıkça yazar; buna SNI denir.",
+        "en": "TLS starts on top of the connection. In its first message (ClientHello) the client states which site it wants; this is the SNI."
+      },
+      "watch": [
+        "TlsClientHello"
+      ]
+    },
+    {
+      "id": "tls-server",
+      "text": {
+        "tr": "Sunucu ServerHello ile cevap verir ve şifreleme parametrelerini seçer. Bundan sonrası şifrelidir, yakalamada içerik görünmez.",
+        "en": "The server answers with ServerHello and picks the encryption parameters. Everything after this is encrypted, so the capture shows no content."
+      },
+      "watch": [
+        "TlsServerHello"
+      ]
+    },
+    {
+      "id": "done",
+      "text": {
+        "tr": "Özet: DNS adı adrese çevirdi, TCP güvenilir bir bağlantı kurdu, TLS onu şifreledi, HTTP de şifrenin içinde çalıştı. Aynı zinciri Araçlar sekmesindeki DNS çözümleyicide kök sunuculardan başlayarak adım adım da görebilirsin.",
+        "en": "Summary: DNS turned the name into an address, TCP built a reliable connection, TLS encrypted it and HTTP ran inside. You can also follow the DNS part from the root servers in the DNS resolver of the Tools tab."
+      },
+      "go": "tools"
+    }
+  ]
+}

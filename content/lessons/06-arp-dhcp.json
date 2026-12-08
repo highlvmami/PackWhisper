@@ -1,0 +1,53 @@
+{
+  "id": "arp-dhcp",
+  "order": 6,
+  "title": {
+    "tr": "ARP ve DHCP",
+    "en": "ARP and DHCP"
+  },
+  "summary": {
+    "tr": "Ağa katılırken adres alma ve yerel ağda kimin kim olduğu.",
+    "en": "Getting an address when joining a network, and who is who on the local network."
+  },
+  "kurose": "4.3.3, 6.4.1",
+  "steps": [
+    {
+      "id": "intro",
+      "text": {
+        "tr": "Yerel ağda paketler IP adresiyle değil MAC adresiyle teslim edilir. ARP, 'şu IP kimde?' sorusunu cevaplar. DHCP ise ağa yeni katılan cihaza adres verir.",
+        "en": "On a local network packets are delivered by MAC address, not IP. ARP answers 'who has this IP?'. DHCP gives an address to a device that has just joined."
+      }
+    },
+    {
+      "id": "arp",
+      "text": {
+        "tr": "Ağdaki başka bir cihaza ping at (Araçlar sekmesi) ya da bekle: bir ARP isteği çıkar, 'IP adresi X kimde?'.",
+        "en": "Ping another device on the network (Tools tab) or wait: an ARP request shows up, 'who has IP address X?'."
+      },
+      "watch": [
+        "ArpRequest"
+      ],
+      "go": "tools"
+    },
+    {
+      "id": "arp-reply",
+      "text": {
+        "tr": "Cevapta sahibi MAC adresini bildirir. Yerel ağ keşfi aracı da aynı soruyu sırayla tüm adreslere sorar.",
+        "en": "The owner answers with its MAC address. The local network tool asks the same question for every address in turn."
+      },
+      "watch": [
+        "ArpReply"
+      ]
+    },
+    {
+      "id": "dhcp",
+      "text": {
+        "tr": "Wi-Fi'ı kapatıp açarsan DHCP el sıkışmasını yakalayabilirsin: Discover, Offer, Request, Ack (DORA). Sonunda IP adresin, ağ geçidin ve DNS sunucuların belli olur.",
+        "en": "If you switch Wi-Fi off and on you can catch the DHCP exchange: Discover, Offer, Request, Ack (DORA). In the end your IP address, gateway and DNS servers are known."
+      },
+      "watch": [
+        "DhcpAck"
+      ]
+    }
+  ]
+}

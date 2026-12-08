@@ -1,0 +1,55 @@
+{
+  "id": "tcp-reliability",
+  "order": 8,
+  "title": {
+    "tr": "TCP güvenilirliği ve tıkanıklık kontrolü",
+    "en": "TCP reliability and congestion control"
+  },
+  "summary": {
+    "tr": "Kayıp paket, yeniden gönderim ve cwnd'in nasıl değiştiği.",
+    "en": "Lost packets, retransmissions and how cwnd changes."
+  },
+  "kurose": "3.5, 3.6, 3.7",
+  "steps": [
+    {
+      "id": "intro",
+      "text": {
+        "tr": "TCP her baytı numaralar ve alıcıdan onay bekler. Onay gelmezse paketi yeniden gönderir. Ayrıca ağı boğmamak için gönderme hızını kendisi ayarlar.",
+        "en": "TCP numbers every byte and waits for acknowledgements. If none arrives it resends. It also adjusts its own sending rate so it does not choke the network."
+      }
+    },
+    {
+      "id": "retransmit",
+      "text": {
+        "tr": "Kayıplı bir ağda ya da örnek bir kayıtta bir yeniden gönderim bul. Ok diyagramında turuncu okla işaretlenir.",
+        "en": "On a lossy network or in a sample capture find a retransmission. The arrow diagram marks it with an orange arrow."
+      },
+      "watch": [
+        "TcpRetransmission",
+        "TcpFastRetransmission"
+      ],
+      "hint": {
+        "tr": "Yeniden gönderim çıkmıyorsa bir pcap dosyası aç ve 'Açık yakalamada ara' düğmesini kullan.",
+        "en": "If none appears open a pcap file and use the 'Search the open capture' button."
+      }
+    },
+    {
+      "id": "dupack",
+      "text": {
+        "tr": "Üç tekrarlanan ACK, alıcının bir segmenti kaçırdığının işaretidir; gönderici zaman aşımını beklemeden hızlı yeniden gönderim yapar.",
+        "en": "Three duplicate ACKs tell the sender that the receiver missed a segment; the sender resends without waiting for the timeout."
+      },
+      "watch": [
+        "TcpDuplicateAck"
+      ]
+    },
+    {
+      "id": "sim",
+      "text": {
+        "tr": "Gerçek trafikte cwnd görünmez. Laboratuvarda TCP Reno'yu çalıştırıp yavaş başlangıç, kaçınma ve kayıp sonrası düşüşü adım adım izle.",
+        "en": "cwnd is invisible in real traffic. Run TCP Reno in the lab and follow slow start, avoidance and the drop after a loss step by step."
+      },
+      "go": "lab"
+    }
+  ]
+}

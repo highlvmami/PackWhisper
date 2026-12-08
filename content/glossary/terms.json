@@ -1,0 +1,683 @@
+[
+  {
+    "id": "syn",
+    "term": {
+      "tr": "SYN",
+      "en": "SYN"
+    },
+    "short": {
+      "tr": "Bağlantı isteği bayrağı.",
+      "en": "The connection request flag."
+    },
+    "long": {
+      "tr": "TCP başlığındaki bir bittir. İstemci bağlantı açmak için ilk pakette SYN'i açar ve başlangıç sıra numarasını bildirir.",
+      "en": "A bit in the TCP header. To open a connection the client sets SYN in the first packet and announces its initial sequence number."
+    },
+    "kurose": "3.5.6",
+    "aliases": [
+      "SYN"
+    ]
+  },
+  {
+    "id": "ack",
+    "term": {
+      "tr": "ACK",
+      "en": "ACK"
+    },
+    "short": {
+      "tr": "Onay bayrağı ve numarası.",
+      "en": "The acknowledgement flag and number."
+    },
+    "long": {
+      "tr": "Alıcının, belirtilen numaraya kadar olan baytları aldığını bildirir. Gönderici bundan sonra gelecek baytı beklediğini anlar.",
+      "en": "Tells the sender that everything up to the given number was received and the next expected byte is that number."
+    },
+    "kurose": "3.5.2",
+    "aliases": [
+      "ACK"
+    ]
+  },
+  {
+    "id": "fin",
+    "term": {
+      "tr": "FIN",
+      "en": "FIN"
+    },
+    "short": {
+      "tr": "Bağlantıyı kapatma bayrağı.",
+      "en": "The close flag."
+    },
+    "long": {
+      "tr": "Bir taraf göndereceği başka veri kalmadığını FIN ile bildirir. Her yön ayrı kapatılır.",
+      "en": "A side uses FIN to say it has no more data to send. Each direction is closed separately."
+    },
+    "kurose": "3.5.6",
+    "aliases": [
+      "FIN"
+    ]
+  },
+  {
+    "id": "rst",
+    "term": {
+      "tr": "RST",
+      "en": "RST"
+    },
+    "short": {
+      "tr": "Bağlantıyı aniden sıfırlama bayrağı.",
+      "en": "The abrupt reset flag."
+    },
+    "long": {
+      "tr": "Bağlantının geçersiz olduğunu ya da bir porta hizmet verilmediğini bildirir ve bağlantıyı hemen keser.",
+      "en": "Says the connection is invalid or that nothing listens on a port, and ends the connection at once."
+    },
+    "kurose": "3.5.6",
+    "aliases": [
+      "RST"
+    ]
+  },
+  {
+    "id": "seq",
+    "term": {
+      "tr": "Sıra numarası",
+      "en": "Sequence number"
+    },
+    "short": {
+      "tr": "Segmentteki ilk baytın numarası.",
+      "en": "The number of the first byte in a segment."
+    },
+    "long": {
+      "tr": "TCP her baytı numaralar. Sıra numarası, segmentin verisinin akıştaki yerini gösterir. PackWhisper göreli numaraları (0'dan başlayan) de gösterir.",
+      "en": "TCP numbers every byte. The sequence number gives the place of the segment's data in the stream. PackWhisper also shows relative numbers starting at 0."
+    },
+    "kurose": "3.5.2",
+    "aliases": [
+      "sequence number"
+    ]
+  },
+  {
+    "id": "mss",
+    "term": {
+      "tr": "MSS",
+      "en": "MSS"
+    },
+    "short": {
+      "tr": "En büyük segment boyutu.",
+      "en": "Maximum segment size."
+    },
+    "long": {
+      "tr": "Bir TCP segmentinin taşıyabileceği en fazla veri baytı. Çoğunlukla Ethernet'te 1460 bayttır.",
+      "en": "The largest amount of data a TCP segment may carry. Usually 1460 bytes on Ethernet."
+    },
+    "kurose": "3.5.1",
+    "aliases": [
+      "MSS"
+    ]
+  },
+  {
+    "id": "rtt",
+    "term": {
+      "tr": "RTT",
+      "en": "RTT"
+    },
+    "short": {
+      "tr": "Gidiş-dönüş süresi.",
+      "en": "Round-trip time."
+    },
+    "long": {
+      "tr": "Bir paketin gidip cevabının dönmesi için geçen süre. TCP zaman aşımını ve hızını RTT'ye göre ayarlar.",
+      "en": "The time for a packet to go and its answer to come back. TCP sets its timeout and speed from the RTT."
+    },
+    "kurose": "3.5.3",
+    "aliases": [
+      "RTT"
+    ]
+  },
+  {
+    "id": "cwnd",
+    "term": {
+      "tr": "cwnd",
+      "en": "cwnd"
+    },
+    "short": {
+      "tr": "Tıkanıklık penceresi.",
+      "en": "Congestion window."
+    },
+    "long": {
+      "tr": "Göndericinin onay beklemeden yolda tutabileceği veri miktarı. Ağ tıkandıkça küçülür, rahat olunca büyür. Gerçek trafikte doğrudan görülemez.",
+      "en": "How much data the sender may keep in flight without waiting for acknowledgements. It shrinks when the network is congested and grows when it is free. It cannot be seen directly in real traffic."
+    },
+    "kurose": "3.7",
+    "aliases": [
+      "cwnd"
+    ]
+  },
+  {
+    "id": "ssthresh",
+    "term": {
+      "tr": "ssthresh",
+      "en": "ssthresh"
+    },
+    "short": {
+      "tr": "Yavaş başlangıç eşiği.",
+      "en": "Slow start threshold."
+    },
+    "long": {
+      "tr": "cwnd bu değere ulaşana kadar her RTT'de ikiye katlanır, sonra yavaşça artar. Kayıpta yarıya indirilir.",
+      "en": "cwnd doubles each RTT until it reaches this value, then grows slowly. It is halved on loss."
+    },
+    "kurose": "3.7.1",
+    "aliases": [
+      "ssthresh"
+    ]
+  },
+  {
+    "id": "window",
+    "term": {
+      "tr": "Alıcı penceresi",
+      "en": "Receive window"
+    },
+    "short": {
+      "tr": "Alıcının kabul edebileceği veri miktarı.",
+      "en": "How much data the receiver can accept."
+    },
+    "long": {
+      "tr": "Alıcı tamponunda ne kadar yer kaldığını gönderene bildirir. Sıfır olursa gönderici durur.",
+      "en": "The receiver tells the sender how much buffer space is left. At zero the sender stops."
+    },
+    "kurose": "3.5.5",
+    "aliases": [
+      "receive window"
+    ]
+  },
+  {
+    "id": "ttl",
+    "term": {
+      "tr": "TTL",
+      "en": "TTL"
+    },
+    "short": {
+      "tr": "Yaşam süresi.",
+      "en": "Time to live."
+    },
+    "long": {
+      "tr": "IP başlığında her yönlendiricide bir azalan sayaç; sıfırlanınca paket atılır. DNS'te aynı ad, bir cevabın önbellekte kalma süresidir (saniye).",
+      "en": "A counter in the IP header that drops by one at each router; at zero the packet is discarded. In DNS the same name means how long an answer may be cached (seconds)."
+    },
+    "kurose": "4.3.1",
+    "aliases": [
+      "TTL"
+    ]
+  },
+  {
+    "id": "nat",
+    "term": {
+      "tr": "NAT",
+      "en": "NAT"
+    },
+    "short": {
+      "tr": "Adres çevirisi.",
+      "en": "Network address translation."
+    },
+    "long": {
+      "tr": "Router, iç ağın özel adreslerini dışarıda tek bir genel adrese çevirir ve eşleşmeleri bir tabloda tutar.",
+      "en": "A router rewrites the private addresses of the inside network to one public address and keeps the mapping in a table."
+    },
+    "kurose": "4.3.4",
+    "aliases": [
+      "NAT"
+    ]
+  },
+  {
+    "id": "mac",
+    "term": {
+      "tr": "MAC adresi",
+      "en": "MAC address"
+    },
+    "short": {
+      "tr": "Ağ kartının 48 bitlik adresi.",
+      "en": "The 48-bit address of a network card."
+    },
+    "long": {
+      "tr": "Aynı ağdaki cihazlar çerçeveleri MAC adresiyle teslim eder. İlk 24 bit üreticiyi gösterir.",
+      "en": "Devices on the same network deliver frames by MAC address. The first 24 bits name the vendor."
+    },
+    "kurose": "6.4.1",
+    "aliases": [
+      "MAC address"
+    ]
+  },
+  {
+    "id": "sni",
+    "term": {
+      "tr": "SNI",
+      "en": "SNI"
+    },
+    "short": {
+      "tr": "TLS'te istenen site adı.",
+      "en": "The site name requested in TLS."
+    },
+    "long": {
+      "tr": "İstemci ClientHello'da hangi siteye bağlanmak istediğini şifresiz yazar; böylece aynı IP'deki birçok siteden doğrusu seçilir.",
+      "en": "The client writes which site it wants in the ClientHello, unencrypted, so the server can choose among many sites on one IP."
+    },
+    "kurose": "8.6",
+    "aliases": [
+      "SNI"
+    ]
+  },
+  {
+    "id": "alpn",
+    "term": {
+      "tr": "ALPN",
+      "en": "ALPN"
+    },
+    "short": {
+      "tr": "TLS'te uygulama protokolü pazarlığı.",
+      "en": "Application protocol negotiation in TLS."
+    },
+    "long": {
+      "tr": "İstemci HTTP/1.1, HTTP/2 gibi desteklediği protokolleri listeler, sunucu birini seçer.",
+      "en": "The client lists protocols it supports, such as HTTP/1.1 and HTTP/2, and the server picks one."
+    },
+    "aliases": [
+      "ALPN"
+    ]
+  },
+  {
+    "id": "tls",
+    "term": {
+      "tr": "TLS",
+      "en": "TLS"
+    },
+    "short": {
+      "tr": "Taşıma katmanı güvenliği.",
+      "en": "Transport layer security."
+    },
+    "long": {
+      "tr": "İki uç arasındaki veriyi şifreler ve karşı tarafın kimliğini doğrular. HTTPS'in temelidir.",
+      "en": "Encrypts data between two ends and checks the identity of the other side. It is the basis of HTTPS."
+    },
+    "kurose": "8.6",
+    "aliases": [
+      "TLS"
+    ]
+  },
+  {
+    "id": "quic",
+    "term": {
+      "tr": "QUIC",
+      "en": "QUIC"
+    },
+    "short": {
+      "tr": "UDP üstünde çalışan taşıma protokolü.",
+      "en": "A transport protocol on top of UDP."
+    },
+    "long": {
+      "tr": "Güvenilirlik, şifreleme ve çoğullamayı tek bağlantıda yapar. HTTP/3 onu kullanır.",
+      "en": "Does reliability, encryption and multiplexing in one connection. HTTP/3 uses it."
+    },
+    "kurose": "3.8",
+    "aliases": [
+      "QUIC"
+    ]
+  },
+  {
+    "id": "dns",
+    "term": {
+      "tr": "DNS",
+      "en": "DNS"
+    },
+    "short": {
+      "tr": "Alan adı sistemi.",
+      "en": "The domain name system."
+    },
+    "long": {
+      "tr": "Adları IP adreslerine çeviren dağıtık bir veritabanı. Sorgu kök, TLD ve yetkili sunuculardan geçebilir.",
+      "en": "A distributed database that turns names into IP addresses. A query can pass the root, TLD and authoritative servers."
+    },
+    "kurose": "2.4",
+    "aliases": [
+      "DNS"
+    ]
+  },
+  {
+    "id": "nxdomain",
+    "term": {
+      "tr": "NXDOMAIN",
+      "en": "NXDOMAIN"
+    },
+    "short": {
+      "tr": "Böyle bir alan adı yok.",
+      "en": "No such domain name."
+    },
+    "long": {
+      "tr": "DNS cevap kodu 3: sorulan ad kayıtlı değil. Yazım hatalarında sık görülür.",
+      "en": "DNS reply code 3: the name asked for does not exist. Common with typos."
+    },
+    "kurose": "2.4",
+    "aliases": [
+      "NXDOMAIN"
+    ]
+  },
+  {
+    "id": "cname",
+    "term": {
+      "tr": "CNAME",
+      "en": "CNAME"
+    },
+    "short": {
+      "tr": "Takma ad kaydı.",
+      "en": "Alias record."
+    },
+    "long": {
+      "tr": "Bir adı başka bir ada yönlendirir; çözümleyici yeni adla devam eder.",
+      "en": "Points one name to another; the resolver continues with the new name."
+    },
+    "kurose": "2.4",
+    "aliases": [
+      "CNAME"
+    ]
+  },
+  {
+    "id": "arp",
+    "term": {
+      "tr": "ARP",
+      "en": "ARP"
+    },
+    "short": {
+      "tr": "IP adresinden MAC adresi bulma.",
+      "en": "Finding a MAC address from an IP address."
+    },
+    "long": {
+      "tr": "Yerel ağa 'bu IP kimde?' diye sorulur, sahibi MAC adresiyle cevap verir.",
+      "en": "The local network is asked 'who has this IP?' and the owner answers with its MAC address."
+    },
+    "kurose": "6.4.1",
+    "aliases": [
+      "ARP"
+    ]
+  },
+  {
+    "id": "dhcp",
+    "term": {
+      "tr": "DHCP",
+      "en": "DHCP"
+    },
+    "short": {
+      "tr": "Otomatik adres dağıtımı.",
+      "en": "Automatic address assignment."
+    },
+    "long": {
+      "tr": "Ağa katılan cihaza IP adresi, ağ geçidi ve DNS sunucuları verir: Discover, Offer, Request, Ack.",
+      "en": "Gives a joining device an IP address, gateway and DNS servers: Discover, Offer, Request, Ack."
+    },
+    "kurose": "4.3.3",
+    "aliases": [
+      "DHCP"
+    ]
+  },
+  {
+    "id": "icmp",
+    "term": {
+      "tr": "ICMP",
+      "en": "ICMP"
+    },
+    "short": {
+      "tr": "Ağ durum ve hata mesajları.",
+      "en": "Network status and error messages."
+    },
+    "long": {
+      "tr": "Ping ve traceroute bunu kullanır. 'Süre doldu' ve 'hedefe ulaşılamıyor' gibi mesajlar taşır.",
+      "en": "Used by ping and traceroute. Carries messages such as 'time exceeded' and 'destination unreachable'."
+    },
+    "kurose": "5.6",
+    "aliases": [
+      "ICMP"
+    ]
+  },
+  {
+    "id": "jitter",
+    "term": {
+      "tr": "Jitter",
+      "en": "Jitter"
+    },
+    "short": {
+      "tr": "Gecikmenin değişkenliği.",
+      "en": "Variation in delay."
+    },
+    "long": {
+      "tr": "Ardışık paketlerin gecikme farkı. Görüntülü görüşmelerde yüksek jitter kesintiye yol açar.",
+      "en": "The difference in delay between consecutive packets. High jitter breaks up video calls."
+    },
+    "aliases": [
+      "jitter"
+    ]
+  },
+  {
+    "id": "mtu",
+    "term": {
+      "tr": "MTU",
+      "en": "MTU"
+    },
+    "short": {
+      "tr": "Bir bağlantının taşıyabileceği en büyük paket.",
+      "en": "The largest packet a link can carry."
+    },
+    "long": {
+      "tr": "Ethernet'te genelde 1500 bayt. Daha büyük paketler parçalanır ya da MSS ile baştan küçültülür.",
+      "en": "Usually 1500 bytes on Ethernet. Bigger packets are fragmented or kept small from the start by the MSS."
+    },
+    "kurose": "4.3.1",
+    "aliases": [
+      "MTU"
+    ]
+  },
+  {
+    "id": "cidr",
+    "term": {
+      "tr": "CIDR",
+      "en": "CIDR"
+    },
+    "short": {
+      "tr": "Önek uzunluklu adres gösterimi.",
+      "en": "Prefix-length address notation."
+    },
+    "long": {
+      "tr": "192.168.1.0/24 gibi: ilk 24 bit ağı, kalanı cihazı gösterir.",
+      "en": "Like 192.168.1.0/24: the first 24 bits name the network and the rest the device."
+    },
+    "kurose": "4.3.3",
+    "aliases": [
+      "CIDR"
+    ]
+  },
+  {
+    "id": "vlsm",
+    "term": {
+      "tr": "VLSM",
+      "en": "VLSM"
+    },
+    "short": {
+      "tr": "Değişken uzunlukta alt ağ maskesi.",
+      "en": "Variable-length subnet masking."
+    },
+    "long": {
+      "tr": "Bir ağı ihtiyaca göre farklı boyutlarda alt ağlara böler.",
+      "en": "Splits a network into subnets of different sizes by need."
+    },
+    "kurose": "4.3.3",
+    "aliases": [
+      "VLSM"
+    ]
+  },
+  {
+    "id": "handshake",
+    "term": {
+      "tr": "El sıkışma",
+      "en": "Handshake"
+    },
+    "short": {
+      "tr": "Bağlantı kurulurken yapılan ön konuşma.",
+      "en": "The opening exchange when a connection is set up."
+    },
+    "long": {
+      "tr": "TCP'de SYN, SYN-ACK, ACK; TLS'te ClientHello ve ServerHello gibi mesajlar.",
+      "en": "In TCP SYN, SYN-ACK, ACK; in TLS messages such as ClientHello and ServerHello."
+    },
+    "kurose": "3.5.6",
+    "aliases": [
+      "handshake"
+    ]
+  },
+  {
+    "id": "retransmission",
+    "term": {
+      "tr": "Yeniden gönderim",
+      "en": "Retransmission"
+    },
+    "short": {
+      "tr": "Kaybolduğu sanılan segmentin tekrar gönderilmesi.",
+      "en": "Sending a segment again because it seems lost."
+    },
+    "long": {
+      "tr": "Zaman aşımı ya da üç tekrarlanan ACK ile tetiklenir. Ok diyagramında turuncu görünür.",
+      "en": "Triggered by a timeout or by three duplicate ACKs. Shown in orange in the arrow diagram."
+    },
+    "kurose": "3.5.4",
+    "aliases": [
+      "retransmission"
+    ]
+  },
+  {
+    "id": "dupack",
+    "term": {
+      "tr": "Tekrarlanan ACK",
+      "en": "Duplicate ACK"
+    },
+    "short": {
+      "tr": "Aynı numarayı tekrar onaylayan ACK.",
+      "en": "An ACK that repeats the same number."
+    },
+    "long": {
+      "tr": "Alıcı bir segmenti kaçırdığında sonraki segmentlere aynı numarayla cevap verir.",
+      "en": "When a segment is missed the receiver answers later segments with the same number."
+    },
+    "kurose": "3.5.4",
+    "aliases": [
+      "duplicate ACK"
+    ]
+  },
+  {
+    "id": "sack",
+    "term": {
+      "tr": "SACK",
+      "en": "SACK"
+    },
+    "short": {
+      "tr": "Seçici onay.",
+      "en": "Selective acknowledgement."
+    },
+    "long": {
+      "tr": "Alıcı hangi aralıkların geldiğini bildirir; gönderici yalnızca eksikleri tekrarlar.",
+      "en": "The receiver reports which ranges arrived so the sender resends only the missing ones."
+    },
+    "kurose": "3.5.4",
+    "aliases": [
+      "SACK"
+    ]
+  },
+  {
+    "id": "multiplexing",
+    "term": {
+      "tr": "Çoğullama",
+      "en": "Multiplexing"
+    },
+    "short": {
+      "tr": "Tek bağlantıda birçok akış.",
+      "en": "Many streams over one connection."
+    },
+    "long": {
+      "tr": "HTTP/2 ve HTTP/3 aynı bağlantıdan birçok kaynağı iç içe taşır.",
+      "en": "HTTP/2 and HTTP/3 carry many resources interleaved over the same connection."
+    },
+    "kurose": "2.2",
+    "aliases": [
+      "multiplexing"
+    ]
+  },
+  {
+    "id": "hol",
+    "term": {
+      "tr": "Head-of-line blocking",
+      "en": "Head-of-line blocking"
+    },
+    "short": {
+      "tr": "Öndeki kayıp paketin arkadakileri bekletmesi.",
+      "en": "A lost packet at the front holds the ones behind."
+    },
+    "long": {
+      "tr": "TCP üstündeki HTTP/2'de bir segment kaybolunca bütün akışlar bekler; QUIC akışları birbirinden ayırır.",
+      "en": "With HTTP/2 over TCP one lost segment holds all streams; QUIC separates the streams."
+    },
+    "kurose": "3.8",
+    "aliases": [
+      "head-of-line blocking"
+    ]
+  },
+  {
+    "id": "payload",
+    "term": {
+      "tr": "Payload",
+      "en": "Payload"
+    },
+    "short": {
+      "tr": "Paketin taşıdığı asıl veri.",
+      "en": "The actual data a packet carries."
+    },
+    "long": {
+      "tr": "Başlıklar dışında kalan içerik. PackWhisper payload'ı hiçbir yere kaydetmez.",
+      "en": "Everything except the headers. PackWhisper never saves payloads."
+    },
+    "aliases": [
+      "payload"
+    ]
+  },
+  {
+    "id": "subnet",
+    "term": {
+      "tr": "Alt ağ",
+      "en": "Subnet"
+    },
+    "short": {
+      "tr": "Bir ağın bölümü.",
+      "en": "A part of a network."
+    },
+    "long": {
+      "tr": "Aynı önekle başlayan adresler bir alt ağ oluşturur; aralarında yönlendirici gerekmeden konuşurlar.",
+      "en": "Addresses with the same prefix form a subnet; they talk without a router between them."
+    },
+    "kurose": "4.3.3",
+    "aliases": [
+      "subnet"
+    ]
+  },
+  {
+    "id": "gateway",
+    "term": {
+      "tr": "Ağ geçidi",
+      "en": "Gateway"
+    },
+    "short": {
+      "tr": "Yerel ağdan dışarı çıkış noktası.",
+      "en": "The way out of the local network."
+    },
+    "long": {
+      "tr": "Hedef yerel ağda değilse paket ağ geçidine (genelde router) verilir.",
+      "en": "If the destination is not on the local network the packet goes to the gateway, usually the router."
+    },
+    "kurose": "4.3",
+    "aliases": [
+      "gateway"
+    ]
+  }
+]

@@ -1,0 +1,49 @@
+{
+  "id": "http",
+  "order": 4,
+  "title": {
+    "tr": "HTTP: açık metin bir konuşma",
+    "en": "HTTP: a conversation in plain text"
+  },
+  "summary": {
+    "tr": "Şifresiz HTTP'de istek ve cevabın nasıl göründüğü.",
+    "en": "What a request and a response look like in plain HTTP."
+  },
+  "kurose": "2.2",
+  "steps": [
+    {
+      "id": "intro",
+      "text": {
+        "tr": "Çoğu site artık HTTPS kullanır, bu yüzden HTTP'yi yakalamak için şifresiz bir site gerekir. Bu yalnızca öğrenmek içindir; yazdığın hiçbir şeyi şifresiz bir sitede paylaşma.",
+        "en": "Most sites use HTTPS now, so you need a plain HTTP site to capture it. This is for learning only; do not type anything private on a plain site."
+      }
+    },
+    {
+      "id": "request",
+      "text": {
+        "tr": "Adresi http:// ile başlayan bir siteye gir (örneğin neverssl.com). Yakalamada bir HTTP isteği çıkar: metot, yol ve başlıklar açıkça okunur.",
+        "en": "Open a site whose address starts with http:// (for example neverssl.com). The capture shows an HTTP request: method, path and headers are readable."
+      },
+      "watch": [
+        "HttpRequest"
+      ]
+    },
+    {
+      "id": "response",
+      "text": {
+        "tr": "Cevapta durum kodu (200, 404, 301 gibi) ve başlıklar vardır. Gövde yalnızca ekranda gösterilir, hiçbir yere kaydedilmez.",
+        "en": "The response holds a status code (200, 404, 301) and headers. The body is shown on screen only and never saved."
+      },
+      "watch": [
+        "HttpResponse"
+      ]
+    },
+    {
+      "id": "lesson",
+      "text": {
+        "tr": "Çıkarım: şifresiz HTTP'de aynı ağdaki herkes isteği okuyabilir. Bu yüzden PackWhisper şifresiz bağlantıları uyarı olarak işaretler.",
+        "en": "Takeaway: on plain HTTP anyone on the same network can read the request. That is why PackWhisper flags unencrypted connections."
+      }
+    }
+  ]
+}

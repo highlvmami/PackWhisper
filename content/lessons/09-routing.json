@@ -1,0 +1,46 @@
+{
+  "id": "routing",
+  "order": 9,
+  "title": {
+    "tr": "Yönlendirme",
+    "en": "Routing"
+  },
+  "summary": {
+    "tr": "Yönlendiriciler yolu nasıl bulur.",
+    "en": "How routers find the path."
+  },
+  "kurose": "5.2, 5.3",
+  "steps": [
+    {
+      "id": "intro",
+      "text": {
+        "tr": "Bir yönlendirici paketi yalnızca bir sonraki adıma gönderir. Hangi komşuya vereceğini yönlendirme tablosundan okur. Tabloyu doldurmak için iki ana fikir vardır.",
+        "en": "A router sends a packet only to the next hop. It reads which neighbour to use from its routing table. There are two main ideas to fill the table."
+      }
+    },
+    {
+      "id": "ls",
+      "text": {
+        "tr": "Link state: her yönlendirici tüm haritayı öğrenir ve en kısa yolu Dijkstra ile hesaplar. Laboratuvarda Yönlendirme deneyini aç ve çalıştır.",
+        "en": "Link state: every router learns the whole map and computes shortest paths with Dijkstra. Open the Routing experiment in the lab and run it."
+      },
+      "go": "lab"
+    },
+    {
+      "id": "dv",
+      "text": {
+        "tr": "Distance vector: yönlendirici yalnızca komşularından duyduğu mesafelerle çalışır (Bellman-Ford). Bir bağlantıyı kopar ve sonsuza saymayı gör.",
+        "en": "Distance vector: a router works only with the distances its neighbours tell it (Bellman-Ford). Break a link and watch counting to infinity."
+      },
+      "go": "lab"
+    },
+    {
+      "id": "pr",
+      "text": {
+        "tr": "Poisoned reverse bu sorunu hafifletir. Aynı deneyde seçeneği aç ve farkı karşılaştır.",
+        "en": "Poisoned reverse eases the problem. Turn the option on in the same experiment and compare."
+      },
+      "go": "lab"
+    }
+  ]
+}

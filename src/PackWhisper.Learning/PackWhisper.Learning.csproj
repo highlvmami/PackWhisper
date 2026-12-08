@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Lessons, quizzes, glossary, quests, badges, CTF, teacher mode (E, L, M groups). Stages 11-13. -->
+  <!-- E2-E4: lessons, quiz, glossary. Teacher mode and sharing (M group) come later. No points, badges or quests. -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
   </PropertyGroup>

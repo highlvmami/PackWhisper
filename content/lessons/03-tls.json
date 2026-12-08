@@ -1,0 +1,49 @@
+{
+  "id": "tls",
+  "order": 3,
+  "title": {
+    "tr": "TLS: içerik gizli, kimin ziyaret edildiği değil",
+    "en": "TLS: content hidden, not who you visit"
+  },
+  "summary": {
+    "tr": "El sıkışmada neler açık, neler şifreli.",
+    "en": "What is open and what is encrypted in the handshake."
+  },
+  "kurose": "8.6",
+  "steps": [
+    {
+      "id": "intro",
+      "text": {
+        "tr": "TLS, tarayıcı ile sunucu arasındaki içeriği şifreler. Ama şifreleme anahtarlarında anlaşmak için ilk mesajlar açık gider.",
+        "en": "TLS encrypts the content between browser and server. But the first messages, used to agree on keys, travel in the open."
+      }
+    },
+    {
+      "id": "hello",
+      "text": {
+        "tr": "Bir HTTPS siteye gir ve ClientHello mesajını bul. İçinde sürüm, şifre takımları ve SNI (site adı) var.",
+        "en": "Open an HTTPS site and find the ClientHello. It holds the version, the cipher suites and the SNI (the site name)."
+      },
+      "watch": [
+        "TlsClientHello"
+      ]
+    },
+    {
+      "id": "server",
+      "text": {
+        "tr": "ServerHello ile sunucu bir şifre takımı seçer. Paket soğanında TLS katmanındaki alanlara bak.",
+        "en": "With ServerHello the server picks a cipher suite. Look at the fields of the TLS layer in the packet onion."
+      },
+      "watch": [
+        "TlsServerHello"
+      ]
+    },
+    {
+      "id": "quic",
+      "text": {
+        "tr": "Bazı siteler TLS yerine QUIC kullanır; orada ilk paketlerin bir kısmı da şifrelidir. QUIC dersinde göreceksin.",
+        "en": "Some sites use QUIC instead; there part of the first packets is encrypted too. You will see that in the QUIC lesson."
+      }
+    }
+  ]
+}

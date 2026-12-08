@@ -18,6 +18,7 @@
     <ProjectReference Include="..\PackWhisper.Tools\PackWhisper.Tools.csproj" />
     <ProjectReference Include="..\PackWhisper.Insights\PackWhisper.Insights.csproj" />
     <ProjectReference Include="..\PackWhisper.Simulation\PackWhisper.Simulation.csproj" />
+    <ProjectReference Include="..\PackWhisper.Learning\PackWhisper.Learning.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" />
@@ -33,6 +34,9 @@
     <None Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="wwwroot" />
     <None Include="..\..\content\i18n\*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="content\i18n" />
     <None Include="..\..\content\trackers\*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="content\trackers" />
+    <None Include="..\..\content\lessons\*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="content\lessons" />
+    <None Include="..\..\content\quizzes\*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="content\quizzes" />
+    <None Include="..\..\content\glossary\*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="content\glossary" />
     <None Include="..\..\assets\branding\*" CopyToOutputDirectory="PreserveNewest" LinkBase="branding" />
   </ItemGroup>
 

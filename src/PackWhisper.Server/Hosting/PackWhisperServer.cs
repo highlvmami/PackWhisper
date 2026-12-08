@@ -101,6 +101,7 @@ public sealed class PackWhisperServer : IAsyncDisposable
         builder.Services.AddSingleton<SessionManager>();
         builder.Services.AddSingleton<Api.GeoService>();
         builder.Services.AddSingleton<Api.ToolsService>();
+        builder.Services.AddSingleton<Api.LearningService>();
         builder.Services.AddSingleton<Api.TrackerService>();
         builder.Services.AddSingleton(sp => options.UpdateServiceFactory?.Invoke(sp) ?? ActivatorUtilities.CreateInstance<Updates.UpdateService>(sp));
         builder.Services.AddHostedService<PacketBroadcaster>();

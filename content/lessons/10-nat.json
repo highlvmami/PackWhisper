@@ -1,0 +1,46 @@
+{
+  "id": "nat",
+  "order": 10,
+  "title": {
+    "tr": "NAT",
+    "en": "NAT"
+  },
+  "summary": {
+    "tr": "Evdeki birçok cihaz neden tek bir genel adres kullanır.",
+    "en": "Why many home devices share one public address."
+  },
+  "kurose": "4.3.4",
+  "steps": [
+    {
+      "id": "intro",
+      "text": {
+        "tr": "Evdeki cihazların adresleri özeldir (192.168.x.x gibi) ve internette yönlendirilmez. Router, dışarı çıkan paketlerin kaynak adresini kendi genel adresiyle değiştirir ve bir tabloya yazar.",
+        "en": "Home devices have private addresses (like 192.168.x.x) that are not routed on the internet. The router rewrites the source address of outgoing packets to its public one and records it in a table."
+      }
+    },
+    {
+      "id": "table",
+      "text": {
+        "tr": "Cevap döndüğünde router tabloya bakıp paketi doğru cihaza verir. Laboratuvarda NAT deneyiyle tablonun dolmasını izle.",
+        "en": "When the reply returns the router looks up the table and hands the packet to the right device. Watch the table fill in the lab's NAT experiment."
+      },
+      "go": "lab"
+    },
+    {
+      "id": "drop",
+      "text": {
+        "tr": "İçeriden başlatılmamış bir paket tabloda karşılık bulamaz ve atılır. Bu yüzden NAT bir güvenlik duvarı gibi davranır, ama asıl amacı adres tasarrufudur.",
+        "en": "A packet that was not started from inside has no entry and is dropped. That makes NAT act like a firewall, but its real purpose is saving addresses."
+      },
+      "go": "lab"
+    },
+    {
+      "id": "ip",
+      "text": {
+        "tr": "Araçlar sekmesindeki IP bilgisi, bir adresin özel mi genel mi olduğunu gösterir. Kendi adresini ve internette görünen adresini karşılaştır.",
+        "en": "The IP info tool shows whether an address is private or public. Compare your own address with the one seen on the internet."
+      },
+      "go": "tools"
+    }
+  ]
+}

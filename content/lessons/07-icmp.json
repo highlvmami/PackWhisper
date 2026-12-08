@@ -1,0 +1,52 @@
+{
+  "id": "icmp",
+  "order": 7,
+  "title": {
+    "tr": "ICMP, ping ve traceroute",
+    "en": "ICMP, ping and traceroute"
+  },
+  "summary": {
+    "tr": "Ağın kendi durum mesajları ve bunlarla yol bulma.",
+    "en": "The network's own status messages and how traceroute uses them."
+  },
+  "kurose": "5.6",
+  "steps": [
+    {
+      "id": "intro",
+      "text": {
+        "tr": "ICMP, ağın hata ve durum mesajlarını taşır. Ping bir yankı isteği gönderir, hedef yankı cevabı döner; süre RTT'dir.",
+        "en": "ICMP carries the network's error and status messages. Ping sends an echo request and the target answers with an echo reply; the time is the RTT."
+      }
+    },
+    {
+      "id": "ping",
+      "text": {
+        "tr": "Araçlar sekmesinden bir adrese ping at ve yakalamada yankı isteği ve cevabını bul.",
+        "en": "Ping an address from the Tools tab and find the echo request and reply in the capture."
+      },
+      "watch": [
+        "IcmpEchoRequest",
+        "IcmpEchoReply"
+      ],
+      "go": "tools"
+    },
+    {
+      "id": "ttl",
+      "text": {
+        "tr": "Traceroute, TTL'i 1'den başlatıp artırır. TTL sıfırlanınca yönlendirici 'süre doldu' (Time Exceeded) mesajı yollar ve böylece yoldaki her yönlendiriciyi tanırsın.",
+        "en": "Traceroute starts the TTL at 1 and raises it. When the TTL reaches zero a router sends a Time Exceeded message, so you learn every router on the path."
+      },
+      "watch": [
+        "IcmpTimeExceeded"
+      ],
+      "go": "tools"
+    },
+    {
+      "id": "silent",
+      "text": {
+        "tr": "Bazı yönlendiriciler bu mesajı göndermez; traceroute'ta bunlar * * * olarak görünür. Bu bir hata değildir.",
+        "en": "Some routers never send it; they show as * * * in traceroute. That is not an error."
+      }
+    }
+  ]
+}

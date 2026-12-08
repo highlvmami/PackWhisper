@@ -19,6 +19,7 @@ public sealed class ServerFixture : IAsyncLifetime
     public async Task InitializeAsync()
     {
         _dir = Directory.CreateTempSubdirectory("pw-server");
+        CopyContent(Path.Combine(AppContext.BaseDirectory, "content"), Path.Combine(_dir.FullName, "content"));
         Server = await PackWhisperServer.StartAsync(new ServerOptions
         {
             Paths = new AppPaths(_dir.FullName, isPortable: false),
@@ -26,6 +27,14 @@ public sealed class ServerFixture : IAsyncLifetime
             InMemoryDatabase = true,
             AccessToken = Token,
         }, new Serilog.LoggerConfiguration().CreateLogger());
+    }
+
+    private static void CopyContent(string from, string to)
+    {
+        if (!Directory.Exists(from)) return;
+        Directory.CreateDirectory(to);
+        foreach (var file in Directory.GetFiles(from)) File.Copy(file, Path.Combine(to, Path.GetFileName(file)), overwrite: true);
+        foreach (var dir in Directory.GetDirectories(from)) CopyContent(dir, Path.Combine(to, Path.GetFileName(dir)));
     }
 
     public HttpClient Client(bool authenticated = true)

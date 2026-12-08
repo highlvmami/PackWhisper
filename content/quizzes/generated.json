@@ -1,0 +1,32 @@
+{
+  "tcpFlags": {
+    "question": {
+      "tr": "{n} numaralı paketin ({conn}) hangi bayrakları açık?",
+      "en": "Which flags are set on packet {n} ({conn})?"
+    },
+    "explanation": {
+      "tr": "Bayraklar TCP başlığındaki tek bitlerdir; bu paketin bayrakları: {answer}.",
+      "en": "Flags are single bits in the TCP header; this packet has: {answer}."
+    }
+  },
+  "dnsTtl": {
+    "question": {
+      "tr": "{n} numaralı paketteki {name} {type} kaydının TTL değeri kaç saniye?",
+      "en": "What is the TTL, in seconds, of the {type} record for {name} in packet {n}?"
+    },
+    "explanation": {
+      "tr": "TTL, cevabın önbellekte en fazla kaç saniye tutulabileceğini söyler: {answer} saniye.",
+      "en": "The TTL says how long the answer may stay in a cache: {answer} seconds."
+    }
+  },
+  "dnsRcode": {
+    "question": {
+      "tr": "{n} numaralı paketteki {name} sorgusunun cevap kodu nedir?",
+      "en": "What is the reply code of the DNS answer for {name} in packet {n}?"
+    },
+    "explanation": {
+      "tr": "Cevap kodu sorgunun sonucunu söyler: {answer}.",
+      "en": "The reply code tells the outcome of the query: {answer}."
+    }
+  }
+}

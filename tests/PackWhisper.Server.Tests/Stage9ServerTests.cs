@@ -158,3 +158,43 @@ public class Stage11ServerTests(ServerFixture fixture) : IClassFixture<ServerFix
         Assert.Equal("error", json.GetProperty("result").GetString());
     }
 }
+
+/// <summary>Stage 12 API: lessons, quiz and glossary (E2-E4).</summary>
+public class Stage12ServerTests(ServerFixture fixture) : IClassFixture<ServerFixture>
+{
+    // The default fixture has an empty content folder; the lesson content is copied next to the test binaries by the Server project.
+
+    [Fact]
+    public async Task Lessons_glossary_and_quiz_are_served()
+    {
+        using var client = fixture.Client();
+        var lessons = await client.GetFromJsonAsync<JsonElement>("/api/learn/lessons");
+        Assert.True(lessons.GetArrayLength() >= 11);
+        Assert.False(string.IsNullOrEmpty(lessons[0].GetProperty("title").GetProperty("tr").GetString()));
+        var terms = await client.GetFromJsonAsync<JsonElement>("/api/learn/glossary");
+        Assert.True(terms.GetArrayLength() >= 30);
+        var quiz = await client.GetFromJsonAsync<JsonElement>("/api/learn/quiz?count=8&seed=3&capture=false");
+        Assert.Equal(8, quiz.GetArrayLength());
+        var q = quiz[0];
+        Assert.InRange(q.GetProperty("answer").GetInt32(), 0, q.GetProperty("options").GetArrayLength() - 1);
+    }
+
+    [Fact]
+    public async Task Check_without_a_capture_is_not_done()
+    {
+        using var client = fixture.Client();
+        var response = await client.PostAsJsonAsync("/api/learn/check", new { watch = new[] { "DnsQuery" } });
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.False(json.GetProperty("done").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Quiz_topic_filter_is_applied()
+    {
+        using var client = fixture.Client();
+        var quiz = await client.GetFromJsonAsync<JsonElement>("/api/learn/quiz?count=5&topic=dns&capture=false");
+        Assert.True(quiz.GetArrayLength() > 0);
+        foreach (var q in quiz.EnumerateArray()) Assert.Equal("dns", q.GetProperty("topic").GetString());
+    }
+}

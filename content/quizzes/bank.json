@@ -1,0 +1,1250 @@
+[
+  {
+    "id": "tcp-1",
+    "topic": "tcp",
+    "question": {
+      "tr": "TCP bağlantısının ilk paketinde hangi bayrak açıktır?",
+      "en": "Which flag is set in the first packet of a TCP connection?"
+    },
+    "options": [
+      {
+        "tr": "SYN",
+        "en": "SYN"
+      },
+      {
+        "tr": "ACK",
+        "en": "ACK"
+      },
+      {
+        "tr": "FIN",
+        "en": "FIN"
+      },
+      {
+        "tr": "RST",
+        "en": "RST"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "İstemci bağlantı istemek için yalnızca SYN'i açar.",
+      "en": "The client sets only SYN to ask for a connection."
+    },
+    "kurose": "3.5.6"
+  },
+  {
+    "id": "tcp-2",
+    "topic": "tcp",
+    "question": {
+      "tr": "Üçlü el sıkışmanın sırası nedir?",
+      "en": "What is the order of the three-way handshake?"
+    },
+    "options": [
+      {
+        "tr": "SYN, SYN-ACK, ACK",
+        "en": "SYN, SYN-ACK, ACK"
+      },
+      {
+        "tr": "SYN, ACK, SYN-ACK",
+        "en": "SYN, ACK, SYN-ACK"
+      },
+      {
+        "tr": "ACK, SYN, SYN-ACK",
+        "en": "ACK, SYN, SYN-ACK"
+      },
+      {
+        "tr": "SYN-ACK, SYN, ACK",
+        "en": "SYN-ACK, SYN, ACK"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "İstemci SYN yollar, sunucu SYN-ACK ile cevap verir, istemci ACK ile bitirir.",
+      "en": "The client sends SYN, the server answers SYN-ACK and the client finishes with ACK."
+    },
+    "kurose": "3.5.6"
+  },
+  {
+    "id": "tcp-3",
+    "topic": "tcp",
+    "question": {
+      "tr": "Üç tekrarlanan ACK gelince gönderici ne yapar?",
+      "en": "What does the sender do after three duplicate ACKs?"
+    },
+    "options": [
+      {
+        "tr": "Zaman aşımını beklemeden segmenti yeniden gönderir",
+        "en": "Resends the segment without waiting for the timeout"
+      },
+      {
+        "tr": "Bağlantıyı kapatır",
+        "en": "Closes the connection"
+      },
+      {
+        "tr": "Pencereyi iki katına çıkarır",
+        "en": "Doubles the window"
+      },
+      {
+        "tr": "Hiçbir şey yapmaz",
+        "en": "Does nothing"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Buna hızlı yeniden gönderim denir.",
+      "en": "This is called fast retransmit."
+    },
+    "kurose": "3.5.4"
+  },
+  {
+    "id": "tcp-4",
+    "topic": "tcp",
+    "question": {
+      "tr": "Bir bağlantıyı aniden kesen bayrak hangisidir?",
+      "en": "Which flag cuts a connection abruptly?"
+    },
+    "options": [
+      {
+        "tr": "RST",
+        "en": "RST"
+      },
+      {
+        "tr": "FIN",
+        "en": "FIN"
+      },
+      {
+        "tr": "PSH",
+        "en": "PSH"
+      },
+      {
+        "tr": "URG",
+        "en": "URG"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "RST bağlantıyı hemen sıfırlar; FIN nazik kapanıştır.",
+      "en": "RST resets the connection at once; FIN is the polite close."
+    },
+    "kurose": "3.5.6"
+  },
+  {
+    "id": "tcp-5",
+    "topic": "tcp",
+    "question": {
+      "tr": "Alıcı penceresi sıfır olursa ne olur?",
+      "en": "What happens when the receive window is zero?"
+    },
+    "options": [
+      {
+        "tr": "Gönderici yeni veri göndermeyi durdurur",
+        "en": "The sender stops sending new data"
+      },
+      {
+        "tr": "Bağlantı kapanır",
+        "en": "The connection closes"
+      },
+      {
+        "tr": "Gönderici daha hızlı yollar",
+        "en": "The sender sends faster"
+      },
+      {
+        "tr": "Paketler atılır",
+        "en": "Packets are dropped"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Alıcının tamponu doludur; pencere açılana kadar gönderici bekler.",
+      "en": "The receiver's buffer is full; the sender waits until the window opens."
+    },
+    "kurose": "3.5.5"
+  },
+  {
+    "id": "tcp-6",
+    "topic": "tcp",
+    "question": {
+      "tr": "TCP bir segmentin kaybolduğunu nasıl anlar? (iki yoldan biri)",
+      "en": "How can TCP tell that a segment was lost? (one of two ways)"
+    },
+    "options": [
+      {
+        "tr": "Zaman aşımı ya da üç tekrarlanan ACK",
+        "en": "A timeout or three duplicate ACKs"
+      },
+      {
+        "tr": "Yalnızca RST gelince",
+        "en": "Only when an RST arrives"
+      },
+      {
+        "tr": "DNS cevabıyla",
+        "en": "From a DNS answer"
+      },
+      {
+        "tr": "ARP ile",
+        "en": "With ARP"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "İki işaret de gönderici tarafında yeniden göndermeyi tetikler.",
+      "en": "Both signs trigger a resend on the sender."
+    },
+    "kurose": "3.5.4"
+  },
+  {
+    "id": "cc-1",
+    "topic": "congestion",
+    "question": {
+      "tr": "Yavaş başlangıçta cwnd nasıl artar?",
+      "en": "How does cwnd grow during slow start?"
+    },
+    "options": [
+      {
+        "tr": "Her RTT'de yaklaşık iki katına çıkar",
+        "en": "It roughly doubles every RTT"
+      },
+      {
+        "tr": "Her RTT'de 1 MSS artar",
+        "en": "It grows by 1 MSS every RTT"
+      },
+      {
+        "tr": "Sabit kalır",
+        "en": "It stays constant"
+      },
+      {
+        "tr": "Her ACK'te yarıya iner",
+        "en": "It halves at every ACK"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Her ACK cwnd'yi 1 MSS artırdığı için RTT başına ikiye katlanır.",
+      "en": "Each ACK adds 1 MSS, so it doubles per RTT."
+    },
+    "kurose": "3.7.1"
+  },
+  {
+    "id": "cc-2",
+    "topic": "congestion",
+    "question": {
+      "tr": "Reno'da zaman aşımından sonra cwnd ne olur?",
+      "en": "In Reno, what happens to cwnd after a timeout?"
+    },
+    "options": [
+      {
+        "tr": "1 MSS'ye düşer, ssthresh yarıya iner",
+        "en": "It drops to 1 MSS and ssthresh is halved"
+      },
+      {
+        "tr": "İki katına çıkar",
+        "en": "It doubles"
+      },
+      {
+        "tr": "Aynı kalır",
+        "en": "It stays the same"
+      },
+      {
+        "tr": "Sıfırlanır ve bağlantı kapanır",
+        "en": "It becomes zero and the connection closes"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Zaman aşımı ciddi bir tıkanıklık sinyalidir; yavaş başlangıca dönülür.",
+      "en": "A timeout is a strong congestion signal; slow start begins again."
+    },
+    "kurose": "3.7.1"
+  },
+  {
+    "id": "cc-3",
+    "topic": "congestion",
+    "question": {
+      "tr": "Kaçınma evresinde cwnd yaklaşık nasıl artar?",
+      "en": "How does cwnd grow in congestion avoidance?"
+    },
+    "options": [
+      {
+        "tr": "RTT başına yaklaşık 1 MSS",
+        "en": "About 1 MSS per RTT"
+      },
+      {
+        "tr": "RTT başına iki katı",
+        "en": "Doubling per RTT"
+      },
+      {
+        "tr": "Hiç artmaz",
+        "en": "It does not grow"
+      },
+      {
+        "tr": "Rastgele",
+        "en": "Randomly"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Eşikten sonra büyüme doğrusal olur.",
+      "en": "Past the threshold growth is linear."
+    },
+    "kurose": "3.7.1"
+  },
+  {
+    "id": "cc-4",
+    "topic": "congestion",
+    "question": {
+      "tr": "ssthresh, kayıp olduğunda neye ayarlanır?",
+      "en": "What is ssthresh set to on a loss?"
+    },
+    "options": [
+      {
+        "tr": "cwnd'nin yarısı",
+        "en": "Half of cwnd"
+      },
+      {
+        "tr": "cwnd'nin iki katı",
+        "en": "Twice cwnd"
+      },
+      {
+        "tr": "Sıfır",
+        "en": "Zero"
+      },
+      {
+        "tr": "1 MSS",
+        "en": "1 MSS"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Ağın kaldırabildiği değer olarak bu tahmin edilir.",
+      "en": "This is the estimate of what the network can carry."
+    },
+    "kurose": "3.7.1"
+  },
+  {
+    "id": "dns-1",
+    "topic": "dns",
+    "question": {
+      "tr": "DNS çoğunlukla hangi taşıma protokolünü kullanır?",
+      "en": "Which transport does DNS mostly use?"
+    },
+    "options": [
+      {
+        "tr": "UDP",
+        "en": "UDP"
+      },
+      {
+        "tr": "TCP",
+        "en": "TCP"
+      },
+      {
+        "tr": "ICMP",
+        "en": "ICMP"
+      },
+      {
+        "tr": "ARP",
+        "en": "ARP"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Küçük sorgular için UDP hızlıdır; büyük cevaplarda TCP'ye geçilir.",
+      "en": "UDP is fast for small queries; big answers fall back to TCP."
+    },
+    "kurose": "2.4"
+  },
+  {
+    "id": "dns-2",
+    "topic": "dns",
+    "question": {
+      "tr": "NXDOMAIN ne demektir?",
+      "en": "What does NXDOMAIN mean?"
+    },
+    "options": [
+      {
+        "tr": "Sorulan ad yok",
+        "en": "The name asked for does not exist"
+      },
+      {
+        "tr": "Sunucu çöktü",
+        "en": "The server crashed"
+      },
+      {
+        "tr": "Cevap önbellekten geldi",
+        "en": "The answer came from the cache"
+      },
+      {
+        "tr": "Bağlantı reddedildi",
+        "en": "The connection was refused"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Cevap kodu 3: ad kayıtlı değil.",
+      "en": "Reply code 3: the name is not registered."
+    },
+    "kurose": "2.4"
+  },
+  {
+    "id": "dns-3",
+    "topic": "dns",
+    "question": {
+      "tr": "Çözümleme kök sunucudan başlayınca ilk cevap genelde nedir?",
+      "en": "When resolving starts at a root server, what is the first answer usually?"
+    },
+    "options": [
+      {
+        "tr": "Alan adının TLD sunucularına yönlendirme",
+        "en": "A referral to the TLD servers"
+      },
+      {
+        "tr": "Sitenin IP adresi",
+        "en": "The IP address of the site"
+      },
+      {
+        "tr": "Hata",
+        "en": "An error"
+      },
+      {
+        "tr": "Hiçbir cevap",
+        "en": "No answer"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Kök sunucu siteyi bilmez ama .com gibi TLD'lerin sunucularını söyler.",
+      "en": "The root does not know the site but names the servers of TLDs such as .com."
+    },
+    "kurose": "2.4"
+  },
+  {
+    "id": "dns-4",
+    "topic": "dns",
+    "question": {
+      "tr": "DNS cevabındaki TTL neyi belirtir?",
+      "en": "What does the TTL in a DNS answer tell?"
+    },
+    "options": [
+      {
+        "tr": "Cevabın önbellekte kaç saniye tutulabileceğini",
+        "en": "How many seconds the answer may be cached"
+      },
+      {
+        "tr": "Paketin kaç yönlendiriciden geçebileceğini",
+        "en": "How many routers the packet may cross"
+      },
+      {
+        "tr": "Sunucunun uzaklığını",
+        "en": "The distance to the server"
+      },
+      {
+        "tr": "Bağlantının süresini",
+        "en": "The length of the connection"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Aynı ad bir daha sorulana kadar önbellek bu süre cevap verir.",
+      "en": "The cache answers for this long before it asks again."
+    },
+    "kurose": "2.4"
+  },
+  {
+    "id": "dns-5",
+    "topic": "dns",
+    "question": {
+      "tr": "Hangi kayıt türü bir adı başka bir ada yönlendirir?",
+      "en": "Which record type points one name to another?"
+    },
+    "options": [
+      {
+        "tr": "CNAME",
+        "en": "CNAME"
+      },
+      {
+        "tr": "A",
+        "en": "A"
+      },
+      {
+        "tr": "MX",
+        "en": "MX"
+      },
+      {
+        "tr": "SOA",
+        "en": "SOA"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "CNAME bir takma addır.",
+      "en": "CNAME is an alias."
+    },
+    "kurose": "2.4"
+  },
+  {
+    "id": "tls-1",
+    "topic": "tls",
+    "question": {
+      "tr": "SNI nedir?",
+      "en": "What is the SNI?"
+    },
+    "options": [
+      {
+        "tr": "ClientHello'daki site adı",
+        "en": "The site name in the ClientHello"
+      },
+      {
+        "tr": "Şifreleme anahtarı",
+        "en": "The encryption key"
+      },
+      {
+        "tr": "Sunucu sertifikası",
+        "en": "The server certificate"
+      },
+      {
+        "tr": "Bir TCP bayrağı",
+        "en": "A TCP flag"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Aynı IP'deki doğru siteyi seçmek için kullanılır ve şifresiz gider.",
+      "en": "Used to pick the right site on a shared IP and sent unencrypted."
+    },
+    "kurose": "8.6"
+  },
+  {
+    "id": "tls-2",
+    "topic": "tls",
+    "question": {
+      "tr": "TLS el sıkışmasını başlatan mesaj hangisi?",
+      "en": "Which message starts the TLS handshake?"
+    },
+    "options": [
+      {
+        "tr": "ClientHello",
+        "en": "ClientHello"
+      },
+      {
+        "tr": "ServerHello",
+        "en": "ServerHello"
+      },
+      {
+        "tr": "Finished",
+        "en": "Finished"
+      },
+      {
+        "tr": "Alert",
+        "en": "Alert"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "İstemci sürümleri ve şifre takımlarını listeleyerek başlar.",
+      "en": "The client starts by listing versions and cipher suites."
+    },
+    "kurose": "8.6"
+  },
+  {
+    "id": "tls-3",
+    "topic": "tls",
+    "question": {
+      "tr": "HTTPS bağlantısında yakalamada neyi okuyabilirsin?",
+      "en": "What can you read in a capture of an HTTPS connection?"
+    },
+    "options": [
+      {
+        "tr": "SNI ve el sıkışma bilgisi, içerik değil",
+        "en": "The SNI and handshake data, not the content"
+      },
+      {
+        "tr": "Sayfa içeriği",
+        "en": "The page content"
+      },
+      {
+        "tr": "Parolalar",
+        "en": "Passwords"
+      },
+      {
+        "tr": "Çerezler",
+        "en": "Cookies"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "İçerik şifrelidir; yalnızca ilk el sıkışma açıktır.",
+      "en": "The content is encrypted; only the opening handshake is in the open."
+    },
+    "kurose": "8.6"
+  },
+  {
+    "id": "http-1",
+    "topic": "http",
+    "question": {
+      "tr": "Hangi durum kodu 'bulunamadı' demektir?",
+      "en": "Which status code means 'not found'?"
+    },
+    "options": [
+      {
+        "tr": "404",
+        "en": "404"
+      },
+      {
+        "tr": "200",
+        "en": "200"
+      },
+      {
+        "tr": "301",
+        "en": "301"
+      },
+      {
+        "tr": "500",
+        "en": "500"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "404 istenen kaynağın sunucuda olmadığını söyler.",
+      "en": "404 says the resource is not on the server."
+    },
+    "kurose": "2.2"
+  },
+  {
+    "id": "http-2",
+    "topic": "http",
+    "question": {
+      "tr": "Şifresiz HTTP'nin sorunu nedir?",
+      "en": "What is the problem with plain HTTP?"
+    },
+    "options": [
+      {
+        "tr": "Ağdaki herkes isteği ve cevabı okuyabilir",
+        "en": "Anyone on the network can read the request and the answer"
+      },
+      {
+        "tr": "Çok yavaştır",
+        "en": "It is very slow"
+      },
+      {
+        "tr": "Çalışmaz",
+        "en": "It does not work"
+      },
+      {
+        "tr": "Yalnızca UDP ile çalışır",
+        "en": "It works only over UDP"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Şifreleme yoktur; bu yüzden HTTPS kullanılır.",
+      "en": "There is no encryption, which is why HTTPS is used."
+    },
+    "kurose": "2.2"
+  },
+  {
+    "id": "http-3",
+    "topic": "http",
+    "question": {
+      "tr": "HTTP/3 hangi taşıma protokolü üstünde çalışır?",
+      "en": "Which transport does HTTP/3 run on?"
+    },
+    "options": [
+      {
+        "tr": "QUIC (UDP)",
+        "en": "QUIC (UDP)"
+      },
+      {
+        "tr": "TCP",
+        "en": "TCP"
+      },
+      {
+        "tr": "ICMP",
+        "en": "ICMP"
+      },
+      {
+        "tr": "ARP",
+        "en": "ARP"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "HTTP/3, QUIC üstünde çalışır; QUIC de UDP kullanır.",
+      "en": "HTTP/3 runs on QUIC, which uses UDP."
+    },
+    "kurose": "3.8"
+  },
+  {
+    "id": "http-4",
+    "topic": "http",
+    "question": {
+      "tr": "Head-of-line blocking nedir?",
+      "en": "What is head-of-line blocking?"
+    },
+    "options": [
+      {
+        "tr": "Öndeki bir kaybın arkadaki verileri de bekletmesi",
+        "en": "A loss at the front holding up the data behind it"
+      },
+      {
+        "tr": "Bir sunucunun kapanması",
+        "en": "A server shutting down"
+      },
+      {
+        "tr": "Başlıkların büyümesi",
+        "en": "Headers growing"
+      },
+      {
+        "tr": "Bir DNS hatası",
+        "en": "A DNS error"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "HTTP/2'de TCP kaybı tüm akışları bekletir; HTTP/3'te yalnızca ilgili akış bekler.",
+      "en": "With HTTP/2 a TCP loss holds all streams; with HTTP/3 only the affected stream waits."
+    },
+    "kurose": "3.8"
+  },
+  {
+    "id": "udp-1",
+    "topic": "udp",
+    "question": {
+      "tr": "Hangisi UDP'nin özelliğidir?",
+      "en": "Which is a property of UDP?"
+    },
+    "options": [
+      {
+        "tr": "El sıkışma yapmaz",
+        "en": "It does no handshake"
+      },
+      {
+        "tr": "Kayıp paketi yeniden gönderir",
+        "en": "It resends lost packets"
+      },
+      {
+        "tr": "Sıra numarası tutar",
+        "en": "It keeps sequence numbers"
+      },
+      {
+        "tr": "Tıkanıklık kontrolü yapar",
+        "en": "It does congestion control"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "UDP basit ve hafiftir; güvenilirlik uygulamaya kalır.",
+      "en": "UDP is simple and light; reliability is left to the application."
+    },
+    "kurose": "3.3"
+  },
+  {
+    "id": "udp-2",
+    "topic": "udp",
+    "question": {
+      "tr": "UDP başlığı kaç bayttır?",
+      "en": "How long is the UDP header?"
+    },
+    "options": [
+      {
+        "tr": "8 bayt",
+        "en": "8 bytes"
+      },
+      {
+        "tr": "20 bayt",
+        "en": "20 bytes"
+      },
+      {
+        "tr": "4 bayt",
+        "en": "4 bytes"
+      },
+      {
+        "tr": "40 bayt",
+        "en": "40 bytes"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Kaynak port, hedef port, uzunluk ve sağlama toplamı: 4 alan, 2'şer bayt.",
+      "en": "Source port, destination port, length and checksum: 4 fields of 2 bytes."
+    },
+    "kurose": "3.3"
+  },
+  {
+    "id": "ip-1",
+    "topic": "ip",
+    "question": {
+      "tr": "IPv4 adresi kaç bittir?",
+      "en": "How many bits is an IPv4 address?"
+    },
+    "options": [
+      {
+        "tr": "32",
+        "en": "32"
+      },
+      {
+        "tr": "64",
+        "en": "64"
+      },
+      {
+        "tr": "128",
+        "en": "128"
+      },
+      {
+        "tr": "48",
+        "en": "48"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "IPv6 128, MAC adresi 48 bittir.",
+      "en": "IPv6 has 128, a MAC address 48."
+    },
+    "kurose": "4.3.3"
+  },
+  {
+    "id": "ip-2",
+    "topic": "ip",
+    "question": {
+      "tr": "192.168.1.10 adresi hangi türdendir?",
+      "en": "What kind of address is 192.168.1.10?"
+    },
+    "options": [
+      {
+        "tr": "Özel",
+        "en": "Private"
+      },
+      {
+        "tr": "Genel",
+        "en": "Public"
+      },
+      {
+        "tr": "Çoklu yayın",
+        "en": "Multicast"
+      },
+      {
+        "tr": "Geri döngü",
+        "en": "Loopback"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "192.168.0.0/16 özel adres aralığıdır.",
+      "en": "192.168.0.0/16 is a private range."
+    },
+    "kurose": "4.3.4"
+  },
+  {
+    "id": "ip-3",
+    "topic": "ip",
+    "question": {
+      "tr": "/24 önekli bir ağda kaç kullanılabilir cihaz adresi vardır?",
+      "en": "How many usable host addresses does a /24 network have?"
+    },
+    "options": [
+      {
+        "tr": "254",
+        "en": "254"
+      },
+      {
+        "tr": "256",
+        "en": "256"
+      },
+      {
+        "tr": "255",
+        "en": "255"
+      },
+      {
+        "tr": "24",
+        "en": "24"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "256 adresten ağ ve yayın adresleri çıkarılır.",
+      "en": "From 256 addresses take away the network and broadcast addresses."
+    },
+    "kurose": "4.3.3"
+  },
+  {
+    "id": "ip-4",
+    "topic": "ip",
+    "question": {
+      "tr": "TTL IP başlığında ne işe yarar?",
+      "en": "What is the TTL in the IP header for?"
+    },
+    "options": [
+      {
+        "tr": "Döngüde sonsuz dolaşan paketleri sonlandırır",
+        "en": "It ends packets that loop forever"
+      },
+      {
+        "tr": "Hızı belirler",
+        "en": "It sets the speed"
+      },
+      {
+        "tr": "Şifreler",
+        "en": "It encrypts"
+      },
+      {
+        "tr": "Portu seçer",
+        "en": "It picks the port"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Her yönlendirici TTL'i bir azaltır; sıfırlanınca paket atılır. Traceroute bundan yararlanır.",
+      "en": "Every router lowers it by one; at zero the packet is dropped. Traceroute uses this."
+    },
+    "kurose": "4.3.1"
+  },
+  {
+    "id": "link-1",
+    "topic": "link",
+    "question": {
+      "tr": "ARP ne işe yarar?",
+      "en": "What is ARP for?"
+    },
+    "options": [
+      {
+        "tr": "IP adresinden MAC adresini bulur",
+        "en": "It finds a MAC address from an IP address"
+      },
+      {
+        "tr": "Alan adını çözer",
+        "en": "It resolves domain names"
+      },
+      {
+        "tr": "Adres dağıtır",
+        "en": "It hands out addresses"
+      },
+      {
+        "tr": "Yol bulur",
+        "en": "It finds routes"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Yerel ağa 'bu IP kimde?' diye sorar.",
+      "en": "It asks the local network 'who has this IP?'."
+    },
+    "kurose": "6.4.1"
+  },
+  {
+    "id": "link-2",
+    "topic": "link",
+    "question": {
+      "tr": "Bir anahtar bilmediği MAC adresine giden çerçeveyi ne yapar?",
+      "en": "What does a switch do with a frame for an unknown MAC address?"
+    },
+    "options": [
+      {
+        "tr": "Gelen port dışındaki tüm portlara yayar",
+        "en": "Floods it out of every port except the one it came in on"
+      },
+      {
+        "tr": "Atar",
+        "en": "Drops it"
+      },
+      {
+        "tr": "Yalnızca router'a verir",
+        "en": "Gives it only to the router"
+      },
+      {
+        "tr": "Bekletir",
+        "en": "Holds it"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Buna flooding denir; cevap gelince adres öğrenilir.",
+      "en": "This is flooding; the address is learned when the answer comes."
+    },
+    "kurose": "6.4.3"
+  },
+  {
+    "id": "link-3",
+    "topic": "link",
+    "question": {
+      "tr": "DHCP mesajlarının doğru sırası hangisi?",
+      "en": "What is the right order of the DHCP messages?"
+    },
+    "options": [
+      {
+        "tr": "Discover, Offer, Request, Ack",
+        "en": "Discover, Offer, Request, Ack"
+      },
+      {
+        "tr": "Request, Offer, Discover, Ack",
+        "en": "Request, Offer, Discover, Ack"
+      },
+      {
+        "tr": "Offer, Discover, Ack, Request",
+        "en": "Offer, Discover, Ack, Request"
+      },
+      {
+        "tr": "Ack, Request, Offer, Discover",
+        "en": "Ack, Request, Offer, Discover"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Kısaca DORA.",
+      "en": "In short, DORA."
+    },
+    "kurose": "4.3.3"
+  },
+  {
+    "id": "link-4",
+    "topic": "link",
+    "question": {
+      "tr": "Pure ALOHA ile Slotted ALOHA arasındaki fark nedir?",
+      "en": "What separates Pure ALOHA from Slotted ALOHA?"
+    },
+    "options": [
+      {
+        "tr": "Slotted'da gönderim yalnızca zaman dilimi başında yapılır",
+        "en": "In slotted ALOHA sending starts only at slot boundaries"
+      },
+      {
+        "tr": "Slotted'da çarpışma olmaz",
+        "en": "Slotted has no collisions"
+      },
+      {
+        "tr": "Pure daha hızlıdır",
+        "en": "Pure is faster"
+      },
+      {
+        "tr": "Fark yoktur",
+        "en": "There is no difference"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Zaman dilimleri çarpışma aralığını yarıya indirir; en iyi verim yaklaşık iki katı olur.",
+      "en": "Slots halve the vulnerable period; the best throughput roughly doubles."
+    },
+    "kurose": "6.3.2"
+  },
+  {
+    "id": "route-1",
+    "topic": "routing",
+    "question": {
+      "tr": "Dijkstra hangi yönlendirme ailesine aittir?",
+      "en": "Which routing family does Dijkstra belong to?"
+    },
+    "options": [
+      {
+        "tr": "Link state",
+        "en": "Link state"
+      },
+      {
+        "tr": "Distance vector",
+        "en": "Distance vector"
+      },
+      {
+        "tr": "Statik",
+        "en": "Static"
+      },
+      {
+        "tr": "Çoklu yayın",
+        "en": "Multicast"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Her yönlendirici tüm haritayı bilir.",
+      "en": "Every router knows the whole map."
+    },
+    "kurose": "5.2"
+  },
+  {
+    "id": "route-2",
+    "topic": "routing",
+    "question": {
+      "tr": "Sonsuza sayma sorunu hangi algoritmada görülür?",
+      "en": "In which algorithm does counting to infinity appear?"
+    },
+    "options": [
+      {
+        "tr": "Distance vector",
+        "en": "Distance vector"
+      },
+      {
+        "tr": "Link state",
+        "en": "Link state"
+      },
+      {
+        "tr": "Hiçbirinde",
+        "en": "In neither"
+      },
+      {
+        "tr": "Yalnızca ARP'de",
+        "en": "Only in ARP"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Bir bağlantı kopunca komşular birbirinin eski bilgisine güvenip mesafeyi yavaşça artırır.",
+      "en": "When a link breaks neighbours trust each other's stale information and raise the distance slowly."
+    },
+    "kurose": "5.2.2"
+  },
+  {
+    "id": "route-3",
+    "topic": "routing",
+    "question": {
+      "tr": "Poisoned reverse ne yapar?",
+      "en": "What does poisoned reverse do?"
+    },
+    "options": [
+      {
+        "tr": "Bir yolu öğrendiği komşuya o yol için sonsuz mesafe bildirir",
+        "en": "Tells a neighbour an infinite distance for a route learned from it"
+      },
+      {
+        "tr": "Paketleri şifreler",
+        "en": "Encrypts packets"
+      },
+      {
+        "tr": "Yolları siler",
+        "en": "Deletes routes"
+      },
+      {
+        "tr": "Maliyetleri yarıya indirir",
+        "en": "Halves costs"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Böylece iki komşu birbirini döngüye sokmaz.",
+      "en": "That keeps two neighbours from sending each other into a loop."
+    },
+    "kurose": "5.2.2"
+  },
+  {
+    "id": "nat-1",
+    "topic": "nat",
+    "question": {
+      "tr": "NAT tablosu neyi eşler?",
+      "en": "What does the NAT table map?"
+    },
+    "options": [
+      {
+        "tr": "İç IP:port ile dış IP:port'u",
+        "en": "Inside IP:port to outside IP:port"
+      },
+      {
+        "tr": "MAC ile IP'yi",
+        "en": "MAC to IP"
+      },
+      {
+        "tr": "Ad ile IP'yi",
+        "en": "Name to IP"
+      },
+      {
+        "tr": "Port ile uygulamayı",
+        "en": "Port to application"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Cevaplar bu tabloyla doğru iç cihaza döner.",
+      "en": "Replies find the right inside device through this table."
+    },
+    "kurose": "4.3.4"
+  },
+  {
+    "id": "tool-1",
+    "topic": "tools",
+    "question": {
+      "tr": "Traceroute yolu nasıl bulur?",
+      "en": "How does traceroute find the path?"
+    },
+    "options": [
+      {
+        "tr": "TTL'i artırarak ve 'süre doldu' mesajlarını toplayarak",
+        "en": "By raising the TTL and collecting 'time exceeded' messages"
+      },
+      {
+        "tr": "DNS ile",
+        "en": "With DNS"
+      },
+      {
+        "tr": "ARP ile",
+        "en": "With ARP"
+      },
+      {
+        "tr": "Rastgele deneyerek",
+        "en": "By trying at random"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Her TTL değerinde bir sonraki yönlendirici kendini belli eder.",
+      "en": "At each TTL value the next router reveals itself."
+    },
+    "kurose": "5.6"
+  },
+  {
+    "id": "tool-2",
+    "topic": "tools",
+    "question": {
+      "tr": "Ping'in ölçtüğü şey nedir?",
+      "en": "What does ping measure?"
+    },
+    "options": [
+      {
+        "tr": "Gidiş-dönüş süresi",
+        "en": "The round-trip time"
+      },
+      {
+        "tr": "Bant genişliği",
+        "en": "Bandwidth"
+      },
+      {
+        "tr": "Sunucu hızı",
+        "en": "Server speed"
+      },
+      {
+        "tr": "Paket boyutu",
+        "en": "Packet size"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Yankı isteğinin gönderilip cevabının dönmesi arasındaki süre.",
+      "en": "The time between sending an echo request and getting the reply."
+    },
+    "kurose": "5.6"
+  },
+  {
+    "id": "tool-3",
+    "topic": "tools",
+    "question": {
+      "tr": "Traceroute'ta * * * ne anlama gelir?",
+      "en": "What does * * * mean in traceroute?"
+    },
+    "options": [
+      {
+        "tr": "O yönlendirici cevap vermedi",
+        "en": "That router did not answer"
+      },
+      {
+        "tr": "Hedef bulundu",
+        "en": "The target was found"
+      },
+      {
+        "tr": "Bağlantı koptu",
+        "en": "The connection broke"
+      },
+      {
+        "tr": "Paket kayboldu ve geri döndü",
+        "en": "The packet was lost and came back"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Bazı yönlendiriciler ICMP mesajlarını göndermez; bu normal olabilir.",
+      "en": "Some routers do not send ICMP messages; that can be normal."
+    },
+    "kurose": "5.6"
+  }
+]

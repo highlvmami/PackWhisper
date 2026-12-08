@@ -1,0 +1,73 @@
+{
+  "id": "tcp-handshake",
+  "order": 2,
+  "title": {
+    "tr": "TCP el sıkışma ve kapanış",
+    "en": "TCP handshake and teardown"
+  },
+  "summary": {
+    "tr": "Üç adımlı el sıkışma ve bağlantının nasıl kapandığı.",
+    "en": "The three-way handshake and how a connection closes."
+  },
+  "kurose": "3.5.6",
+  "steps": [
+    {
+      "id": "intro",
+      "text": {
+        "tr": "TCP veri göndermeden önce iki taraf birbirine hazır olduğunu ve başlangıç sıra numaralarını bildirir. Buna üçlü el sıkışma denir.",
+        "en": "Before sending data TCP makes both sides announce that they are ready and their initial sequence numbers. This is the three-way handshake."
+      }
+    },
+    {
+      "id": "syn",
+      "text": {
+        "tr": "Bir siteye gir ve ilk SYN paketini bul. Yalnızca SYN bayrağı açıktır; istemci bağlantı istiyor.",
+        "en": "Open a site and find the first SYN packet. Only the SYN flag is set; the client asks for a connection."
+      },
+      "watch": [
+        "TcpSyn"
+      ]
+    },
+    {
+      "id": "synack",
+      "text": {
+        "tr": "Sunucu SYN ve ACK bayraklarıyla cevap verir: isteği kabul ediyor ve kendi başlangıç numarasını bildiriyor.",
+        "en": "The server answers with SYN and ACK: it accepts and announces its own initial number."
+      },
+      "watch": [
+        "TcpSynAck"
+      ]
+    },
+    {
+      "id": "ack",
+      "text": {
+        "tr": "İstemcinin ACK paketiyle el sıkışma tamamlanır. Ok diyagramında göreli numaralar 0 ve 1 olarak görünür; ham numaralar rastgeledir.",
+        "en": "The client's ACK completes the handshake. In the arrow diagram the relative numbers show as 0 and 1; the raw numbers are random."
+      },
+      "watch": [
+        "TcpHandshakeComplete"
+      ]
+    },
+    {
+      "id": "fin",
+      "text": {
+        "tr": "Bağlantıyı kapatırken taraflar FIN gönderir. Her yön ayrı kapanır, bu yüzden kapanış genelde dört paket sürer. Bir bağlantının kapanmasını bekle (sekmeyi kapatmak yardımcı olur).",
+        "en": "When closing, the sides send FIN. Each direction closes separately, so teardown usually takes four packets. Wait for a connection to close (closing the tab helps)."
+      },
+      "watch": [
+        "TcpFin"
+      ]
+    },
+    {
+      "id": "closed",
+      "text": {
+        "tr": "Bağlantı kapandı. Bir RST görürsen bu başka bir hikaye: bağlantı nazikçe değil aniden kesilmiştir.",
+        "en": "The connection closed. If you see an RST it is another story: the connection was cut abruptly, not politely."
+      },
+      "watch": [
+        "TcpConnectionClosed",
+        "TcpReset"
+      ]
+    }
+  ]
+}

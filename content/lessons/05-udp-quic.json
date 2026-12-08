@@ -1,0 +1,55 @@
+{
+  "id": "udp-quic",
+  "order": 5,
+  "title": {
+    "tr": "UDP ve QUIC",
+    "en": "UDP and QUIC"
+  },
+  "summary": {
+    "tr": "Bağlantısız taşıma ve HTTP/3'ün temeli.",
+    "en": "Connectionless transport and the basis of HTTP/3."
+  },
+  "kurose": "3.3, 3.8",
+  "steps": [
+    {
+      "id": "intro",
+      "text": {
+        "tr": "UDP el sıkışma yapmaz, sıra numarası tutmaz, kayıp paketi yeniden göndermez. Karşılığında hızlı ve hafiftir. DNS ve gerçek zamanlı uygulamalar bunu sever.",
+        "en": "UDP does no handshake, keeps no sequence numbers and does not resend lost packets. In return it is fast and light. DNS and real-time applications like that."
+      }
+    },
+    {
+      "id": "udp",
+      "text": {
+        "tr": "Yakalamada herhangi bir UDP trafiği çıkmasını bekle (DNS sorguları da UDP kullanır).",
+        "en": "Wait for any UDP traffic in the capture (DNS queries use UDP too)."
+      },
+      "watch": [
+        "UdpDatagram",
+        "DnsQuery"
+      ]
+    },
+    {
+      "id": "quic",
+      "text": {
+        "tr": "Bir Google veya YouTube sitesine gir. UDP 443 üzerinde QUIC çıkabilir: HTTP/3 aynı bağlantıda güvenilirlik, şifreleme ve çoğullamayı UDP üstünde yapar.",
+        "en": "Open a Google or YouTube site. QUIC may show up on UDP 443: HTTP/3 does reliability, encryption and multiplexing on top of UDP in one connection."
+      },
+      "watch": [
+        "QuicDetected"
+      ],
+      "hint": {
+        "tr": "QUIC çıkmazsa tarayıcının QUIC desteği kapalı olabilir.",
+        "en": "If no QUIC appears the browser may have QUIC turned off."
+      }
+    },
+    {
+      "id": "lab",
+      "text": {
+        "tr": "Laboratuvardaki HTTP yarışında HTTP/1.1, HTTP/2 ve HTTP/3'ün aynı sayfayı nasıl yüklediğini ve kayıpta farkı görebilirsin.",
+        "en": "In the lab's HTTP race you can see how HTTP/1.1, HTTP/2 and HTTP/3 load the same page and how they differ under loss."
+      },
+      "go": "lab"
+    }
+  ]
+}
