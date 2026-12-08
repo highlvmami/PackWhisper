@@ -2,7 +2,7 @@
 export type TcpAlgorithm = 'tahoe' | 'reno' | 'cubic';
 export type TcpPhase = 'slowStart' | 'congestionAvoidance' | 'fastRecovery';
 export type ArqProtocol = 'stopAndWait' | 'goBackN' | 'selectiveRepeat';
-export type LabKind = 'reno' | 'race' | 'window' | 'saw';
+export type LabKind = 'reno' | 'race' | 'window' | 'saw' | 'routing' | 'nat' | 'switch' | 'mac' | 'dns' | 'http';
 
 export interface TcpParams {
   segments: number; mss: number; rttMs: number; lossRate: number; bandwidthMbps: number; bufferPackets: number;
@@ -21,4 +21,9 @@ export interface ArqStats { durationMs: number; transmissions: number; retransmi
 export interface ArqResult { protocol: ArqProtocol; params: ArqParams; packets: ArqPacket[]; events: ArqEvent[]; stats: ArqStats }
 
 export interface Preset { id: string; tcp: TcpParams; arq: ArqParams }
-export interface Scenario { kind: LabKind; name: string; algorithm: TcpAlgorithm; tcp: TcpParams; arq: ArqParams }
+/** `routing` .. `http` belong to laboratory II; older files do not have them. */
+export interface Scenario {
+  kind: LabKind; name: string; algorithm: TcpAlgorithm; tcp: TcpParams; arq: ArqParams;
+  routing?: import('./labExtraTypes').RoutingParams; nat?: import('./labExtraTypes').NatParams; switch?: import('./labExtraTypes').SwitchParams;
+  mac?: import('./labExtraTypes').MacParams; dns?: import('./labExtraTypes').DnsCacheParams; http?: import('./labExtraTypes').HttpParams;
+}

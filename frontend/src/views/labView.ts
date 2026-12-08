@@ -6,14 +6,20 @@ import { escapeHtml } from '../format';
 import { t } from '../i18n';
 import { saveBlob } from '../exportImage';
 import {
-  ARQ_FIELDS, TCP_FIELDS, LOST_FRACTION, arqSteps, clampStep, formatMs, isTcpKind, niceTicks, packetProgress,
+  ARQ_FIELDS, TCP_FIELDS, LOST_FRACTION, arqSteps, clampStep, formatMs, isExtraKind, isTcpKind, niceTicks, packetProgress,
   readField, scale, scenarioFileName, scenarioJson, tcpSteps, toPercent,
 } from '../labHelpers';
 import type { ParamSpec, Step } from '../labHelpers';
 import type { ArqParams, ArqResult, LabKind, Preset, Scenario, TcpAlgorithm, TcpParams, TcpResult } from '../labTypes';
 import { SERIES_COLORS, theme } from './chartKit';
+import { createExperiments } from './labExperiments';
+import type { Experiment } from './labExperiments';
 
-const KINDS: LabKind[] = ['reno', 'race', 'window', 'saw'];
+const KINDS: LabKind[] = ['reno', 'race', 'window', 'saw', 'routing', 'nat', 'switch', 'mac', 'dns', 'http'];
+/** Experiments whose result depends on a seed (routing and DNS are plain calculations). */
+/** Experiments whose steps have no time in milliseconds (rounds, ticks). */
+const NO_TIME: LabKind[] = ['routing', 'mac'];
+const SEEDED: LabKind[] = ['reno', 'race', 'window', 'saw', 'nat', 'switch', 'mac', 'http'];
 const ALGORITHMS: TcpAlgorithm[] = ['tahoe', 'reno', 'cubic'];
 const RACE_COLORS: Record<TcpAlgorithm, string> = { tahoe: SERIES_COLORS[2]!, reno: SERIES_COLORS[0]!, cubic: SERIES_COLORS[1]! };
 
@@ -37,6 +43,7 @@ export class LabView {
   private timer: number | undefined;
   private runId = 0;
   private started = false;
+  private readonly experiments = createExperiments();
 
   constructor(private readonly host: HTMLElement) {}
 
@@ -54,6 +61,11 @@ export class LabView {
     if (this.started) this.renderAll();
   }
 
+  /** The laboratory II experiment on screen, if the chosen kind is one of them. */
+  private get exp(): Experiment | null {
+    return isExtraKind(this.kind) ? this.experiments[this.kind] ?? null : null;
+  }
+
   // ---------- running ----------
 
   private schedule(): void {
@@ -64,7 +76,8 @@ export class LabView {
   private async run(): Promise<void> {
     const id = ++this.runId;
     try {
-      if (this.kind === 'reno') this.tcpResults = [await api.simTcpRun(this.tcp, this.algorithm)];
+      if (this.exp) await this.exp.run();
+      else if (this.kind === 'reno') this.tcpResults = [await api.simTcpRun(this.tcp, this.algorithm)];
       else if (this.kind === 'race') this.tcpResults = await api.simTcpRace(this.tcp);
       else if (this.kind === 'window') this.arqResults = await api.simArqCompare(this.arq);
       else this.arqResults = [await api.simArqRun(this.arq, 'stopAndWait')];
@@ -79,7 +92,8 @@ export class LabView {
   }
 
   private rebuildSteps(): void {
-    if (this.kind === 'reno') this.steps = tcpSteps(this.tcpResults[0]?.events ?? [], this.onlyImportant);
+    if (this.exp) this.steps = this.exp.steps(this.onlyImportant);
+    else if (this.kind === 'reno') this.steps = tcpSteps(this.tcpResults[0]?.events ?? [], this.onlyImportant);
     else if (isTcpKind(this.kind)) this.steps = [];
     else this.steps = arqSteps(this.arqResults, this.onlyImportant);
     this.step = clampStep(this.step, this.steps.length);
@@ -101,7 +115,8 @@ export class LabView {
 
   private renderSide(): void {
     const side = this.host.querySelector<HTMLElement>('[data-lab-side]')!;
-    const fields = isTcpKind(this.kind) ? TCP_FIELDS : ARQ_FIELDS.filter((f) => !(this.kind === 'saw' && f.key === 'windowSize'));
+    const exp = this.exp;
+    const fields = exp ? [] : isTcpKind(this.kind) ? TCP_FIELDS : ARQ_FIELDS.filter((f) => !(this.kind === 'saw' && f.key === 'windowSize'));
     const source = (isTcpKind(this.kind) ? this.tcp : this.arq) as unknown as Record<string, number>;
     const group = isTcpKind(this.kind) ? 'tcp' : 'arq';
     side.innerHTML = `
@@ -111,11 +126,11 @@ export class LabView {
       <p class="muted lab-hint">${escapeHtml(t(`lab.kindHints.${this.kind}`))}</p>
       ${this.kind === 'reno' ? `<label class="lab-field"><span>${escapeHtml(t('lab.algorithm'))}</span>
         <select data-algorithm>${ALGORITHMS.map((a) => `<option value="${a}" ${a === this.algorithm ? 'selected' : ''}>${escapeHtml(t(`lab.algorithms.${a}`))}</option>`).join('')}</select></label>` : ''}
-      <label class="lab-field"><span>${escapeHtml(t('lab.preset'))}</span>
-        <select data-preset><option value="">${escapeHtml(t('lab.presetNone'))}</option>${this.presets.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(t(`lab.presets.${p.id}`))}</option>`).join('')}</select></label>
+      ${exp ? '' : `<label class="lab-field"><span>${escapeHtml(t('lab.preset'))}</span>
+        <select data-preset><option value="">${escapeHtml(t('lab.presetNone'))}</option>${this.presets.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(t(`lab.presets.${p.id}`))}</option>`).join('')}</select></label>`}
       <h3>${escapeHtml(t('lab.parameters'))}</h3>
-      ${fields.map((f) => this.fieldHtml(group, f, source[f.key] ?? 0)).join('')}
-      <button type="button" class="ghost" data-random-seed>${escapeHtml(t('lab.randomSeed'))}</button>
+      ${exp ? exp.fields() : fields.map((f) => this.fieldHtml(group, f, source[f.key] ?? 0)).join('')}
+      ${SEEDED.includes(this.kind) ? `<button type="button" class="ghost" data-random-seed>${escapeHtml(t('lab.randomSeed'))}</button>` : ''}
       <h3>${escapeHtml(t('lab.scenario'))}</h3>
       <label class="lab-field"><span>${escapeHtml(t('lab.scenarioName'))}</span><input type="text" data-name maxlength="120" value="${escapeHtml(this.name)}" /></label>
       <div class="lab-buttons">
@@ -131,6 +146,7 @@ export class LabView {
       this.step = 0;
       this.tcpResults = [];
       this.arqResults = [];
+      this.steps = [];
       this.renderSide();
       this.renderMain();
       void this.run();
@@ -139,7 +155,7 @@ export class LabView {
       this.algorithm = (e.target as HTMLSelectElement).value as TcpAlgorithm;
       this.schedule();
     });
-    side.querySelector<HTMLSelectElement>('[data-preset]')!.addEventListener('change', (e) => {
+    side.querySelector<HTMLSelectElement>('[data-preset]')?.addEventListener('change', (e) => {
       const preset = this.presets.find((p) => p.id === (e.target as HTMLSelectElement).value);
       if (!preset) return;
       this.tcp = { ...preset.tcp, seed: this.tcp.seed };
@@ -147,7 +163,8 @@ export class LabView {
       this.renderSide();
       void this.run();
     });
-    side.querySelectorAll<HTMLInputElement>('input[data-field]').forEach((input) => {
+    exp?.bindFields(side, (redraw) => { if (redraw) { this.renderSide(); this.renderMain(); } this.schedule(); });
+    if (!exp) side.querySelectorAll<HTMLInputElement>('input[data-field]').forEach((input) => {
       input.addEventListener('input', () => {
         const spec = (isTcpKind(this.kind) ? TCP_FIELDS : ARQ_FIELDS).find((f) => f.key === input.dataset.field)!;
         const target = (isTcpKind(this.kind) ? this.tcp : this.arq) as unknown as Record<string, number>;
@@ -155,10 +172,11 @@ export class LabView {
         this.schedule();
       });
     });
-    side.querySelector('[data-random-seed]')!.addEventListener('click', () => {
+    side.querySelector('[data-random-seed]')?.addEventListener('click', () => {
       const seed = 1 + Math.floor(Math.random() * 1_000_000);
       this.tcp = { ...this.tcp, seed };
       this.arq = { ...this.arq, seed };
+      for (const e of Object.values(this.experiments)) e.reseed(seed);
       this.renderSide();
       void this.run();
     });
@@ -179,7 +197,8 @@ export class LabView {
   // ---------- scenario files (D6) ----------
 
   private currentScenario(): Scenario {
-    return { kind: this.kind, name: this.name, algorithm: this.algorithm, tcp: this.tcp, arq: this.arq };
+    const extra = Object.values(this.experiments).reduce<Partial<Scenario>>((acc, e) => ({ ...acc, ...e.collect() }), {});
+    return { kind: this.kind, name: this.name, algorithm: this.algorithm, tcp: this.tcp, arq: this.arq, ...extra };
   }
 
   private saveScenario(): void {
@@ -200,6 +219,7 @@ export class LabView {
       this.algorithm = s.algorithm;
       this.tcp = s.tcp;
       this.arq = s.arq;
+      for (const e of Object.values(this.experiments)) e.apply(s);
       this.stepMode = false;
       this.step = 0;
       this.error = null;
@@ -216,7 +236,8 @@ export class LabView {
   private renderMain(): void {
     const main = this.host.querySelector<HTMLElement>('[data-lab-main]');
     if (!main) return;
-    const body = isTcpKind(this.kind) ? this.tcpBody() : this.arqBody();
+    const exp = this.exp;
+    const body = exp ? exp.body(this.stepMode ? this.step : null) : isTcpKind(this.kind) ? this.tcpBody() : this.arqBody();
     main.innerHTML = `
       <div class="lab-head">
         <span class="lab-badge" title="${escapeHtml(t('lab.simulationHint'))}">${escapeHtml(t('lab.simulation'))}</span>
@@ -226,13 +247,14 @@ export class LabView {
       ${this.error ? `<p class="lab-error" role="alert">${escapeHtml(t(this.error))}</p>` : ''}
       ${this.stepMode && this.canStep ? this.stepPanel() : ''}
       <div class="lab-body">${body}</div>
-      <p class="muted lab-note">${escapeHtml(t('lab.modelNote'))}</p>`;
+      <p class="muted lab-note">${escapeHtml(t(exp ? `lab.modelNotes.${this.kind}` : 'lab.modelNote'))}</p>`;
     main.querySelector('[data-step-toggle]')?.addEventListener('click', () => {
       this.stepMode = !this.stepMode;
       this.step = 0;
       this.renderMain();
     });
     this.bindStepPanel(main);
+    exp?.bindBody(main, (redraw) => { if (redraw) { this.renderSide(); this.renderMain(); } this.schedule(); });
   }
 
   private currentStep(): Step | undefined {
@@ -252,7 +274,7 @@ export class LabView {
         <button type="button" class="ghost" data-next title="${escapeHtml(t('lab.next'))}">${escapeHtml(t('lab.next'))} ›</button>
         <button type="button" class="ghost" data-last title="${escapeHtml(t('lab.last'))}">»</button>
         <label class="lab-check"><input type="checkbox" data-important ${this.onlyImportant ? 'checked' : ''} /> ${escapeHtml(t('lab.onlyImportant'))}</label>
-        <span class="muted lab-time">${s ? escapeHtml(formatMs(s.timeMs)) : ''}</span>
+        <span class="muted lab-time">${s && !NO_TIME.includes(this.kind) ? escapeHtml(formatMs(s.timeMs)) : ''}</span>
       </div>
       <input type="range" class="lab-slider" data-slider min="0" max="${Math.max(0, total - 1)}" value="${this.step}" aria-label="${escapeHtml(t('lab.stepSlider'))}" />
       <p class="lab-step-text ${s?.important ? 'important' : ''}" aria-live="polite">${source}${escapeHtml(text)}</p>

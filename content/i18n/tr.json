@@ -1270,13 +1270,25 @@
       "reno": "TCP tıkanıklık denetimi",
       "race": "Algoritma yarışı",
       "window": "Go-Back-N ve Selective Repeat",
-      "saw": "Dur-bekle (rdt 3.0)"
+      "saw": "Dur-bekle (rdt 3.0)",
+      "routing": "Yönlendirme algoritmaları",
+      "nat": "NAT",
+      "switch": "Switch MAC öğrenme",
+      "mac": "ALOHA ve CSMA/CD",
+      "dns": "DNS önbelleği",
+      "http": "HTTP/1.1, HTTP/2, HTTP/3 yarışı"
     },
     "kindHints": {
       "reno": "Tek bir bağlantının tıkanıklık penceresi (cwnd) zamanla nasıl değişir: yavaş başlangıç, tıkanıklıktan kaçınma, hızlı kurtarma.",
       "race": "Tahoe, Reno ve CUBIC aynı yol ve aynı kayıp düzeniyle yarışır; farklar yalnızca algoritmadan gelir.",
       "window": "Aynı kayıplar iki protokole de uygulanır. Go-Back-N bir kayıptan sonra pencereyi baştan yollar, Selective Repeat yalnızca kaybolanı.",
-      "saw": "Gönderici her paketten sonra onay bekler; kayıpta zaman aşımıyla yeniden yollar. Paketlerdeki 0/1 değişen bit numarasıdır."
+      "saw": "Gönderici her paketten sonra onay bekler; kayıpta zaman aşımıyla yeniden yollar. Paketlerdeki 0/1 değişen bit numarasıdır.",
+      "routing": "Routerları ve bağlantıları kendin çiz. Link-state (Dijkstra) ve distance vector (Bellman-Ford) adım adım çalışır; bir bağlantıyı koparıp sonsuza sayma problemini ve poisoned reverse'ü izle.",
+      "nat": "İç ağdaki cihazlar tek bir genel adresle dışarı çıkar. NAT tablosu dolar, cevaplar doğru cihaza döner, kimsenin istemediği paketler atılır.",
+      "switch": "Switch çerçevelerden MAC adreslerini öğrenir. Bilinmeyen hedefte her porta yayar, bilinen hedefte yalnızca doğru porta yollar; kayıtlar zamanla silinir.",
+      "mac": "Ortak ortamı paylaşan istasyonlar: Pure ALOHA, Slotted ALOHA ve CSMA/CD. Yük arttıkça verim nasıl değişiyor, çarpışmalardan sonra ne oluyor?",
+      "dns": "Çözümleyicinin önbelleği: TTL dolana kadar cevap hazır, ayrıca alan adı sunucuları da hatırlanır. İlk ve sonraki sorguların süresini karşılaştır.",
+      "http": "Aynı sayfa üç protokolle yüklenir. Sırada bekleyen dosyalar, tek bağlantıda çoğullama ve kayıpta head-of-line blocking farkını gör."
     },
     "algorithm": "Algoritma",
     "algorithms": {
@@ -1319,6 +1331,54 @@
         "lossRate": "Kayıp (%)",
         "timeoutMs": "Zaman aşımı (ms, 0 = otomatik)",
         "seed": "Tohum"
+      },
+      "routing": {
+        "algorithm": "Algoritma",
+        "source": "Kaynak router",
+        "break": "Kopacak bağlantı",
+        "poisonedReverse": "Poisoned reverse"
+      },
+      "nat": {
+        "hosts": "İç cihaz sayısı",
+        "flows": "Bağlantı sayısı",
+        "publicIp": "Genel IP adresi",
+        "portStart": "İlk dış port",
+        "idleTimeoutS": "Boşta kalma süresi (sn)",
+        "seed": "Tohum"
+      },
+      "switch": {
+        "ports": "Port sayısı",
+        "frames": "Çerçeve sayısı",
+        "agingS": "Kayıt ömrü (sn)",
+        "moveHost": "Bir cihaz yer değiştirsin",
+        "seed": "Tohum"
+      },
+      "mac": {
+        "protocol": "Protokol",
+        "stations": "İstasyon sayısı",
+        "load": "Yük (çerçeve / çerçeve süresi)",
+        "frameTicks": "Çerçeve uzunluğu (tik)",
+        "runTicks": "Süre (tik)",
+        "seed": "Tohum"
+      },
+      "dns": {
+        "clientRttMs": "İstemci–çözümleyici RTT (ms)",
+        "upstreamRttMs": "Sunucu başına RTT (ms)",
+        "ttlS": "Varsayılan TTL (sn)",
+        "delegationTtlS": "Sunucu bilgisi ömrü (sn)",
+        "queries": "Sorgular"
+      },
+      "http": {
+        "resources": "Dosya sayısı",
+        "htmlKb": "HTML boyutu (KB)",
+        "averageKb": "Ortalama dosya (KB)",
+        "rttMs": "Gidiş-dönüş süresi (ms)",
+        "bandwidthMbps": "Bant genişliği (Mbit/s)",
+        "lossRate": "Paket kaybı (%)",
+        "tls12": "TLS 1.2 (varsayılan 1.3)",
+        "zeroRtt": "0-RTT (HTTP/3 devam)",
+        "http11Connections": "HTTP/1.1 bağlantı sayısı",
+        "seed": "Tohum"
       }
     },
     "fieldHints": {
@@ -1342,6 +1402,9 @@
         "lossRate": "Veri paketinin ve onayın ayrı ayrı kaybolma olasılığı.",
         "timeoutMs": "0 olursa 1,5 × RTT. RTT'den küçük değer gereksiz zaman aşımı gösterir.",
         "seed": "Aynı tohum aynı kayıp düzenini verir."
+      },
+      "dns": {
+        "queries": "Her satır: saniye, ad ve isteğe bağlı TTL. Örnek: 12 www.example.com 30"
       }
     },
     "stepMode": "Adım adım",
@@ -1378,7 +1441,10 @@
     "protocols": {
       "stopAndWait": "Dur-bekle",
       "goBackN": "Go-Back-N",
-      "selectiveRepeat": "Selective Repeat"
+      "selectiveRepeat": "Selective Repeat",
+      "http11": "HTTP/1.1",
+      "http2": "HTTP/2",
+      "http3": "HTTP/3"
     },
     "legend": {
       "data": "Veri paketi",
@@ -1406,6 +1472,115 @@
       "notScenario": "Bu dosya bir PackWhisper senaryosu değil.",
       "newerVersion": "Dosya daha yeni bir sürümle kaydedilmiş.",
       "unknownKind": "Dosyadaki deney türü tanınmıyor."
+    },
+    "routing": {
+      "distanceVector": "Distance vector (Bellman-Ford)",
+      "linkState": "Link state (Dijkstra)",
+      "noBreak": "Hiçbiri",
+      "editHint": "Taşı: routerı sürükle. Router: boş yere tıkla. Bağlantı: sırayla iki routera tıkla. Bir bağlantıya tıklayıp maliyetini değiştir.",
+      "reset": "Örnek ağı geri getir",
+      "tools": "Çizim araçları",
+      "tool_move": "Taşı",
+      "tool_router": "Router ekle",
+      "tool_link": "Bağlantı çiz",
+      "cost": "Maliyet",
+      "delete": "Sil",
+      "change": "{router} → {dest}: {old} → {now}",
+      "graphLabel": "Router ağı",
+      "stats": "{rounds} tur, {messages} vektör mesajı",
+      "tableOf": "{router} yönlendirme tablosu",
+      "dest": "Hedef",
+      "nextHop": "İlk sıçrama",
+      "tables": "Her routerın tablosu: maliyet (sonraki router)",
+      "router": "Router"
+    },
+    "nat": {
+      "nowSource": "Kaynak şuna döndü:",
+      "nowDestination": "Hedef şuna döndü:",
+      "outcome_new": "yeni kayıt",
+      "outcome_translated": "çevrildi",
+      "outcome_dropped": "atıldı",
+      "outcome_expired": "süresi doldu",
+      "nowAt": "{time}. saniyede",
+      "stats": "{mappingsCreated} kayıt açıldı, {outgoing} giden ve {incoming} gelen paket, {dropped} atıldı, {expired} kayıt süresi doldu, en fazla {peakTable} kayıt.",
+      "table": "NAT tablosu (genel adres {ip})",
+      "internal": "İç adres:port",
+      "external": "Dış adres:port",
+      "remote": "Karşı sunucu",
+      "remaining": "Kalan süre",
+      "empty": "Tablo boş."
+    },
+    "switch": {
+      "device": "Switch",
+      "port": "Port",
+      "frameIn": "çerçeve",
+      "arrivedOn": "{port}. porttan geldi",
+      "action_learn": "öğrendi",
+      "action_flood": "her porta yayıldı",
+      "action_forward": "tek porta gitti",
+      "action_filter": "atıldı (aynı port)",
+      "action_move": "yer değişti",
+      "action_expire": "kayıt silindi",
+      "label": "Switch ve portları",
+      "table": "MAC tablosu",
+      "empty": "Tablo boş.",
+      "stats": "{learned} kez öğrenme, {floods} yayın, {forwards} yönlendirme, {filtered} süzme, {expired} kayıt silindi, {moves} yer değişimi."
+    },
+    "mac": {
+      "pureAloha": "Pure ALOHA",
+      "slottedAloha": "Slotted ALOHA",
+      "csmaCd": "CSMA/CD",
+      "success": "Başarılı",
+      "collision": "Çarpışma",
+      "jam": "Karışma işareti",
+      "stats": "{protocol}: verim %{throughput}, {successes} başarılı çerçeve, {collisions} çarpışan gönderim, çerçeve başına ortalama {attempts} deneme.",
+      "sweepTitle": "Yüke göre verim",
+      "axisLoad": "Yük G (çerçeve / çerçeve süresi)",
+      "axisThroughput": "Verim S",
+      "theory": "Kesikli çizgiler ders kitabındaki formüller: G·e^(−2G) ve G·e^(−G).",
+      "traceLabel": "İstasyonların ilk 400 tikteki gönderimleri",
+      "sweepLabel": "Verimin yüke göre grafiği",
+      "ticks": "tik"
+    },
+    "dns": {
+      "kind_hit": "önbellekten",
+      "kind_miss": "önbellekte yok",
+      "kind_expired": "TTL doldu",
+      "hop_root": "kök",
+      "hop_tld": "TLD",
+      "hop_auth": "yetkili",
+      "cache_answer": "cevap",
+      "cache_domain": "alan adı sunucusu",
+      "cache_tld": "TLD sunucusu",
+      "at": "Saniye",
+      "name": "Ad",
+      "path": "Sorulan sunucular",
+      "latency": "Süre",
+      "cacheNow": "Önbellek şu an (kalan ömür)",
+      "cacheEmpty": "Önbellek boş.",
+      "stats": "{hits} önbellek isabeti ortalama {hitMs} ms, {misses} ıskalama ortalama {missMs} ms."
+    },
+    "http": {
+      "setupBar": "Bağlantı kurulumu",
+      "waitBar": "İstek gitti, cevap bekleniyor",
+      "transferBar": "Veri akıyor (renk = bağlantı)",
+      "stallMark": "Kayıp, bekleme",
+      "stats_protocol": "Protokol",
+      "stats_load": "Yükleme",
+      "stats_setup": "Kurulum",
+      "stats_connections": "Bağlantı",
+      "stats_stalls": "Duraksama",
+      "stats_stallMs": "Toplam bekleme",
+      "note": "Basit model: yavaş başlangıç ve tıkanıklık penceresi yok, her kayıp tam bir RTT bekletir. Aynı paketler üç protokolde de kaybolur.",
+      "ganttLabel": "{protocol} yükleme çizelgesi"
+    },
+    "modelNotes": {
+      "routing": "Senkron turlar; maliyetler 1–15, 16 'ulaşılamaz' sayılır (RIP gibi). Gerçek protokollerdeki zamanlayıcılar ve güncelleme aralıkları yoktur.",
+      "nat": "Portlar sırayla verilir; TCP ile UDP ayrılmaz, ICMP ve parçalama yoktur. Karşı sunucular uydurmadır.",
+      "switch": "Her portta tek cihaz vardır; STP ve VLAN yoktur.",
+      "mac": "Yük G yalnızca yeni çerçeveleri sayar; ders kitabındaki eğrilerde G yeniden gönderimleri de içerir, bu yüzden kesikli eğriler birebir örtüşmez. CSMA/CD'de yayılma gecikmesi bir tiktir.",
+      "dns": "Tek tür kayıt, olumsuz önbellek yok, CNAME zinciri ve sunucu hatası yok.",
+      "http": "Ayrıntılar docs/SIMULATIONS.md dosyasındadır."
     }
   },
   "sim": {
@@ -1447,6 +1622,67 @@
       "duplicateSr": "{seq}. paket zaten alınmıştı; alıcı onu yok sayıp yine ACK yollar.",
       "sendAck": "Alıcı {seq} için ACK yolladı.",
       "done": "{segments} paketin hepsi teslim edildi, toplam süre {ms} ms."
+    },
+    "route": {
+      "lsStart": "{source} kendi en kısa yol ağacını çıkarıyor (Dijkstra). Her router aynı topoloji bilgisiyle bunu kendisi hesaplar.",
+      "lsSettle": "{node} en yakın kalan router: maliyeti {cost}, artık kesinleşti.",
+      "lsFound": "{node} üzerinden {other} bulundu: maliyet {cost}.",
+      "lsBetter": "{node} üzerinden {other} için daha kısa yol: {old} yerine {cost}.",
+      "lsDone": "Bitti: {source} her hedefe en kısa yolu ve ilk sıçramayı biliyor.",
+      "lsBreak": "{a}–{b} bağlantısı koptu. Komşular bunu hemen bütün ağa duyurur, herkes Dijkstra'yı yeniden çalıştırır: sonsuza sayma yok.",
+      "dvStart": "Her router yalnızca kendini ve komşularını biliyor. Poisoned reverse: {poisoned}.",
+      "dvRound": "{round}. tur: komşuların vektörleri okundu, {changes} kayıt değişti.",
+      "dvCounting": "{round}. tur: bağlantı koptu ve routerlar birbirinin eski bilgisine güveniyor; maliyet {max}'e kadar tırmandı. Sonsuza sayma!",
+      "dvBreak": "Ağ oturdu. Şimdi {a}–{b} bağlantısı kopuyor.",
+      "dvConverged": "{round}. turda hiçbir şey değişmedi: yakınsadı.",
+      "dvStuck": "{rounds} turdan sonra hâlâ sayıyorlar. {infinity} 'ulaşılamaz' sayılır, ama bu sınır olmasaydı sonsuza kadar sürerdi."
+    },
+    "nat": {
+      "expire": "{internal} ↔ {external} kaydı {seconds} sn kullanılmadığı için silindi.",
+      "outNew": "{internal} → {remote}: yeni kayıt açıldı, kaynak {external} oldu.",
+      "outKnown": "{internal} yine konuşuyor: kayıt var, kaynak {external} yapıldı ve süre uzadı.",
+      "inNoEntry": "{remote} bir cevap yolladı ama eşleşen kayıt yok: paket atıldı.",
+      "inMatch": "{remote} cevabı {external} portuna geldi; tabloda {internal} olarak bulundu ve iç ağa iletildi.",
+      "inLate": "{remote} geç bir cevap yolladı ({external}). Kayıt süresi dolduğu için NAT kimin istediğini bilmiyor: atıldı.",
+      "inProbe": "Dışarıdan biri ({remote}) {external} portunu denedi. Bu bağlantıyı içeriden kimse başlatmadı: atıldı. NAT böylece bir güvenlik duvarı gibi davranır."
+    },
+    "switch": {
+      "expire": "{mac} kaydı {seconds} sn çerçeve göndermediği için silindi (port {port}).",
+      "move": "{mac} cihazı {from}. porttan {to}. porta taşındı. Tablo hâlâ eski portu söylüyor.",
+      "learn": "{mac} {port}. portun arkasında: tabloya yazıldı.",
+      "relearn": "{mac} artık {port}. portta: tablo güncellendi.",
+      "broadcast": "{src} herkese yayın yaptı ({dst}): {port}. port hariç her porta gider.",
+      "flood": "{dst} henüz bilinmiyor: çerçeve {port}. port hariç her porta yayıldı.",
+      "filter": "{dst} zaten {port}. portun arkasında, çerçeve de oradan geldi: atıldı.",
+      "forward": "{dst} {port}. portta biliniyor: çerçeve yalnızca oraya gitti."
+    },
+    "mac": {
+      "collision": "{station} çarpıştı, çerçevesi kayboldu.",
+      "backoffAloha": "{station} {ticks} tik bekleyip yeniden deneyecek.",
+      "success": "{station} çerçevesini çarpışmadan gönderdi.",
+      "collisionSlot": "Aynı dilimde birden çok istasyon gönderdi ({stations}): hepsi çarpıştı.",
+      "start": "{station} göndermeye başladı.",
+      "sendCsma": "{station} hattı boş buldu ve çerçevesini gönderiyor.",
+      "collisionCsma": "{stations} aynı anda gönderdi: çarpışma algılandı, kısa bir karışma işareti yayıldı.",
+      "giveUp": "{station} 16 çarpışmadan sonra çerçeveyi bıraktı.",
+      "backoffCsma": "{station}: {n}. çarpışma, 0 ile {max} arasında rastgele {slots} dilim bekleyecek (üstel geri çekilme)."
+    },
+    "dns": {
+      "hit": "{name} önbellekte: cevap {ms} ms'de geldi, hiçbir sunucuya sorulmadı.",
+      "miss": "{name} önbellekte yok: {count} sunucuya soruldu ({path}), toplam {ms} ms. Cevap {ttl} sn saklanır.",
+      "expired": "{name} önbellekteydi ama TTL doldu: yeniden soruldu ({path}), {ms} ms. Yeni cevap {ttl} sn saklanır."
+    },
+    "http": {
+      "setupTcp": "Bağlantı kuruluyor: TCP el sıkışması ve TLS {tls}, {ms} ms. Bağlantı sayısı: {connections}.",
+      "setupQuic": "QUIC bağlantısı: taşıma ve TLS tek gidiş-dönüşte, {ms} ms.",
+      "setup0rtt": "0-RTT: önceki bağlantıdan anahtar var, istek ilk pakette gidiyor.",
+      "request": "{name} istendi (bağlantı {conn}).",
+      "stallTcp": "{name} paketi kayboldu. TCP sırayı bozmaz: bu bağlantıdaki bütün dosyalar {ms} ms bekliyor (head-of-line blocking).",
+      "stallConn": "{name} paketi kayboldu; bu bağlantı {ms} ms bekliyor. Diğer bağlantılar etkilenmiyor.",
+      "stallStream": "{name} paketi kayboldu. QUIC akışları ayırır: yalnızca bu dosya {ms} ms bekliyor, diğerleri akmaya devam ediyor.",
+      "fileDone": "{name} tamamlandı ({ms} ms).",
+      "htmlDone": "HTML geldi ({ms} ms). Tarayıcı artık sayfadaki dosyaları görüyor ve hepsini istiyor.",
+      "pageDone": "Sayfa {ms} ms'de tamamlandı."
     }
   }
 }

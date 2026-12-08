@@ -13,7 +13,7 @@ public sealed record MacParams(MacProtocol Protocol = MacProtocol.PureAloha, int
         Stations = Math.Clamp(Stations, 2, 30),
         Load = Math.Clamp(double.IsFinite(Load) ? Load : 0.5, 0.01, 5),
         FrameTicks = Math.Clamp(FrameTicks, 4, 50),
-        RunTicks = Math.Clamp(RunTicks, 2_000, 100_000),
+        RunTicks = Math.Clamp(RunTicks, 2_000, 50_000),
         Seed = Seed & Prng.SafeSeedMask,
     };
 }

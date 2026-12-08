@@ -68,6 +68,8 @@ public static class HttpSimulator
         public int Conn;
         public double RequestMs, StartMs = -1, EndMs = -1, StallUntil;
         public int NextPacket, Stalls;
+        /// <summary>The packet being sent again and how many times it was lost, so the retry gets its own luck.</summary>
+        public int RetryPacket = -1, Attempt;
     }
 
     public static HttpResult Run(HttpParams requested, HttpVersion version)
@@ -127,18 +129,28 @@ public static class HttpSimulator
             var share = bytesPerMs / sending.Count;
             foreach (var f in sending)
             {
-                var before = f.Sent;
                 f.Sent = Math.Min(f.Size, f.Sent + share);
                 var packetsDone = (int)(f.Sent / Packet);
                 var hitLoss = false;
                 while (f.NextPacket < packetsDone && !hitLoss)
                 {
-                    if (Prng.Lost(p.Seed, 5, (ulong)f.Id * 100_000UL + (ulong)f.NextPacket, 0, p.LossRate)) hitLoss = true;
-                    f.NextPacket++;
+                    var k = f.NextPacket;
+                    var attempt = k == f.RetryPacket ? f.Attempt : 0;
+                    if (Prng.Lost(p.Seed, 5, (ulong)f.Id * 100_000UL + (ulong)k, (ulong)attempt, p.LossRate))
+                    {
+                        hitLoss = true;
+                        f.RetryPacket = k; f.Attempt = attempt + 1;
+                        // The lost packet has to be sent again: one round trip passes before data behind it can be used.
+                        f.Sent = k * (double)Packet;
+                    }
+                    else
+                    {
+                        if (k == f.RetryPacket) { f.RetryPacket = -1; f.Attempt = 0; }
+                        f.NextPacket++;
+                    }
                 }
                 if (hitLoss)
                 {
-                    // The lost packet has to be sent again: one round trip passes before data behind it can be used.
                     stallsTotal++; f.Stalls++; stallTotal += rtt;
                     var until = t + rtt;
                     if (version == HttpVersion.Http2)
@@ -151,8 +163,6 @@ public static class HttpSimulator
                         f.StallUntil = until;
                         Ev(t, version == HttpVersion.Http3 ? "sim.http.stallStream" : "sim.http.stallConn", true, ("name", Name(f.Id)), ("ms", SimArgs.N(rtt)));
                     }
-                    f.Sent = Math.Max(before, packetsDone * (double)Packet - Packet);
-                    f.NextPacket = (int)(f.Sent / Packet);
                     continue;
                 }
                 if (f.Sent >= f.Size)

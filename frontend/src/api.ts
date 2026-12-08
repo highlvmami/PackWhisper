@@ -8,6 +8,7 @@ import type { ProtocolShare } from './views/chartsView';
 import type { GeoMapData } from './views/mapView';
 import type * as A from './analysisTypes';
 import type * as L from './labTypes';
+import type * as X from './labExtraTypes';
 
 export class ApiError extends Error {
   constructor(public readonly status: number, public readonly body: ApiErrorBody) {
@@ -72,6 +73,12 @@ export const api = {
   simTcpRace: (params: L.TcpParams) => request<L.TcpResult[]>('POST', '/api/sim/tcp/race', { params }),
   simArqRun: (params: L.ArqParams, protocol: L.ArqProtocol) => request<L.ArqResult>('POST', '/api/sim/arq/run', { params, protocol }),
   simArqCompare: (params: L.ArqParams) => request<L.ArqResult[]>('POST', '/api/sim/arq/compare', { params }),
+  simRouting: (params: X.RoutingParams) => request<X.RoutingResult>('POST', '/api/sim/routing/run', { params }),
+  simNat: (params: X.NatParams) => request<X.NatResult>('POST', '/api/sim/nat/run', { params }),
+  simSwitch: (params: X.SwitchParams) => request<X.SwitchResult>('POST', '/api/sim/switch/run', { params }),
+  simMac: (params: X.MacParams) => request<X.MacResult>('POST', '/api/sim/mac/run', { params }),
+  simDns: (params: X.DnsCacheParams) => request<X.DnsCacheResult>('POST', '/api/sim/dns/run', { params }),
+  simHttp: (params: X.HttpParams) => request<X.HttpResult[]>('POST', '/api/sim/http/race', { params }),
   /** The file text goes over as it is; the server checks it and answers with the normalized scenario. */
   async simOpenScenario(text: string): Promise<L.Scenario> {
     let response: Response;

@@ -26,6 +26,14 @@ public static class SimulationEndpoints
             Results.Ok(ArqSimulator.Run(r.Params ?? new ArqParams(), r.Protocol ?? ArqProtocol.GoBackN)));
         sim.MapPost("/arq/compare", (ArqRunRequest r) => Results.Ok(ArqSimulator.Compare(r.Params ?? new ArqParams())));
 
+        // Stage 10 (K1-K6): one run per experiment, computed from the parameters alone.
+        sim.MapPost("/routing/run", (ParamsRequest<RoutingParams> r) => Results.Ok(RoutingSimulator.Run(r.Params ?? new RoutingParams())));
+        sim.MapPost("/nat/run", (ParamsRequest<NatParams> r) => Results.Ok(NatSimulator.Run(r.Params ?? new NatParams())));
+        sim.MapPost("/switch/run", (ParamsRequest<SwitchParams> r) => Results.Ok(SwitchSimulator.Run(r.Params ?? new SwitchParams())));
+        sim.MapPost("/mac/run", (ParamsRequest<MacParams> r) => Results.Ok(MacSimulator.Run(r.Params ?? new MacParams())));
+        sim.MapPost("/dns/run", (ParamsRequest<DnsCacheParams> r) => Results.Ok(DnsCacheSimulator.Run(r.Params ?? new DnsCacheParams())));
+        sim.MapPost("/http/race", (ParamsRequest<HttpParams> r) => Results.Ok(HttpSimulator.Race(r.Params ?? new HttpParams())));
+
         // D6: open a .pwscenario file (raw JSON body); the answer is the checked, normalized scenario.
         sim.MapPost("/scenario/open", async (HttpRequest request) =>
         {
@@ -38,6 +46,8 @@ public static class SimulationEndpoints
     }
 
     public sealed record TcpRunRequest(TcpParams? Params, TcpAlgorithm? Algorithm);
+
+    public sealed record ParamsRequest<T>(T? Params) where T : class;
 
     public sealed record ArqRunRequest(ArqParams? Params, ArqProtocol? Protocol);
 }

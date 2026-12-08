@@ -1270,13 +1270,25 @@
       "reno": "TCP congestion control",
       "race": "Algorithm race",
       "window": "Go-Back-N and Selective Repeat",
-      "saw": "Stop-and-wait (rdt 3.0)"
+      "saw": "Stop-and-wait (rdt 3.0)",
+      "routing": "Routing algorithms",
+      "nat": "NAT",
+      "switch": "Switch MAC learning",
+      "mac": "ALOHA and CSMA/CD",
+      "dns": "DNS cache",
+      "http": "HTTP/1.1, HTTP/2, HTTP/3 race"
     },
     "kindHints": {
       "reno": "How the congestion window (cwnd) of one connection changes over time: slow start, congestion avoidance, fast recovery.",
       "race": "Tahoe, Reno and CUBIC run over the same path with the same loss pattern, so differences come from the algorithm alone.",
       "window": "The same losses hit both protocols. Go-Back-N resends the window after a loss, Selective Repeat only the lost packet.",
-      "saw": "The sender waits for an acknowledgement after every packet and resends on timeout. The 0/1 on the packets is the alternating bit."
+      "saw": "The sender waits for an acknowledgement after every packet and resends on timeout. The 0/1 on the packets is the alternating bit.",
+      "routing": "Draw routers and links yourself. Link state (Dijkstra) and distance vector (Bellman-Ford) run step by step; break a link to watch counting to infinity and poisoned reverse.",
+      "nat": "Devices on the inside share one public address. The NAT table fills, replies find the right device, and packets nobody asked for are dropped.",
+      "switch": "The switch learns MAC addresses from frames. It floods unknown destinations and forwards known ones to one port; entries age out.",
+      "mac": "Stations sharing one medium: Pure ALOHA, Slotted ALOHA and CSMA/CD. How does throughput change with load, and what happens after a collision?",
+      "dns": "The resolver's cache: answers are ready until the TTL runs out, and responsible servers are remembered too. Compare the time of first and later queries.",
+      "http": "The same page loaded with three protocols. See files waiting in line, multiplexing over one connection, and head-of-line blocking under loss."
     },
     "algorithm": "Algorithm",
     "algorithms": {
@@ -1319,6 +1331,54 @@
         "lossRate": "Loss (%)",
         "timeoutMs": "Timeout (ms, 0 = auto)",
         "seed": "Seed"
+      },
+      "routing": {
+        "algorithm": "Algorithm",
+        "source": "Source router",
+        "break": "Link that fails",
+        "poisonedReverse": "Poisoned reverse"
+      },
+      "nat": {
+        "hosts": "Devices inside",
+        "flows": "Connections",
+        "publicIp": "Public IP address",
+        "portStart": "First external port",
+        "idleTimeoutS": "Idle timeout (s)",
+        "seed": "Seed"
+      },
+      "switch": {
+        "ports": "Ports",
+        "frames": "Frames",
+        "agingS": "Entry lifetime (s)",
+        "moveHost": "A device moves",
+        "seed": "Seed"
+      },
+      "mac": {
+        "protocol": "Protocol",
+        "stations": "Stations",
+        "load": "Load (frames per frame time)",
+        "frameTicks": "Frame length (ticks)",
+        "runTicks": "Run length (ticks)",
+        "seed": "Seed"
+      },
+      "dns": {
+        "clientRttMs": "Client–resolver RTT (ms)",
+        "upstreamRttMs": "RTT per server (ms)",
+        "ttlS": "Default TTL (s)",
+        "delegationTtlS": "Server info lifetime (s)",
+        "queries": "Queries"
+      },
+      "http": {
+        "resources": "Files",
+        "htmlKb": "HTML size (KB)",
+        "averageKb": "Average file (KB)",
+        "rttMs": "Round trip time (ms)",
+        "bandwidthMbps": "Bandwidth (Mbit/s)",
+        "lossRate": "Packet loss (%)",
+        "tls12": "TLS 1.2 (default 1.3)",
+        "zeroRtt": "0-RTT (HTTP/3 resumption)",
+        "http11Connections": "HTTP/1.1 connections",
+        "seed": "Seed"
       }
     },
     "fieldHints": {
@@ -1342,6 +1402,9 @@
         "lossRate": "Chance that a data packet and, independently, an acknowledgement is lost.",
         "timeoutMs": "0 means 1.5 × RTT. A value below the RTT shows premature timeouts.",
         "seed": "The same seed gives the same loss pattern."
+      },
+      "dns": {
+        "queries": "One query per line: second, name and an optional TTL. Example: 12 www.example.com 30"
       }
     },
     "stepMode": "Step by step",
@@ -1378,7 +1441,10 @@
     "protocols": {
       "stopAndWait": "Stop-and-wait",
       "goBackN": "Go-Back-N",
-      "selectiveRepeat": "Selective Repeat"
+      "selectiveRepeat": "Selective Repeat",
+      "http11": "HTTP/1.1",
+      "http2": "HTTP/2",
+      "http3": "HTTP/3"
     },
     "legend": {
       "data": "Data packet",
@@ -1406,6 +1472,115 @@
       "notScenario": "This file is not a PackWhisper scenario.",
       "newerVersion": "The file was saved by a newer version.",
       "unknownKind": "The experiment in the file is unknown."
+    },
+    "routing": {
+      "distanceVector": "Distance vector (Bellman-Ford)",
+      "linkState": "Link state (Dijkstra)",
+      "noBreak": "None",
+      "editHint": "Move: drag a router. Router: click empty space. Link: click two routers in turn. Click a link to change its cost.",
+      "reset": "Restore the example network",
+      "tools": "Drawing tools",
+      "tool_move": "Move",
+      "tool_router": "Add router",
+      "tool_link": "Draw link",
+      "cost": "Cost",
+      "delete": "Delete",
+      "change": "{router} → {dest}: {old} → {now}",
+      "graphLabel": "Router network",
+      "stats": "{rounds} rounds, {messages} vector messages",
+      "tableOf": "Routing table of {router}",
+      "dest": "Destination",
+      "nextHop": "First hop",
+      "tables": "Every router's table: cost (next router)",
+      "router": "Router"
+    },
+    "nat": {
+      "nowSource": "Source rewritten to:",
+      "nowDestination": "Destination rewritten to:",
+      "outcome_new": "new entry",
+      "outcome_translated": "translated",
+      "outcome_dropped": "dropped",
+      "outcome_expired": "expired",
+      "nowAt": "At {time} s",
+      "stats": "{mappingsCreated} entries created, {outgoing} outgoing and {incoming} incoming packets, {dropped} dropped, {expired} entries expired, at most {peakTable} entries.",
+      "table": "NAT table (public address {ip})",
+      "internal": "Inside address:port",
+      "external": "Outside address:port",
+      "remote": "Remote server",
+      "remaining": "Time left",
+      "empty": "The table is empty."
+    },
+    "switch": {
+      "device": "Switch",
+      "port": "Port",
+      "frameIn": "frame",
+      "arrivedOn": "arrived on port {port}",
+      "action_learn": "learned",
+      "action_flood": "flooded",
+      "action_forward": "forwarded",
+      "action_filter": "filtered (same port)",
+      "action_move": "moved",
+      "action_expire": "entry removed",
+      "label": "Switch and its ports",
+      "table": "MAC table",
+      "empty": "The table is empty.",
+      "stats": "{learned} learned, {floods} floods, {forwards} forwards, {filtered} filtered, {expired} removed, {moves} moves."
+    },
+    "mac": {
+      "pureAloha": "Pure ALOHA",
+      "slottedAloha": "Slotted ALOHA",
+      "csmaCd": "CSMA/CD",
+      "success": "Success",
+      "collision": "Collision",
+      "jam": "Jam signal",
+      "stats": "{protocol}: throughput {throughput}%, {successes} frames delivered, {collisions} colliding sends, {attempts} attempts per frame on average.",
+      "sweepTitle": "Throughput by load",
+      "axisLoad": "Load G (frames per frame time)",
+      "axisThroughput": "Throughput S",
+      "theory": "Dashed lines are the textbook formulas: G·e^(−2G) and G·e^(−G).",
+      "traceLabel": "Transmissions of the stations in the first 400 ticks",
+      "sweepLabel": "Throughput against load",
+      "ticks": "ticks"
+    },
+    "dns": {
+      "kind_hit": "cache hit",
+      "kind_miss": "cache miss",
+      "kind_expired": "TTL expired",
+      "hop_root": "root",
+      "hop_tld": "TLD",
+      "hop_auth": "authoritative",
+      "cache_answer": "answer",
+      "cache_domain": "domain server",
+      "cache_tld": "TLD server",
+      "at": "Second",
+      "name": "Name",
+      "path": "Servers asked",
+      "latency": "Time",
+      "cacheNow": "Cache now (time left)",
+      "cacheEmpty": "The cache is empty.",
+      "stats": "{hits} hits at {hitMs} ms on average, {misses} misses at {missMs} ms."
+    },
+    "http": {
+      "setupBar": "Connection setup",
+      "waitBar": "Request sent, waiting",
+      "transferBar": "Data flowing (colour = connection)",
+      "stallMark": "Loss, stall",
+      "stats_protocol": "Protocol",
+      "stats_load": "Load time",
+      "stats_setup": "Setup",
+      "stats_connections": "Connections",
+      "stats_stalls": "Stalls",
+      "stats_stallMs": "Stall time",
+      "note": "Simple model: no slow start or congestion window, and each loss costs exactly one RTT. The same packets are lost in all three protocols.",
+      "ganttLabel": "{protocol} load timeline"
+    },
+    "modelNotes": {
+      "routing": "Synchronous rounds; costs 1–15, and 16 means unreachable (as in RIP). Real protocols also have timers and update intervals, which are left out.",
+      "nat": "Ports are handed out one after another; TCP and UDP are not told apart, and there is no ICMP or fragmentation. The remote servers are made up.",
+      "switch": "One device per port; no STP and no VLANs.",
+      "mac": "Load G counts only new frames, while the textbook curves count retransmissions too, so the dashed curves do not match exactly. CSMA/CD assumes a propagation delay of one tick.",
+      "dns": "One record type, no negative caching, no CNAME chains and no server failures.",
+      "http": "Details are in docs/SIMULATIONS.md."
     }
   },
   "sim": {
@@ -1447,6 +1622,67 @@
       "duplicateSr": "Packet {seq} had already arrived; the receiver ignores it but acknowledges it again.",
       "sendAck": "The receiver sent an ACK for {seq}.",
       "done": "All {segments} packets were delivered after {ms} ms."
+    },
+    "route": {
+      "lsStart": "{source} builds its shortest-path tree (Dijkstra). Every router does the same with the same topology information.",
+      "lsSettle": "{node} is the closest router left: cost {cost}, now final.",
+      "lsFound": "Through {node} a route to {other} is found: cost {cost}.",
+      "lsBetter": "Through {node} a shorter route to {other}: {cost} instead of {old}.",
+      "lsDone": "Done: {source} knows the shortest path and first hop to every destination.",
+      "lsBreak": "The link {a}–{b} failed. The neighbours flood the news and everyone reruns Dijkstra: no counting to infinity.",
+      "dvStart": "Each router knows only itself and its neighbours. Poisoned reverse: {poisoned}.",
+      "dvRound": "Round {round}: neighbour vectors were read, {changes} entries changed.",
+      "dvCounting": "Round {round}: the link failed and routers trust each other's stale information; the cost climbed to {max}. Counting to infinity!",
+      "dvBreak": "The network has settled. Now the link {a}–{b} fails.",
+      "dvConverged": "Nothing changed in round {round}: converged.",
+      "dvStuck": "Still counting after {rounds} rounds. {infinity} stands for 'unreachable', and without that limit it would go on forever."
+    },
+    "nat": {
+      "expire": "The entry {internal} ↔ {external} was removed after {seconds} s without traffic.",
+      "outNew": "{internal} → {remote}: a new entry was made and the source became {external}.",
+      "outKnown": "{internal} talks again: the entry exists, the source became {external} and its timer restarted.",
+      "inNoEntry": "{remote} sent a reply but there is no matching entry: the packet was dropped.",
+      "inMatch": "The reply from {remote} reached {external}; the table says {internal}, so it was passed inside.",
+      "inLate": "{remote} sent a late reply ({external}). The entry has expired, so NAT does not know who asked: dropped.",
+      "inProbe": "Someone outside ({remote}) tried {external}. Nobody inside started that connection: dropped. This is why NAT acts a bit like a firewall."
+    },
+    "switch": {
+      "expire": "The entry for {mac} was removed after {seconds} s without a frame from it (port {port}).",
+      "move": "The device {mac} moved from port {from} to port {to}. The table still names the old port.",
+      "learn": "{mac} is behind port {port}: added to the table.",
+      "relearn": "{mac} is now on port {port}: the table was updated.",
+      "broadcast": "{src} sent a broadcast ({dst}): it goes out of every port except {port}.",
+      "flood": "{dst} is not known yet: the frame was flooded out of every port except {port}.",
+      "filter": "{dst} is behind port {port} already, and the frame came from there: discarded.",
+      "forward": "{dst} is known on port {port}: the frame went there only."
+    },
+    "mac": {
+      "collision": "{station} collided and its frame was lost.",
+      "backoffAloha": "{station} waits {ticks} ticks and tries again.",
+      "success": "{station} delivered its frame without a collision.",
+      "collisionSlot": "Several stations sent in the same slot ({stations}): all collided.",
+      "start": "{station} starts sending.",
+      "sendCsma": "{station} found the line free and sends its frame.",
+      "collisionCsma": "{stations} sent at the same time: collision detected, a short jam signal is sent.",
+      "giveUp": "{station} gave up on the frame after 16 collisions.",
+      "backoffCsma": "{station}: collision number {n}, it waits {slots} slots, drawn from 0 to {max} (exponential backoff)."
+    },
+    "dns": {
+      "hit": "{name} is in the cache: answered in {ms} ms, no server was asked.",
+      "miss": "{name} is not cached: {count} server(s) were asked ({path}), {ms} ms in total. The answer is kept for {ttl} s.",
+      "expired": "{name} was cached but its TTL ran out: asked again ({path}), {ms} ms. The new answer is kept for {ttl} s."
+    },
+    "http": {
+      "setupTcp": "Setting up: TCP handshake and TLS {tls}, {ms} ms. Connections: {connections}.",
+      "setupQuic": "QUIC connection: transport and TLS in a single round trip, {ms} ms.",
+      "setup0rtt": "0-RTT: keys from an earlier connection exist, so the request goes in the very first packet.",
+      "request": "{name} requested (connection {conn}).",
+      "stallTcp": "A packet of {name} was lost. TCP keeps the order: every file on this connection waits {ms} ms (head-of-line blocking).",
+      "stallConn": "A packet of {name} was lost; this connection waits {ms} ms. The other connections are not affected.",
+      "stallStream": "A packet of {name} was lost. QUIC keeps streams apart: only this file waits {ms} ms while the others keep flowing.",
+      "fileDone": "{name} finished ({ms} ms).",
+      "htmlDone": "The HTML arrived ({ms} ms). The browser now sees the page's files and asks for all of them.",
+      "pageDone": "The page finished loading at {ms} ms."
     }
   }
 }

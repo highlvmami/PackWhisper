@@ -60,3 +60,50 @@ public class Stage9ServerTests(ServerFixture fixture) : IClassFixture<ServerFixt
         Assert.Contains("lab.errors.notScenario", await bad.Content.ReadAsStringAsync());
     }
 }
+
+/// <summary>Stage 10 API: laboratory II (K1-K6).</summary>
+public class Stage10ServerTests(ServerFixture fixture) : IClassFixture<ServerFixture>
+{
+    [Theory]
+    [InlineData("/api/sim/routing/run")]
+    [InlineData("/api/sim/nat/run")]
+    [InlineData("/api/sim/switch/run")]
+    [InlineData("/api/sim/mac/run")]
+    [InlineData("/api/sim/dns/run")]
+    [InlineData("/api/sim/http/race")]
+    public async Task Every_experiment_runs_with_default_parameters(string url)
+    {
+        using var client = fixture.Client();
+        var response = await client.PostAsJsonAsync(url, new { });
+        response.EnsureSuccessStatusCode();
+        Assert.NotEqual(JsonValueKind.Null, (await response.Content.ReadFromJsonAsync<JsonElement>()).ValueKind);
+    }
+
+    [Fact]
+    public async Task Routing_accepts_a_drawn_network_and_reports_counting_to_infinity()
+    {
+        using var client = fixture.Client();
+        var body = new
+        {
+            @params = new
+            {
+                nodes = new[] { new { id = "A", x = 0, y = 0 }, new { id = "B", x = 1, y = 0 }, new { id = "C", x = 2, y = 0 } },
+                links = new[] { new { a = "A", b = "B", cost = 1 }, new { a = "B", b = "C", cost = 1 } },
+                algorithm = "distanceVector", breakA = "B", breakB = "C",
+            },
+        };
+        var json = await (await client.PostAsJsonAsync("/api/sim/routing/run", body)).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Contains(json.GetProperty("steps").EnumerateArray(), s => s.GetProperty("key").GetString() == "sim.route.dvCounting");
+    }
+
+    [Fact]
+    public async Task Dns_takes_queries_and_http_gives_three_protocols()
+    {
+        using var client = fixture.Client();
+        var dns = await (await client.PostAsJsonAsync("/api/sim/dns/run", new { @params = new { queries = new[] { new { atS = 0, name = "a.example.com" }, new { atS = 1, name = "a.example.com" } } } })).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("hit", dns.GetProperty("steps")[1].GetProperty("kind").GetString());
+        var http = await (await client.PostAsJsonAsync("/api/sim/http/race", new { })).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(3, http.GetArrayLength());
+        Assert.Equal("http3", http[2].GetProperty("version").GetString());
+    }
+}

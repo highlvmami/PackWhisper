@@ -6,8 +6,8 @@ export interface Step {
   key: string;
   args: Record<string, string>;
   important: boolean;
-  /** Which engine produced it, when two run side by side (window experiment). */
-  source?: ArqProtocol;
+  /** Which engine produced it, when several run side by side (window and HTTP experiments); a lab.protocols key. */
+  source?: string;
 }
 
 /** D7: events the step mode walks through. With `onlyImportant`, ordinary sends and ACKs are skipped. */
@@ -71,7 +71,7 @@ export function formatMs(ms: number): string {
 
 /** D6: the content of a `.pwscenario` file. The server checks and normalizes it again when it is opened. */
 export function scenarioJson(s: Scenario): string {
-  return JSON.stringify({ format: 'pwscenario', version: 1, kind: s.kind, name: s.name, algorithm: s.algorithm, tcp: s.tcp, arq: s.arq }, null, 2);
+  return JSON.stringify({ format: 'pwscenario', version: 1, kind: s.kind, name: s.name, algorithm: s.algorithm, tcp: s.tcp, arq: s.arq, routing: s.routing, nat: s.nat, switch: s.switch, mac: s.mac, dns: s.dns, http: s.http }, null, 2);
 }
 
 export function scenarioFileName(s: Pick<Scenario, 'kind' | 'name'>): string {
@@ -87,6 +87,10 @@ export function arqProtocols(kind: LabKind): ArqProtocol[] {
 export function isTcpKind(kind: LabKind): boolean {
   return kind === 'reno' || kind === 'race';
 }
+
+/** Experiments of laboratory II (K1-K6); they bring their own form and drawing. */
+export const EXTRA_KINDS: readonly LabKind[] = ['routing', 'nat', 'switch', 'mac', 'dns', 'http'];
+export const isExtraKind = (kind: LabKind): boolean => EXTRA_KINDS.includes(kind);
 
 /** Loss rate is shown as a percentage in the form but sent as a fraction. */
 export const toPercent = (fraction: number): number => Math.round(fraction * 10_000) / 100;

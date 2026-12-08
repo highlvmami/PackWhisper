@@ -313,6 +313,18 @@ public class HttpTests
     }
 
     [Fact]
+    public void A_retransmitted_packet_gets_its_own_luck_so_loads_finish_even_with_loss()
+    {
+        // With the default page and 1% loss a lost packet must not be lost again at the same place forever.
+        foreach (var r in HttpSimulator.Race(new HttpParams()))
+        {
+            Assert.True(r.Stats.Completed, r.Version.ToString());
+            Assert.InRange(r.Stats.Stalls, 0, 200);
+            Assert.True(r.Stats.LoadMs < 10_000, $"{r.Version} {r.Stats.LoadMs}");
+        }
+    }
+
+    [Fact]
     public void Same_losses_in_every_protocol_and_deterministic()
     {
         var a = HttpSimulator.Race(Page(0.02));
