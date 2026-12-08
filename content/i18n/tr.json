@@ -1260,5 +1260,193 @@
     "copy": "Kopyala",
     "save": "Metin olarak kaydet",
     "close": "Kapat"
+  },
+  "lab": {
+    "title": "Laboratuvar",
+    "simulation": "Simülasyon",
+    "simulationHint": "Burada gördüğün her şey parametrelerden hesaplanan bir simülasyondur; gerçek bir ağ ölçümü değildir.",
+    "experiment": "Deney",
+    "kinds": {
+      "reno": "TCP tıkanıklık denetimi",
+      "race": "Algoritma yarışı",
+      "window": "Go-Back-N ve Selective Repeat",
+      "saw": "Dur-bekle (rdt 3.0)"
+    },
+    "kindHints": {
+      "reno": "Tek bir bağlantının tıkanıklık penceresi (cwnd) zamanla nasıl değişir: yavaş başlangıç, tıkanıklıktan kaçınma, hızlı kurtarma.",
+      "race": "Tahoe, Reno ve CUBIC aynı yol ve aynı kayıp düzeniyle yarışır; farklar yalnızca algoritmadan gelir.",
+      "window": "Aynı kayıplar iki protokole de uygulanır. Go-Back-N bir kayıptan sonra pencereyi baştan yollar, Selective Repeat yalnızca kaybolanı.",
+      "saw": "Gönderici her paketten sonra onay bekler; kayıpta zaman aşımıyla yeniden yollar. Paketlerdeki 0/1 değişen bit numarasıdır."
+    },
+    "algorithm": "Algoritma",
+    "algorithms": {
+      "tahoe": "Tahoe",
+      "reno": "Reno",
+      "cubic": "CUBIC"
+    },
+    "preset": "Hazır ayar",
+    "presetNone": "Seç...",
+    "presets": {
+      "lossless": "Kayıpsız hat",
+      "highLatency": "Yüksek gecikme",
+      "congested": "Tıkanık darboğaz"
+    },
+    "parameters": "Parametreler",
+    "randomSeed": "Başka bir tohum dene",
+    "scenario": "Senaryo",
+    "scenarioName": "Ad",
+    "saveScenario": "Senaryoyu kaydet",
+    "openScenario": "Senaryo aç",
+    "scenarioHint": "Senaryo dosyası (.pwscenario) deneyi ve sayıları içerir. Aynı dosyayı açan herkes birebir aynı simülasyonu görür.",
+    "fields": {
+      "tcp": {
+        "segments": "Segment sayısı",
+        "mss": "MSS (bayt)",
+        "rttMs": "Gidiş-dönüş süresi (ms)",
+        "lossRate": "Rastgele kayıp (%)",
+        "bandwidthMbps": "Bant genişliği (Mbit/s)",
+        "bufferPackets": "Kuyruk uzunluğu (paket)",
+        "initialSsthresh": "Başlangıç ssthresh",
+        "initialCwnd": "Başlangıç cwnd",
+        "rtoMs": "Zaman aşımı (ms, 0 = otomatik)",
+        "seed": "Tohum"
+      },
+      "arq": {
+        "segments": "Paket sayısı",
+        "windowSize": "Pencere boyutu",
+        "rttMs": "Gidiş-dönüş süresi (ms)",
+        "txMs": "Paket aralığı (ms)",
+        "lossRate": "Kayıp (%)",
+        "timeoutMs": "Zaman aşımı (ms, 0 = otomatik)",
+        "seed": "Tohum"
+      }
+    },
+    "fieldHints": {
+      "tcp": {
+        "segments": "Gönderilecek toplam segment.",
+        "mss": "Bir segmentin bayt cinsinden boyutu.",
+        "rttMs": "Boş kuyrukla yolun gidiş-dönüş süresi.",
+        "lossRate": "Veri segmentlerinin rastgele kaybolma olasılığı.",
+        "bandwidthMbps": "Darboğaz hattının hızı.",
+        "bufferPackets": "Darboğazın kuyruğu dolunca yeni paketler atılır.",
+        "initialSsthresh": "Yavaş başlangıcın biteceği pencere.",
+        "initialCwnd": "Başlangıç tıkanıklık penceresi.",
+        "rtoMs": "0 olursa en az 200 ms ve RTT'nin 3 katı kullanılır.",
+        "seed": "Aynı tohum aynı kayıp düzenini verir."
+      },
+      "arq": {
+        "segments": "Teslim edilecek paket sayısı.",
+        "windowSize": "Onay beklemeden uçuşta olabilecek paket sayısı.",
+        "rttMs": "Gidiş-dönüş süresi.",
+        "txMs": "Gönderici paketleri bu aralıkla hatta verir.",
+        "lossRate": "Veri paketinin ve onayın ayrı ayrı kaybolma olasılığı.",
+        "timeoutMs": "0 olursa 1,5 × RTT. RTT'den küçük değer gereksiz zaman aşımı gösterir.",
+        "seed": "Aynı tohum aynı kayıp düzenini verir."
+      }
+    },
+    "stepMode": "Adım adım",
+    "noSteps": "Gösterilecek olay yok.",
+    "first": "Başa",
+    "prev": "Önceki",
+    "next": "Sonraki",
+    "last": "Sona",
+    "onlyImportant": "Yalnızca önemli olaylar",
+    "stepSlider": "Adım",
+    "running": "Hesaplanıyor...",
+    "phases": {
+      "slowStart": "Yavaş başlangıç",
+      "congestionAvoidance": "Tıkanıklıktan kaçınma",
+      "fastRecovery": "Hızlı kurtarma"
+    },
+    "ssthresh": "ssthresh",
+    "axisCwnd": "cwnd (segment)",
+    "chartLabel": "Tıkanıklık penceresinin zamana göre grafiği",
+    "notFinished": "bitmedi",
+    "stats": {
+      "algorithm": "Algoritma",
+      "duration": "Süre",
+      "goodput": "Verim (Mbit/s)",
+      "transmissions": "Gönderim",
+      "retransmissions": "Yeniden",
+      "timeouts": "Zaman aşımı",
+      "fastRetransmits": "Hızlı yeniden",
+      "queueDrops": "Kuyruk kaybı",
+      "randomDrops": "Rastgele kayıp",
+      "maxCwnd": "En büyük cwnd"
+    },
+    "truncated": "Olay listesi sınıra ulaştı, sonrası kısaltıldı.",
+    "protocols": {
+      "stopAndWait": "Dur-bekle",
+      "goBackN": "Go-Back-N",
+      "selectiveRepeat": "Selective Repeat"
+    },
+    "legend": {
+      "data": "Veri paketi",
+      "ack": "Onay (ACK)",
+      "retransmission": "Yeniden gönderim",
+      "lost": "Kayıp"
+    },
+    "sender": "Gönderici",
+    "receiver": "Alıcı",
+    "diagramLabel": "{protocol} zaman-sıra diyagramı",
+    "arqStats": {
+      "protocol": "Protokol",
+      "duration": "Süre",
+      "transmissions": "Gönderim",
+      "retransmissions": "Yeniden",
+      "unnecessary": "Gereksiz yeniden",
+      "dataLost": "Kayıp veri",
+      "ackLost": "Kayıp ACK",
+      "timeouts": "Zaman aşımı",
+      "efficiency": "Verimlilik"
+    },
+    "modelNote": "Model basittir: tek darboğaz, rastgele veri kaybı, ACK kaybı yok (TCP), dizi numaraları sarmaz (ARQ). Ayrıntılar docs/SIMULATIONS.md dosyasında.",
+    "errors": {
+      "tooBig": "Senaryo dosyası çok büyük.",
+      "notScenario": "Bu dosya bir PackWhisper senaryosu değil.",
+      "newerVersion": "Dosya daha yeni bir sürümle kaydedilmiş.",
+      "unknownKind": "Dosyadaki deney türü tanınmıyor."
+    }
+  },
+  "sim": {
+    "tcp": {
+      "start": "{algorithm} ile {segments} segment gönderilecek. Gönderici küçük bir pencereyle başlar.",
+      "send": "{seq}. segment yola çıktı. Uçuştaki pencere {window} segment.",
+      "retransmit": "{seq}. segment yeniden gönderildi. Pencere {window}.",
+      "dropQueue": "{seq}. segment darboğazın kuyruğu ({buffer} paket) dolu olduğu için atıldı. Bu tıkanıklıktır.",
+      "dropRandom": "{seq}. segment hatta rastgele kayboldu.",
+      "ack": "{ack}. segmente kadar onaylandı; pencere kayar.",
+      "dupAck": "Yinelenen ACK ({ack}), {count}. kez. Alıcı bir sonraki segmenti hâlâ bekliyor.",
+      "slowStart": "Yavaş başlangıç: her ACK pencereyi bir segment büyütür, yani pencere her RTT'de ikiye katlanır.",
+      "reachedSsthresh": "Pencere ssthresh değerine ulaştı. Tıkanıklıktan kaçınmaya geçildi: her RTT'de yalnızca bir segment büyür.",
+      "fastRetransmitTahoe": "Üç yinelenen ACK geldi: {seq}. segment kayıp sayılıp hemen yeniden gönderildi. Tahoe pencereyi {cwnd} değerinden 1'e düşürür; ssthresh {ssthresh} olur.",
+      "fastRetransmitReno": "Üç yinelenen ACK geldi: {seq}. segment hemen yeniden gönderildi. Reno pencereyi {cwnd} değerinden yarıya, yani ssthresh = {ssthresh} değerine indirir.",
+      "fastRecovery": "Hızlı kurtarma: yeni veri akmaya devam eder, yeni bir ACK gelene kadar pencere şişirilir.",
+      "recoveryEnd": "Kayıp onarıldı. Pencere ssthresh değerine döndü ve tıkanıklıktan kaçınma sürüyor.",
+      "timeout": "Zaman aşımı ({rto} ms): {seq}. segmentin ACK'i gelmedi. Bu ağır bir işarettir; pencere {cwnd} değerinden 1'e düşer, ssthresh {ssthresh} olur ve yavaş başlangıç yeniden başlar.",
+      "done": "{segments} segmentin hepsi onaylandı, toplam süre {ms} ms."
+    },
+    "arq": {
+      "start": "{protocol} başladı, pencere {window}.",
+      "send": "Gönderici {label} paketini yolladı.",
+      "retransmit": "Gönderici {label} paketini yeniden yolladı.",
+      "dataLost": "{seq}. veri paketi yolda kayboldu.",
+      "ackLost": "{seq}. paketin onayı yolda kayboldu.",
+      "timeoutGbn": "Zaman aşımı: {seq}. paket onaylanmadı. Go-Back-N, {seq} ile {last} arasındaki bütün paketleri yeniden yollar.",
+      "timeoutSr": "Zaman aşımı: yalnızca {seq}. paketin zamanlayıcısı doldu; Selective Repeat sadece onu yeniden yollar.",
+      "timeoutSaw": "Zaman aşımı: {seq}. paketin onayı gelmedi, gönderici paketi yeniden yollar.",
+      "ackCumulative": "Birikimli ACK {seq}: {seq} dahil öncesindeki her şey alındı.",
+      "ackSingle": "{seq}. paket için tek tek ACK geldi.",
+      "ackStale": "{seq} için eski veya yinelenen ACK; yeni bilgi vermiyor.",
+      "slide": "Pencere {base}. paketten başlayacak şekilde kaydı.",
+      "deliver": "Alıcı {seq}. paketi uygulamaya sırayla teslim etti.",
+      "buffer": "{seq}. paket sırasız geldi; Selective Repeat onu saklar ve boşluk dolunca teslim eder.",
+      "discardGbn": "{seq}. paket sırasız geldi (beklenen {expected}); Go-Back-N onu atar.",
+      "discardWindow": "{seq}. paket alıcı penceresinin dışında kaldığı için atıldı.",
+      "duplicateGbn": "{seq}. paket zaten alınmıştı (beklenen {expected}); alıcı yine de ACK yollar.",
+      "duplicateSr": "{seq}. paket zaten alınmıştı; alıcı onu yok sayıp yine ACK yollar.",
+      "sendAck": "Alıcı {seq} için ACK yolladı.",
+      "done": "{segments} paketin hepsi teslim edildi, toplam süre {ms} ms."
+    }
   }
 }

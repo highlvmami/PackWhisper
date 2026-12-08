@@ -10,7 +10,7 @@
   <PropertyGroup>
     <PwProductName>PackWhisper</PwProductName>
     <PwPublisher>PackWhisper Contributors</PwPublisher>
-    <PwVersion>0.8.0</PwVersion>
+    <PwVersion>0.9.0</PwVersion>
     <PwVersionSuffix></PwVersionSuffix>
     <!-- GitHub repository that hosts releases + manifest.json (O3, section 14). -->
     <PwUpdateRepository>highlvmami/packwhisper</PwUpdateRepository>

@@ -7,6 +7,7 @@ import type { ThroughputData } from './chartData';
 import type { ProtocolShare } from './views/chartsView';
 import type { GeoMapData } from './views/mapView';
 import type * as A from './analysisTypes';
+import type * as L from './labTypes';
 
 export class ApiError extends Error {
   constructor(public readonly status: number, public readonly body: ApiErrorBody) {
@@ -65,6 +66,26 @@ export const api = {
   expert: (severity?: string) => request<A.ExpertReport>('GET', `/api/analysis/expert${severity ? `?severity=${severity}` : ''}`),
   stats: <T>(kind: string) => request<T>('GET', `/api/analysis/stats/${kind}`),
   followStream: (connection: string) => request<A.FollowedStream>('GET', `/api/analysis/stream?connection=${encodeURIComponent(connection)}`),
+  // Stage 9: laboratory (simulations only; nothing here touches captured data).
+  simPresets: () => request<L.Preset[]>('GET', '/api/sim/presets'),
+  simTcpRun: (params: L.TcpParams, algorithm: L.TcpAlgorithm) => request<L.TcpResult>('POST', '/api/sim/tcp/run', { params, algorithm }),
+  simTcpRace: (params: L.TcpParams) => request<L.TcpResult[]>('POST', '/api/sim/tcp/race', { params }),
+  simArqRun: (params: L.ArqParams, protocol: L.ArqProtocol) => request<L.ArqResult>('POST', '/api/sim/arq/run', { params, protocol }),
+  simArqCompare: (params: L.ArqParams) => request<L.ArqResult[]>('POST', '/api/sim/arq/compare', { params }),
+  /** The file text goes over as it is; the server checks it and answers with the normalized scenario. */
+  async simOpenScenario(text: string): Promise<L.Scenario> {
+    let response: Response;
+    try {
+      response = await fetch('/api/sim/scenario/open', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: text });
+    } catch {
+      throw new ApiError(0, { code: 'errors.network' });
+    }
+    if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
+      throw new ApiError(response.status, body ?? { code: 'lab.errors.notScenario' });
+    }
+    return (await response.json()) as L.Scenario;
+  },
   // P16: open a capture by path (recent files, command line, native picker).
   openPath: (path: string) => request<SessionStatus>('POST', '/api/capture/open-path', { path }),
   pickFile: () => request<{ path: string } | undefined>('POST', '/api/system/pick-file'),

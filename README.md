@@ -27,8 +27,8 @@ her alanın ne işe yaradığını da sade bir Türkçeyle görürsün. Paket i�
 telemetri yoktur, her şey kendi bilgisayarında kalır.
 
 > [!NOTE]
-> Proje 14 aşamada geliştiriliyor, şu an 8. aşama tamamlandı.
-> Sıradaki aşama, laboratuvarın ilk bölümü olan simülasyonlar. Ayrıntılar [yol haritasında](#yol-haritası).
+> Proje 14 aşamada geliştiriliyor, şu an 9. aşama tamamlandı.
+> Sıradaki aşama, laboratuvarın ikinci bölümü. Ayrıntılar [yol haritasında](#yol-haritası).
 
 ## Özellikler
 
@@ -50,6 +50,13 @@ telemetri yoktur, her şey kendi bilgisayarında kalır.
 - Bağlantı kalitesi gecikme, titreşim, yeniden gönderim ve başarısız bağlantılardan 0-100 arası bir puan üretir. İzleyici sayfası reklam ve analiz alan adlarını uygulamaya göre sayar; liste `content/trackers/trackers.json` dosyasındandır ve veri klasöründeki aynı adlı dosya onun yerine geçer.
 - İki yakalamayı karşılaştırabilirsin. Yalnızca özet bilgi tutulur, istersen küçük bir dosyaya kaydedilir.
 - Wireshark tarzı filtre ifadeleri (`ip.addr == 10.0.0.0/8 && tcp.flags.syn == 1`), akışı takip et penceresi (içerik yalnızca ekranda), İstatistikler menüsü ve uzman bilgisi listesi de bu aşamada geldi.
+
+### Laboratuvar
+
+- Laboratuvar kipinde TCP tıkanıklık denetimini deneyebilirsin: Tahoe, Reno ve CUBIC için tıkanıklık penceresi zamana göre çizilir, yavaş başlangıç, tıkanıklıktan kaçınma ve hızlı kurtarma renkli bölgelerle gösterilir. Algoritma yarışı üçünü aynı yolda ve aynı kayıp düzeniyle karşılaştırır.
+- Go-Back-N ve Selective Repeat aynı kayıplarla yan yana zaman-sıra diyagramı olarak çizilir; dur-bekle (rdt 3.0) değişen bitle gösterilir.
+- Gidiş-dönüş süresi, kayıp, bant genişliği, kuyruk uzunluğu, pencere boyutu, zaman aşımı ve tohum değiştirilebilir; hazır ayarlar vardır. Bir deneyi `.pwscenario` dosyası olarak kaydedip paylaşabilirsin, aynı dosya herkeste aynı sonucu verir.
+- Adım adım modda her olay bir cümleyle açıklanır. Her şey simülasyondur ve öyle etiketlenir; modelin kuralları [docs/SIMULATIONS.md](docs/SIMULATIONS.md) dosyasındadır.
 
 ### Yakalama ve analiz
 
@@ -133,8 +140,8 @@ dotnet run --project src/PackWhisper.Desktop
 **Testler:**
 
 ```powershell
-dotnet test                   # 268 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
-cd frontend; npm test         # 80 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
+dotnet test                   # 304 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
+cd frontend; npm test         # 90 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
 ```
 
 Test dosyaları (`tests/fixtures`) belgeleme için ayrılmış adres aralıklarını kullanır ve betikle üretilir (`python scripts/fixtures/make_fixtures.py`); kişisel veri içermez.
@@ -192,8 +199,8 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma:
 | 6 | Profesyonel arayüz | P9, P10, P12–P17 | Tamam |
 | 7 | Grafikler ve harita | C3–C8, G5, H6 | Tamam |
 | 8 | Analizler | F1–F5, N1–N5, P5–P8 | Tamam |
-| 9 | Laboratuvar I | D1–D7 | Sırada |
-| 10 | Laboratuvar II | K1–K6 | |
+| 9 | Laboratuvar I | D1–D7 | Tamam |
+| 10 | Laboratuvar II | K1–K6 | Sırada |
 | 11 | Ağ araçları | J1–J6 | |
 | 12 | Öğrenme | E2–E5 | |
 | 13 | Sınıf ve paylaşım | M1–M4 | |

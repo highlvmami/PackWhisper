@@ -1260,5 +1260,193 @@
     "copy": "Copy",
     "save": "Save as text",
     "close": "Close"
+  },
+  "lab": {
+    "title": "Laboratory",
+    "simulation": "Simulation",
+    "simulationHint": "Everything here is a simulation computed from the parameters, not a measurement of a real network.",
+    "experiment": "Experiment",
+    "kinds": {
+      "reno": "TCP congestion control",
+      "race": "Algorithm race",
+      "window": "Go-Back-N and Selective Repeat",
+      "saw": "Stop-and-wait (rdt 3.0)"
+    },
+    "kindHints": {
+      "reno": "How the congestion window (cwnd) of one connection changes over time: slow start, congestion avoidance, fast recovery.",
+      "race": "Tahoe, Reno and CUBIC run over the same path with the same loss pattern, so differences come from the algorithm alone.",
+      "window": "The same losses hit both protocols. Go-Back-N resends the window after a loss, Selective Repeat only the lost packet.",
+      "saw": "The sender waits for an acknowledgement after every packet and resends on timeout. The 0/1 on the packets is the alternating bit."
+    },
+    "algorithm": "Algorithm",
+    "algorithms": {
+      "tahoe": "Tahoe",
+      "reno": "Reno",
+      "cubic": "CUBIC"
+    },
+    "preset": "Preset",
+    "presetNone": "Choose...",
+    "presets": {
+      "lossless": "Lossless link",
+      "highLatency": "High latency",
+      "congested": "Congested bottleneck"
+    },
+    "parameters": "Parameters",
+    "randomSeed": "Try another seed",
+    "scenario": "Scenario",
+    "scenarioName": "Name",
+    "saveScenario": "Save scenario",
+    "openScenario": "Open scenario",
+    "scenarioHint": "A scenario file (.pwscenario) holds the experiment and its numbers. Whoever opens it sees exactly the same simulation.",
+    "fields": {
+      "tcp": {
+        "segments": "Segments",
+        "mss": "MSS (bytes)",
+        "rttMs": "Round trip time (ms)",
+        "lossRate": "Random loss (%)",
+        "bandwidthMbps": "Bandwidth (Mbit/s)",
+        "bufferPackets": "Queue length (packets)",
+        "initialSsthresh": "Initial ssthresh",
+        "initialCwnd": "Initial cwnd",
+        "rtoMs": "Timeout (ms, 0 = auto)",
+        "seed": "Seed"
+      },
+      "arq": {
+        "segments": "Packets",
+        "windowSize": "Window size",
+        "rttMs": "Round trip time (ms)",
+        "txMs": "Packet spacing (ms)",
+        "lossRate": "Loss (%)",
+        "timeoutMs": "Timeout (ms, 0 = auto)",
+        "seed": "Seed"
+      }
+    },
+    "fieldHints": {
+      "tcp": {
+        "segments": "Total segments to send.",
+        "mss": "Size of one segment in bytes.",
+        "rttMs": "Round trip time of the path with an empty queue.",
+        "lossRate": "Chance that a data segment is lost at random.",
+        "bandwidthMbps": "Speed of the bottleneck link.",
+        "bufferPackets": "When the bottleneck queue is full, new packets are dropped.",
+        "initialSsthresh": "Window at which slow start ends.",
+        "initialCwnd": "Initial congestion window.",
+        "rtoMs": "0 uses at least 200 ms and three times the RTT.",
+        "seed": "The same seed gives the same loss pattern."
+      },
+      "arq": {
+        "segments": "Packets to deliver.",
+        "windowSize": "Packets that may be in flight without an acknowledgement.",
+        "rttMs": "Round trip time.",
+        "txMs": "The sender puts packets on the wire this far apart.",
+        "lossRate": "Chance that a data packet and, independently, an acknowledgement is lost.",
+        "timeoutMs": "0 means 1.5 × RTT. A value below the RTT shows premature timeouts.",
+        "seed": "The same seed gives the same loss pattern."
+      }
+    },
+    "stepMode": "Step by step",
+    "noSteps": "Nothing to show.",
+    "first": "First",
+    "prev": "Previous",
+    "next": "Next",
+    "last": "Last",
+    "onlyImportant": "Important events only",
+    "stepSlider": "Step",
+    "running": "Calculating...",
+    "phases": {
+      "slowStart": "Slow start",
+      "congestionAvoidance": "Congestion avoidance",
+      "fastRecovery": "Fast recovery"
+    },
+    "ssthresh": "ssthresh",
+    "axisCwnd": "cwnd (segments)",
+    "chartLabel": "Congestion window over time",
+    "notFinished": "not finished",
+    "stats": {
+      "algorithm": "Algorithm",
+      "duration": "Duration",
+      "goodput": "Goodput (Mbit/s)",
+      "transmissions": "Sent",
+      "retransmissions": "Resent",
+      "timeouts": "Timeouts",
+      "fastRetransmits": "Fast retransmits",
+      "queueDrops": "Queue drops",
+      "randomDrops": "Random drops",
+      "maxCwnd": "Max cwnd"
+    },
+    "truncated": "The event list reached its limit and was shortened.",
+    "protocols": {
+      "stopAndWait": "Stop-and-wait",
+      "goBackN": "Go-Back-N",
+      "selectiveRepeat": "Selective Repeat"
+    },
+    "legend": {
+      "data": "Data packet",
+      "ack": "Acknowledgement (ACK)",
+      "retransmission": "Retransmission",
+      "lost": "Lost"
+    },
+    "sender": "Sender",
+    "receiver": "Receiver",
+    "diagramLabel": "{protocol} time-sequence diagram",
+    "arqStats": {
+      "protocol": "Protocol",
+      "duration": "Duration",
+      "transmissions": "Sent",
+      "retransmissions": "Resent",
+      "unnecessary": "Unnecessary resends",
+      "dataLost": "Data lost",
+      "ackLost": "ACKs lost",
+      "timeouts": "Timeouts",
+      "efficiency": "Efficiency"
+    },
+    "modelNote": "The model is deliberately simple: one bottleneck, random data loss, no ACK loss (TCP), no sequence number wrap-around (ARQ). Details are in docs/SIMULATIONS.md.",
+    "errors": {
+      "tooBig": "The scenario file is too big.",
+      "notScenario": "This file is not a PackWhisper scenario.",
+      "newerVersion": "The file was saved by a newer version.",
+      "unknownKind": "The experiment in the file is unknown."
+    }
+  },
+  "sim": {
+    "tcp": {
+      "start": "{segments} segments will be sent with {algorithm}. The sender starts with a small window.",
+      "send": "Segment {seq} is on its way. The window allows {window} segments in flight.",
+      "retransmit": "Segment {seq} was sent again. The window is {window}.",
+      "dropQueue": "Segment {seq} was dropped because the bottleneck queue ({buffer} packets) was full. This is congestion.",
+      "dropRandom": "Segment {seq} was lost at random on the link.",
+      "ack": "Everything up to segment {ack} is acknowledged; the window slides.",
+      "dupAck": "Duplicate ACK for {ack}, number {count}. The receiver still waits for the next segment.",
+      "slowStart": "Slow start: every ACK grows the window by one segment, so it doubles every round trip.",
+      "reachedSsthresh": "The window reached ssthresh. Congestion avoidance starts: it grows by just one segment per round trip.",
+      "fastRetransmitTahoe": "Three duplicate ACKs: segment {seq} is presumed lost and resent at once. Tahoe cuts the window from {cwnd} to 1; ssthresh becomes {ssthresh}.",
+      "fastRetransmitReno": "Three duplicate ACKs: segment {seq} is resent at once. Reno halves the window from {cwnd}; ssthresh becomes {ssthresh}.",
+      "fastRecovery": "Fast recovery: data keeps flowing, and the window is inflated until a new ACK arrives.",
+      "recoveryEnd": "The loss is repaired. The window is back at ssthresh and congestion avoidance continues.",
+      "timeout": "Timeout ({rto} ms): no ACK for segment {seq}. This is the serious signal; the window drops from {cwnd} to 1, ssthresh becomes {ssthresh} and slow start begins again.",
+      "done": "All {segments} segments are acknowledged after {ms} ms."
+    },
+    "arq": {
+      "start": "{protocol} started with window {window}.",
+      "send": "The sender sent {label}.",
+      "retransmit": "The sender sent {label} again.",
+      "dataLost": "Data packet {seq} was lost on the way.",
+      "ackLost": "The acknowledgement for packet {seq} was lost.",
+      "timeoutGbn": "Timeout: packet {seq} was not acknowledged. Go-Back-N resends every packet from {seq} to {last}.",
+      "timeoutSr": "Timeout: only the timer of packet {seq} expired; Selective Repeat resends just that one.",
+      "timeoutSaw": "Timeout: no acknowledgement for packet {seq}, so the sender resends it.",
+      "ackCumulative": "Cumulative ACK {seq}: everything up to and including {seq} has arrived.",
+      "ackSingle": "A single ACK arrived for packet {seq}.",
+      "ackStale": "An old or duplicate ACK for {seq}; it adds nothing new.",
+      "slide": "The window slid to start at packet {base}.",
+      "deliver": "The receiver delivered packet {seq} to the application in order.",
+      "buffer": "Packet {seq} arrived out of order; Selective Repeat keeps it and delivers it when the gap is filled.",
+      "discardGbn": "Packet {seq} arrived out of order (expected {expected}); Go-Back-N discards it.",
+      "discardWindow": "Packet {seq} is outside the receiver window and was discarded.",
+      "duplicateGbn": "Packet {seq} had already arrived (expected {expected}); the receiver still sends an ACK.",
+      "duplicateSr": "Packet {seq} had already arrived; the receiver ignores it but acknowledges it again.",
+      "sendAck": "The receiver sent an ACK for {seq}.",
+      "done": "All {segments} packets were delivered after {ms} ms."
+    }
   }
 }
