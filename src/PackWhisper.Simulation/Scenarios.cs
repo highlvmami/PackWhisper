@@ -7,7 +7,9 @@ namespace PackWhisper.Simulation;
 public static class ScenarioKinds
 {
     public const string Reno = "reno", Race = "race", Window = "window", StopAndWait = "saw";
-    public static readonly IReadOnlyList<string> All = [Reno, Race, Window, StopAndWait];
+    // Stage 10 (K1-K6).
+    public const string Routing = "routing", Nat = "nat", Switch = "switch", Mac = "mac", Dns = "dns", Http = "http";
+    public static readonly IReadOnlyList<string> All = [Reno, Race, Window, StopAndWait, Routing, Nat, Switch, Mac, Dns, Http];
 }
 
 /// <summary>
@@ -19,7 +21,13 @@ public sealed record Scenario(
     string Name = "",
     TcpAlgorithm Algorithm = TcpAlgorithm.Reno,
     TcpParams? Tcp = null,
-    ArqParams? Arq = null)
+    ArqParams? Arq = null,
+    RoutingParams? Routing = null,
+    NatParams? Nat = null,
+    SwitchParams? Switch = null,
+    MacParams? Mac = null,
+    DnsCacheParams? Dns = null,
+    HttpParams? Http = null)
 {
     public const string Format = "pwscenario";
     public const int Version = 1;
@@ -29,6 +37,12 @@ public sealed record Scenario(
         Name = Name.Length > 120 ? Name[..120] : Name,
         Tcp = (Tcp ?? new TcpParams()).Normalize(),
         Arq = (Arq ?? new ArqParams()).Normalize(),
+        Routing = (Routing ?? new RoutingParams()).Normalize(),
+        Nat = (Nat ?? new NatParams()).Normalize(),
+        Switch = (Switch ?? new SwitchParams()).Normalize(),
+        Mac = (Mac ?? new MacParams()).Normalize(),
+        Dns = (Dns ?? new DnsCacheParams()).Normalize(),
+        Http = (Http ?? new HttpParams()).Normalize(),
     };
 }
 
@@ -47,7 +61,7 @@ public static class ScenarioFile
     public static string Serialize(Scenario scenario)
     {
         var s = scenario.Normalized();
-        return JsonSerializer.Serialize(new { format = Scenario.Format, version = Scenario.Version, kind = s.Kind, name = s.Name, algorithm = s.Algorithm, tcp = s.Tcp, arq = s.Arq }, Options);
+        return JsonSerializer.Serialize(new { format = Scenario.Format, version = Scenario.Version, kind = s.Kind, name = s.Name, algorithm = s.Algorithm, tcp = s.Tcp, arq = s.Arq, routing = s.Routing, nat = s.Nat, @switch = s.Switch, mac = s.Mac, dns = s.Dns, http = s.Http }, Options);
     }
 
     /// <summary>Reads and checks a scenario file. Error values are i18n keys (<c>lab.errors.*</c>).</summary>

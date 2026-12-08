@@ -13,7 +13,8 @@ public class ScenarioTests
         Assert.Contains("\"format\": \"pwscenario\"", json);
         var opened = ScenarioFile.Parse(json);
         Assert.Null(opened.Error);
-        Assert.Equal(original, opened.Scenario);
+        // Lists (routing nodes, DNS queries) compare by reference, so compare the files they produce.
+        Assert.Equal(ScenarioFile.Serialize(original), ScenarioFile.Serialize(opened.Scenario!));
         var a = TcpSimulator.Run(original.Tcp!, original.Algorithm);
         var b = TcpSimulator.Run(opened.Scenario!.Tcp!, opened.Scenario.Algorithm);
         Assert.Equal(a.Stats, b.Stats);
