@@ -40,7 +40,9 @@ Yalnızca testlerde: xUnit (Apache-2.0), Microsoft.NET.Test.Sdk (MIT), xunit.run
 ile `content/geoip` altına derlenir. Arama tamamen bilgisayarında yapılır, hiçbir adres dışarı gönderilmez;
 özel ve yerel adresler hiç konumlandırılmaz.
 
-Sonraki aşamalarda eklenecekler (henüz eklenmedi): açık lisanslı izleyici listesi, QuestPDF (lisans koşulları
+İzleyici listesi (`content/trackers/trackers.json`) PackWhisper için yazılmış küçük bir listedir; bilinen reklam, analiz ve telemetri alan adlarını içerir ve üçüncü taraf bir liste kopyalamaz. Daha büyük bir açık liste kullanmak isteyen kendi dosyasını veri klasörüne koyabilir; o listenin lisansı ve atfı o dosyayı koyan kişiye aittir.
+
+Sonraki aşamalarda eklenecekler (henüz eklenmedi): QuestPDF (lisans koşulları
 eklenirken değerlendirilecek).
 
 ## Npcap

@@ -42,6 +42,9 @@ import { DEFAULT_COLUMNS, type ColumnSetting } from './columns';
 import { applyLayout, clampLayout, DEFAULT_LAYOUT, makeSplitter, type Layout } from './layout';
 import { icon } from './icons';
 import { ChartsView } from './views/chartsView';
+import { AnalysisView, SECTIONS, STATS_KINDS } from './views/analysisView';
+import type { Section, StatsKind } from './views/analysisView';
+import { openFollowStream } from './views/followStreamDialog';
 import { MapView } from './views/mapView';
 import { GraphView } from './views/graphView';
 import { buildGraph } from './graph';
@@ -76,7 +79,7 @@ interface State {
 const TABS = ['packets', 'arrows', 'onion', 'charts', 'map', 'graph', 'analyses'] as const;
 type Tab = (typeof TABS)[number];
 /** Tabs whose content arrives in later stages (F/N in stage 8). */
-const LATER: Partial<Record<Tab, string>> = { analyses: '8' };
+const LATER: Partial<Record<Tab, string>> = {};
 
 const state: State = {
   app: null,
@@ -144,7 +147,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         <section class="tab-page" data-page="charts" data-charts hidden></section>
         <section class="tab-page" data-page="map" data-map hidden></section>
         <section class="tab-page" data-page="graph" data-graph hidden></section>
-        <section class="tab-page later" data-page="analyses" hidden></section>
+        <section class="tab-page" data-page="analyses" data-analyses hidden></section>
       </div>
     </section>
     <div class="splitter" data-split-right></div>
@@ -226,6 +229,14 @@ const charts = new ChartsView($('[data-charts]'), {
   protocols: () => api.protocols(),
   fields: (numbers, keys) => api.fields(numbers, keys),
   playhead: () => (playback.following ? null : playback.position),
+});
+const analyses = new AnalysisView($('[data-analyses]'), {
+  selectedConnection: () => state.selectedConnection,
+  gotoPacket: (n) => { showTab('packets'); void selectPacket(n, 'list'); },
+  gotoConnection: (key) => { void selectConnection(key, true); },
+  applyFilter: (text) => { showTab('packets'); useFilter(text); },
+  showChartsApps: () => { showTab('charts'); charts.showApps(); },
+  message: (text, kind) => showMessage(text, kind),
 });
 const worldMap = new MapView($('[data-map]'), () => api.geoMap());
 const networkGraph = new GraphView($('[data-graph]'), () => buildGraph([...store.connections.values()], {
@@ -361,6 +372,26 @@ function packetSummary(row: PacketRow): string {
   return [row.n, row.src, row.dst, row.proto, row.len, row.info].join('\t');
 }
 
+// ----- stage 8: analyses (F, N) and statistics (P6-P8) -----
+function openAnalysis(section: Section, stats?: StatsKind): void {
+  showTab('analyses');
+  analyses.show(section, stats);
+}
+
+/** The connection "Follow stream" works on: the selected packet's, else the selected connection. */
+function followTarget(): string | null {
+  const row = state.selectedPacket !== null ? list.row(state.selectedPacket) : undefined;
+  const key = row?.conn ?? state.selectedConnection;
+  const info = key ? store.connections.get(key) : undefined;
+  return info && (info.transport === 'tcp' || info.transport === 'udp') ? info.key : null;
+}
+
+async function followStream(key = followTarget()): Promise<void> {
+  const info = key ? store.connections.get(key) : undefined;
+  if (!key || !info) return;
+  await openFollowStream(ui.dialog, key, `${displayName(info)} (${info.transport.toUpperCase()})`);
+}
+
 // ----- commands (one registry feeds menus, palette and shortcuts) -----
 function registerCommands(): void {
   const tabCommands: Command[] = TABS.map((tab, i) => ({
@@ -398,7 +429,14 @@ function registerCommands(): void {
     { id: 'exportSvg', label: 'charts.exportSvg', icon: 'export', run: () => void exportVisual('svg'), enabled: () => currentVisual() !== null },
     { id: 'exportGif', label: 'charts.exportGif', icon: 'export', run: () => void exportArrowGif(), enabled: () => state.tab === 'arrows' && state.selectedConnection !== null && arrows.times().length > 1 },
     { id: 'performance', label: 'perf.toggle', icon: 'timeline', keywords: 'performans performance yavaş slow animasyon', run: () => void setPerformanceMode(perfReduced ? 'off' : 'on'), checked: () => perfReduced },
-    { id: 'followStream', label: 'cmd.followStream', run: () => undefined, enabled: () => false },
+    { id: 'followStream', label: 'cmd.followStream', keys: 'Ctrl+Alt+Shift+S', icon: 'arrows', run: () => void followStream(), enabled: () => followTarget() !== null, keywords: 'stream akış takip follow tcp' },
+    ...SECTIONS.filter((s) => s !== 'stats').map((section): Command => ({
+      id: `analysis.${section}`, label: `an.sections.${section}`, icon: 'chart', run: () => openAnalysis(section), keywords: `analiz analysis ${section}`,
+    })),
+    ...STATS_KINDS.map((kind): Command => ({
+      id: `stats.${kind}`, label: `an.stats.kind.${kind}`, icon: 'chart', run: () => openAnalysis('stats', kind), keywords: `istatistik statistics ${kind}`,
+    })),
+    { id: 'expert', label: 'menu.expert', icon: 'info', run: () => openAnalysis('expert'), keywords: 'uzman expert info sorun problem' },
     { id: 'whatsNew', label: 'cmd.whatsNew', icon: 'info', run: () => state.update && renderUpdateDialog(ui.updateDialog, state.update), enabled: () => state.update !== null },
   );
 }
@@ -559,8 +597,11 @@ const menuBar = new MenuBar(ui.menubar, [
     entries: () => [...TABS.map((tab) => cmd(`tab.${tab}`)), SEP, cmd('toggleLeft'), cmd('toggleRight'), cmd('toggleTimeline'), cmd('resetLayout'), SEP, cmd('columns'), cmd('coloring'), cmd('colorRows'), SEP, cmd('theme'), cmd('performance'), cmd('uiZoomIn'), cmd('uiZoomOut'), cmd('uiZoomReset')],
   },
   { id: 'capture', label: 'menu.capture', entries: () => [cmd('start'), cmd('pause'), cmd('stop'), SEP, cmd('refresh')] },
-  { id: 'analyze', label: 'menu.analyze', entries: () => [cmd('tab.arrows'), cmd('tab.onion'), cmd('followStream')] },
-  { id: 'stats', label: 'menu.stats', entries: () => [{ id: 'stats.later', label: 'menu.statsLater', run: () => undefined, enabled: () => false }] },
+  {
+    id: 'analyze', label: 'menu.analyze',
+    entries: () => [cmd('tab.arrows'), cmd('tab.onion'), cmd('followStream'), SEP, ...SECTIONS.filter((s) => s !== 'stats').map((s) => cmd(`analysis.${s}`)), SEP, cmd('expert')],
+  },
+  { id: 'stats', label: 'menu.stats', entries: () => STATS_KINDS.map((k) => cmd(`stats.${k}`)) },
   { id: 'help', label: 'menu.help', entries: () => [cmd('shortcuts'), cmd('palette'), SEP, cmd('whatsNew')] },
 ]);
 
@@ -599,6 +640,7 @@ ui.workspace.querySelector('[data-connections]')!.addEventListener('contextmenu'
   const marked = bookmarks.has('connection', c.key);
   entries.push(SEP,
     { id: 'cb', label: 'cmd.bookmark', text: () => t(marked ? 'bookmarks.remove' : 'bookmarks.add').replace('★ ', ''), keys: 'B', icon: 'bookmark', run: () => void toggleBookmark() },
+    { id: 'cs', label: 'cmd.followStream', icon: 'arrows', run: () => void followStream(c.key), enabled: () => c.transport === 'tcp' || c.transport === 'udp' },
     { id: 'cx', label: 'ctx.exportConnection', icon: 'export', run: () => openSave() },
     { id: 'cc', label: 'ctx.copy', text: () => `${t('ctx.copy')}: ${displayName(c)}`, icon: 'copy', run: () => void copyText(displayName(c)) });
   showMenu(entries, (e as MouseEvent).clientX, (e as MouseEvent).clientY, { label: displayName(c) });
@@ -688,6 +730,7 @@ function renderStatic(): void {
     $(`[data-page="${tab}"]`).innerHTML = `<div class="empty">${escapeHtml(t('tabs.later', { stage: stage! }))}</div>`;
   }
   connections.retranslate();
+  analyses.retranslate();
   arrows.retranslate();
   onion.retranslate();
   timeline.retranslate();
@@ -939,6 +982,7 @@ function showTab(tab: Tab): void {
   charts.setVisible(tab === 'charts');
   worldMap.setVisible(tab === 'map');
   networkGraph.setVisible(tab === 'graph');
+  analyses.setVisible(tab === 'analyses');
 }
 
 function setExplain(subject: ExplainSubject | null): void {
@@ -1158,6 +1202,7 @@ let graphTimer: number | undefined;
 store.onChange((what) => {
   if (what === 'connections' || what === 'reset') renderConnections();
   if (state.tab === 'charts' && (what === 'events' || what === 'reset')) charts.refresh();
+  if (state.tab === 'analyses' && what === 'reset') analyses.refresh();
   if (state.tab === 'graph' && (what === 'connections' || what === 'reset') && graphTimer === undefined) {
     graphTimer = window.setTimeout(() => { graphTimer = undefined; networkGraph.refresh(); }, 2500);
   }

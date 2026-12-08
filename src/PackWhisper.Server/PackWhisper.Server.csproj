@@ -16,6 +16,7 @@
     <ProjectReference Include="..\PackWhisper.Dissectors\PackWhisper.Dissectors.csproj" />
     <ProjectReference Include="..\PackWhisper.Deployment\PackWhisper.Deployment.csproj" />
     <ProjectReference Include="..\PackWhisper.Tools\PackWhisper.Tools.csproj" />
+    <ProjectReference Include="..\PackWhisper.Insights\PackWhisper.Insights.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" />
@@ -30,6 +31,7 @@
   <ItemGroup>
     <None Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="wwwroot" />
     <None Include="..\..\content\i18n\*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="content\i18n" />
+    <None Include="..\..\content\trackers\*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="content\trackers" />
     <None Include="..\..\assets\branding\*" CopyToOutputDirectory="PreserveNewest" LinkBase="branding" />
   </ItemGroup>
 

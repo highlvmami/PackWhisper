@@ -70,6 +70,13 @@ export class ChartsView {
     new ResizeObserver(() => { if (this.visible) void this.draw(); }).observe(this.body);
   }
 
+  /** Opens the throughput chart stacked by application (N5). */
+  showApps(): void {
+    this.kind = 'throughput';
+    this.scope = 'apps';
+    this.render();
+  }
+
   /** Called by the tab switcher: charts only redraw while visible. */
   setVisible(visible: boolean): void {
     this.visible = visible;

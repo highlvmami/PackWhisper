@@ -27,8 +27,8 @@ her alanın ne işe yaradığını da sade bir Türkçeyle görürsün. Paket i�
 telemetri yoktur, her şey kendi bilgisayarında kalır.
 
 > [!NOTE]
-> Proje 14 aşamada geliştiriliyor, şu an 7. aşama tamamlandı.
-> Sıradaki aşama analizler. Ayrıntılar [yol haritasında](#yol-haritası).
+> Proje 14 aşamada geliştiriliyor, şu an 8. aşama tamamlandı.
+> Sıradaki aşama, laboratuvarın ilk bölümü olan simülasyonlar. Ayrıntılar [yol haritasında](#yol-haritası).
 
 ## Özellikler
 
@@ -41,6 +41,15 @@ telemetri yoktur, her şey kendi bilgisayarında kalır.
 - Seq/ACK grafiği (tcptrace tarzı) SACK bloklarını ve yeniden gönderimleri gösterir. Hız grafiği yön ve uygulamaya göre, protokol dağılımı halka grafikle çizilir. Kayan pencere görünümü gönderilmiş, yoldaki ve gönderilebilir baytları gösterir (pencere ölçeği uygulanmadığı için tahmindir).
 - Dünya haritası bağlantıların ülkelerini gösterir. Konum verisi bilgisayarında durur ve özel adresler hiç konumlandırılmaz. Bir de bilgisayar, uygulamalar ve sunuculardan oluşan bağlantı ağı grafiği var.
 - Grafikler ve ok diyagramı PNG, SVG ya da GIF olarak dışa aktarılır. Yavaş bilgisayarlar için performans modu animasyonları ve çizim yükünü azaltır.
+
+### Analizler
+
+- "Kiminle konuşuyor" sayfası her uygulamanın hangi sunucularla, hangi ülkelerle ve ne kadar veriyle konuştuğunu listeler. Uygulamalar sayfası en çok veri kullananları zaman aralığına göre sıralar.
+- Uyarılar sayfası port taraması, alışılmadık portlar, çok sayıda başarısız bağlantı ve rastgele ya da çok uzun DNS adlarını gösterir. Eşikler ayarlanır; her bilgilendirmenin yanında zararsız olası nedenler de yazılır. Şifresiz HTTP, FTP ve Telnet bağlantıları ayrıca listelenir, form gönderimleri vurgulanır.
+- DNS geçmişi aranabilir bir tablodur. Site analizi bir sitenin açılışını DNS, TCP, TLS, ilk bayta kadar bekleme ve aktarım olarak böler ve en uzun aşamayı yorumlar; TLS altındaki aşamalar tahmindir ve öyle işaretlenir.
+- Bağlantı kalitesi gecikme, titreşim, yeniden gönderim ve başarısız bağlantılardan 0-100 arası bir puan üretir. İzleyici sayfası reklam ve analiz alan adlarını uygulamaya göre sayar; liste `content/trackers/trackers.json` dosyasındandır ve veri klasöründeki aynı adlı dosya onun yerine geçer.
+- İki yakalamayı karşılaştırabilirsin. Yalnızca özet bilgi tutulur, istersen küçük bir dosyaya kaydedilir.
+- Wireshark tarzı filtre ifadeleri (`ip.addr == 10.0.0.0/8 && tcp.flags.syn == 1`), akışı takip et penceresi (içerik yalnızca ekranda), İstatistikler menüsü ve uzman bilgisi listesi de bu aşamada geldi.
 
 ### Yakalama ve analiz
 
@@ -124,8 +133,8 @@ dotnet run --project src/PackWhisper.Desktop
 **Testler:**
 
 ```powershell
-dotnet test                   # 230 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
-cd frontend; npm test         # 69 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
+dotnet test                   # 268 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
+cd frontend; npm test         # 80 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
 ```
 
 Test dosyaları (`tests/fixtures`) belgeleme için ayrılmış adres aralıklarını kullanır ve betikle üretilir (`python scripts/fixtures/make_fixtures.py`); kişisel veri içermez.
@@ -182,8 +191,8 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma:
 | 5 | Yakalama ileri özellikleri | A3–A6, G4, P11 | Tamam |
 | 6 | Profesyonel arayüz | P9, P10, P12–P17 | Tamam |
 | 7 | Grafikler ve harita | C3–C8, G5, H6 | Tamam |
-| 8 | Analizler | F1–F5, N1–N5, P5–P8 | Sırada |
-| 9 | Laboratuvar I | D1–D7 | |
+| 8 | Analizler | F1–F5, N1–N5, P5–P8 | Tamam |
+| 9 | Laboratuvar I | D1–D7 | Sırada |
 | 10 | Laboratuvar II | K1–K6 | |
 | 11 | Ağ araçları | J1–J6 | |
 | 12 | Öğrenme | E2–E5 | |
@@ -196,10 +205,10 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma:
 | ID | Özellik |
 |---|---|
 | P4 | winget paketi (`winget install PackWhisper`) |
-| P5 | Wireshark tarzı filtre: `ip.addr == 1.2.3.4`, `tcp.flags.syn == 1`, `&&`, `\|\|` |
-| P6 | Akışı takip et: bir TCP/UDP konuşmasının tamamı metin veya hex olarak |
-| P7 | İstatistikler menüsü: Konuşmalar, Uç noktalar, Protokol hiyerarşisi, Paket boyutları |
-| P8 | Uzman bilgisi: tüm uyarı ve hatalar seviyeli tek listede |
+| P5 | Wireshark tarzı filtre: `ip.addr == 1.2.3.4`, `tcp.flags.syn == 1`, `&&`, `\|\|` (tamam) |
+| P6 | Akışı takip et: bir TCP/UDP konuşmasının tamamı metin veya hex olarak (tamam) |
+| P7 | İstatistikler menüsü: Konuşmalar, Uç noktalar, Protokol hiyerarşisi, Paket boyutları (tamam) |
+| P8 | Uzman bilgisi: tüm uyarı ve hatalar seviyeli tek listede (tamam) |
 | P9 | Renklendirme kuralları (tamam) |
 | P10 | Sütun düzenleyici (tamam) |
 | P11 | Notlar pcapng'ye paket yorumu olarak (tamam) |

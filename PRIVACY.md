@@ -7,7 +7,8 @@ neden tuttuğunu ve ne zaman sildiğini sade bir dille anlatır.
 - Yakalanan veya açılan paketler **yalnızca bellekte**, o oturum boyunca tutulur. Uygulamayı kapattığında ya da yeni bir yakalama başlattığında silinir.
 - Paket içerikleri (payload) **asla** veritabanına veya log dosyalarına yazılmaz.
 - Bir pcap dosyası açtığında dosya uygulamanın sunucusuna akış halinde okunur; bir kopyası diske yazılmaz.
-- Ekranda eğitim amacıyla gösterilenler: DNS sorgu adları, TLS SNI, şifresiz HTTP başlıkları/gövdesi.
+- Ekranda eğitim amacıyla gösterilenler: DNS sorgu adları, TLS SNI, şifresiz HTTP başlıkları/gövdesi. "Akışı takip et" bir bağlantının içeriğini yalnızca ekranda gösterir; "Metin olarak kaydet" düğmesine kendin basmadıkça hiçbir yere yazılmaz.
+- Yakalamaları karşılaştırmak için tutulan özet yalnızca uygulama, ülke, protokol ve alan adı toplamlarını içerir; paket ya da içerik yoktur.
 - Bellek sınırlıdır (halka tampon, varsayılan 500 MB): sınıra ulaşınca en eski paketler bellekten atılır.
 - **Tek istisna senin açık isteğindir:** Paketleri `.pcap`/`.pcapng` olarak dışa aktarırsan ya da oturumu `.pwsession` olarak kaydedersen dosya trafiğinin tam içeriğini, yer işaretlerini ve notlarını içerir. Uygulama kaydetmeden önce her seferinde uyarır ve paylaşmadan önce anonimleştirmeyi önerir. Dosyayı nereye kaydedeceğine sen karar verirsin.
 - `.pwsession` dosyası açılırken içi diske çıkarılmaz, bellekte okunur.

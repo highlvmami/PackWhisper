@@ -536,8 +536,8 @@
     "later": "This view arrives in stage {stage}."
   },
   "filter": {
-    "placeholder": "Filter: dns · port:443 · host:google.com · event:retransmission",
-    "help": "Display filter. Protocol (dns, tcp, udp, tls, quic, http, arp, icmp, dhcp, ipv4, ipv6), port:443, host:domain, ip:1.2.3.4, app:chrome, event:retransmission. Space = AND, 'or' = OR, '!' = NOT.",
+    "placeholder": "Filter: dns · tcp.port == 443 · ip.addr == 10.0.0.0/8 · host:google.com",
+    "help": "Display filter. Short form: dns, tcp, port:443, host:name, ip:1.2.3.4, app:chrome, event:retransmission. Wireshark form: ip.addr == 10.0.0.0/8, tcp.port == 443, tcp.flags.syn == 1, frame.len > 1000, dns.qry.name contains \"google\". Parentheses, && / ||, ! work too.",
     "noMatch": "No packet matches the filter.",
     "matching": "Filter: {shown} / {total} packets",
     "presets": {
@@ -555,7 +555,13 @@
       "unknownKey": "Unknown key: '{token}'. Use port:, host:, ip:, app:, event:.",
       "missingValue": "Missing value for '{token}'.",
       "badPort": "Invalid port: '{token}' (0–65535).",
-      "unknownEvent": "Unknown event: '{token}'."
+      "unknownEvent": "Unknown event: '{token}'.",
+      "unknownField": "Unknown field: '{token}'. Examples: ip.addr, tcp.port, frame.len, tcp.flags.syn, dns.qry.name.",
+      "badOperator": "Invalid operator: '{token}'. Use == != > < >= <= contains matches.",
+      "unbalanced": "Parentheses do not match: '{token}'.",
+      "badValue": "A number was expected for this field: '{token}'.",
+      "badRegex": "Invalid regular expression: '{token}'.",
+      "unclosedQuote": "Unclosed quote: {token}"
     }
   },
   "theme": {
@@ -756,7 +762,21 @@
     "recent": "Recent files",
     "noRecent": "No recent files",
     "clearRecent": "Clear list",
-    "statsLater": "Coming in stage 8"
+    "statsHierarchy": "Protocol hierarchy",
+    "statsConversations": "Conversations",
+    "statsEndpoints": "Endpoints",
+    "statsLengths": "Packet lengths",
+    "statsDns": "DNS",
+    "statsHttp": "HTTP",
+    "expert": "Expert info",
+    "analysisOverview": "Who is talking",
+    "analysisApps": "Applications",
+    "analysisAlerts": "Alerts",
+    "analysisDns": "DNS history",
+    "analysisSite": "Site analysis",
+    "analysisQuality": "Connection quality",
+    "analysisTrackers": "Trackers",
+    "analysisCompare": "Compare captures"
   },
   "cmd": {
     "open": "Open file…",
@@ -788,7 +808,7 @@
     "columns": "Edit columns…",
     "coloring": "Coloring rules…",
     "colorRows": "Color packet rows",
-    "followStream": "Follow stream (stage 8)",
+    "followStream": "Follow stream",
     "about": "About PackWhisper",
     "whatsNew": "What's new",
     "updates": "Check for updates",
@@ -970,5 +990,275 @@
     "suggest": "The interface seems slow. You can turn on Performance mode from the View menu.",
     "autoOn": "Performance mode was turned on because the interface slowed down.",
     "toggle": "Performance mode"
+  },
+  "an": {
+    "sections": {
+      "overview": "Who is talking",
+      "apps": "Applications",
+      "alerts": "Alerts",
+      "dns": "DNS history",
+      "site": "Site analysis",
+      "quality": "Connection quality",
+      "trackers": "Trackers",
+      "compare": "Compare",
+      "expert": "Expert info",
+      "stats": "Statistics"
+    },
+    "refresh": "Refresh",
+    "noData": "No data yet. Start a capture or open a file.",
+    "unknownApp": "Unknown application",
+    "app": "Application",
+    "sent": "Sent",
+    "received": "Received",
+    "total": "Total",
+    "time": "Time",
+    "estimated": "estimated",
+    "goConnection": "Go to connection",
+    "more": "{count} more",
+    "less": "Less",
+    "talk": {
+      "intro": "Who each application on this computer talks to: servers, countries and amount of data. Names come from DNS answers and the TLS SNI field.",
+      "summary": "{connections} connections · sent {sent} · received {received}",
+      "countries": "Countries",
+      "host": "Server",
+      "connections": "Connections"
+    },
+    "apps": {
+      "intro": "Applications that use the most data. Pick a time range to look at the last minutes of the capture.",
+      "range": "Time range",
+      "all": "Whole capture",
+      "lastMinutes": "Last {minutes} min",
+      "timeline": "Timeline (stacked area)"
+    },
+    "alerts": {
+      "intro": "Situations in the traffic that may deserve a look. These are hints, not proof of a threat; each one comes with harmless explanations.",
+      "title": "Notices",
+      "none": "Nothing stands out right now.",
+      "thresholds": "Adjust thresholds",
+      "reset": "Defaults",
+      "level": {
+        "info": "Info",
+        "notice": "Notice",
+        "warning": "Attention"
+      },
+      "th": {
+        "portScanPorts": "Port scan: number of distinct ports",
+        "portScanWindowSeconds": "Port scan: time window (s)",
+        "failedConnections": "Failed connections",
+        "longNameLength": "Long name (characters)",
+        "randomNameEntropy": "Random name limit (entropy)"
+      }
+    },
+    "plain": {
+      "title": "Unencrypted connections",
+      "intro": "Unencrypted traffic can be read by anyone on the network path. Form posts (POST) and credential headers are highlighted; the header value is never shown.",
+      "none": "No unencrypted connection seen.",
+      "protocol": "Protocol",
+      "request": "Request",
+      "form": "form post",
+      "credentials": "credentials header"
+    },
+    "dns": {
+      "intro": "Every DNS query seen, with answer time and result. Queries that got no answer are marked.",
+      "search": "Search a name or an answer",
+      "allApps": "All applications",
+      "count": "{count} queries",
+      "name": "Name",
+      "type": "Type",
+      "time": "Time",
+      "answers": "Answers",
+      "noAnswer": "no answer"
+    },
+    "site": {
+      "intro": "Where opening a site slows down: DNS, TCP handshake, TLS handshake, wait for the first byte (TTFB) and the transfer.",
+      "pick": "Site",
+      "phase": {
+        "dns": "DNS",
+        "tcp": "TCP handshake",
+        "tls": "TLS handshake",
+        "ttfb": "First byte (TTFB)",
+        "transfer": "Transfer"
+      },
+      "total": "About {ms} ms in total.",
+      "estimatedNote": "Hatched parts are estimates: TLS content is encrypted, so request and response times come from packet directions.",
+      "noPhases": "No phases could be told apart for this site.",
+      "slowest": "The longest phase: {phase}, about {ms} ms.",
+      "comment": {
+        "dns": "Name resolution is slow: the DNS server may be far away or not have the answer cached. Another DNS server may help.",
+        "tcp": "Reaching the server takes long: it may be far away or the path adds delay. This value equals one round trip (RTT).",
+        "tls": "Setting up the encrypted connection took long: the server answers late or the handshake needs several round trips.",
+        "ttfb": "The server was slow to answer after it got the request: processing on the server side may be heavy.",
+        "transfer": "The transfer took long: the page may be large or bandwidth limited."
+      }
+    },
+    "quality": {
+      "intro": "A score from 0 to 100 from latency, jitter, retransmission rate and failed connections.",
+      "all": "Whole capture",
+      "selected": "Selected connection",
+      "unknown": "Not enough data for a score",
+      "rating": {
+        "excellent": "Excellent",
+        "good": "Good",
+        "fair": "Fair",
+        "poor": "Poor",
+        "unknown": "Unknown"
+      },
+      "measure": "Measure",
+      "value": "Value",
+      "points": "Points lost",
+      "part": {
+        "latency": "Latency (average RTT)",
+        "jitter": "Jitter",
+        "loss": "Retransmission rate",
+        "failures": "Failed connections"
+      },
+      "basis": "Based on {samples} RTT samples and {segments} data segments.",
+      "model": "The weights are a teaching model, not a standard: latency 30, jitter 20, loss 40, failures 10 points."
+    },
+    "trackers": {
+      "intro": "Applications talking to advertising, analytics and tracking domains.",
+      "list": "List: {name} ({count} domains)",
+      "none": "No connection to a listed tracker was seen.",
+      "summary": "{count} trackers",
+      "update": "To use a larger open list, put a trackers.json with the same format into the PackWhisper data folder.",
+      "cat": {
+        "analytics": "Analytics",
+        "advertising": "Advertising",
+        "social": "Social",
+        "telemetry": "Telemetry",
+        "other": "Other"
+      }
+    },
+    "compare": {
+      "intro": "Put two captures side by side, for example before and after turning on a VPN. Only a summary is kept: no payload and no packets.",
+      "unnamed": "(unnamed)",
+      "empty": "Not set yet",
+      "useCurrent": "Use the current capture",
+      "load": "Open from file",
+      "export": "Save to file",
+      "badFile": "This does not look like a summary file.",
+      "defaultLabel": "Capture {time}",
+      "facts": "{packets} packets · {connections} connections · {bytes}",
+      "duration": "Duration",
+      "packets": "Packets",
+      "connections": "Connections",
+      "bytes": "Data",
+      "rtt": "Average RTT",
+      "retrans": "Retransmissions",
+      "quality": "Quality score",
+      "apps": "Applications",
+      "countries": "Countries",
+      "domains": "Domains",
+      "protocols": "Protocols",
+      "added": "new",
+      "removed": "gone",
+      "changed": "changed",
+      "same": "same"
+    },
+    "expert": {
+      "intro": "Everything the analysis found, grouped by severity like Wireshark's Expert Info. Click a packet to see it in the list.",
+      "all": "All",
+      "none": "Nothing to report.",
+      "severity": "Severity",
+      "group": "Group",
+      "what": "What",
+      "count": "Count",
+      "details": "Details",
+      "truncated": "The list is limited to the first 5000 entries.",
+      "sev": {
+        "error": "Error",
+        "warning": "Warning",
+        "note": "Note",
+        "chat": "Chat"
+      },
+      "item": {
+        "retransmission": "TCP retransmission",
+        "fastRetransmission": "TCP fast retransmission",
+        "dupAck": "Duplicate ACK",
+        "outOfOrder": "Out-of-order segment",
+        "zeroWindow": "Zero window",
+        "windowUpdate": "Window update",
+        "reset": "Connection reset (RST)",
+        "syn": "Connection request (SYN)",
+        "handshake": "Handshake completed",
+        "fin": "Connection close (FIN)",
+        "icmpUnreachable": "Destination unreachable (ICMP)",
+        "icmpTimeExceeded": "ICMP time exceeded (TTL expired)",
+        "dnsNxdomain": "DNS: name does not exist (NXDOMAIN)",
+        "dnsError": "DNS error",
+        "http5xx": "HTTP server error (5xx)",
+        "http4xx": "HTTP client error (4xx)",
+        "arpGratuitous": "Gratuitous ARP (announcement)",
+        "lostSegment": "Previous segment not captured",
+        "keepAlive": "TCP keep-alive"
+      },
+      "groups": {
+        "Sequence": "Sequence",
+        "Response": "Response",
+        "Protocol": "Protocol",
+        "Connection": "Connection"
+      }
+    },
+    "stats": {
+      "intro": "The counterpart of Wireshark's Statistics menu.",
+      "kind": {
+        "hierarchy": "Protocol hierarchy",
+        "conversations": "Conversations",
+        "endpoints": "Endpoints",
+        "lengths": "Packet lengths",
+        "dns": "DNS",
+        "http": "HTTP"
+      },
+      "protocol": "Protocol",
+      "packets": "Packets",
+      "duration": "Duration",
+      "address": "Address",
+      "name": "Name",
+      "bytes": "Bytes",
+      "topNames": "Most asked names",
+      "codes": "Response codes",
+      "types": "Record types",
+      "methods": "Methods",
+      "status": "Status codes",
+      "hosts": "Hosts",
+      "dnsSummary": "{queries} queries, {responses} answers, {errors} error answers, average answer time {ms} ms.",
+      "httpSummary": "{requests} requests, {responses} responses."
+    }
+  },
+  "findings": {
+    "portScan": "{from} tried to connect to {ports} different ports on {to} within {seconds} seconds. This looks like what is called a port scan.",
+    "portScanBenign": "Network scanners, security tools, some games and peer-to-peer apps look the same. If it was your own scan, this is expected.",
+    "failedConnections": "{app} could not set up {count} connections, or they were reset without any data.",
+    "failedConnectionsBenign": "A server that is down, a firewall, a closed port or an unstable Wi-Fi link are the usual reasons.",
+    "failedToHost": "{count} connection attempts to {host} came to nothing.",
+    "failedToHostBenign": "The server may be down, or traffic to this address may be blocked by a firewall.",
+    "unusualPort": "{app} used the unusual port {port} on {host} ({count} connections).",
+    "unusualPortBenign": "Games, remote desktop, messaging and developer tools often use custom ports. If you know the application, this is fine.",
+    "longDnsName": "A very long name was looked up: {name} ({length} characters).",
+    "longDnsNameBenign": "CDNs, tracking ids and some security products use long names. It is also seen with DNS tunnels that carry data, which is rare.",
+    "randomDnsName": "A random-looking name was looked up: {name}.",
+    "randomDnsNameBenign": "Automatically generated subdomains are very common in CDNs, cloud services and monitoring. Some malware also generates such names."
+  },
+  "stream": {
+    "title": "Follow stream",
+    "client": "Client",
+    "server": "Server",
+    "show": "Show",
+    "show_both": "Both directions",
+    "show_client": "Client only",
+    "show_server": "Server only",
+    "as": "View",
+    "mode_ascii": "ASCII",
+    "mode_utf8": "UTF-8",
+    "mode_hex": "Hex",
+    "packet": "Packet #{n}",
+    "retransmitted": "{count} retransmissions skipped",
+    "truncated": "The stream was limited to 2 MB.",
+    "empty": "There is no data to show for this connection.",
+    "failed": "The stream could not be read. The connection may no longer be in the buffer.",
+    "privacy": "The content is only shown on screen and kept in memory; unless you press save it is written nowhere.",
+    "copy": "Copy",
+    "save": "Save as text",
+    "close": "Close"
   }
 }

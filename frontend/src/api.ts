@@ -6,6 +6,7 @@ import type {
 import type { ThroughputData } from './chartData';
 import type { ProtocolShare } from './views/chartsView';
 import type { GeoMapData } from './views/mapView';
+import type * as A from './analysisTypes';
 
 export class ApiError extends Error {
   constructor(public readonly status: number, public readonly body: ApiErrorBody) {
@@ -47,6 +48,23 @@ export const api = {
   throughput: (connection: string | null) => request<ThroughputData>('GET', `/api/charts/throughput${connection ? `?connection=${encodeURIComponent(connection)}` : ''}`),
   protocols: () => request<ProtocolShare[]>('GET', '/api/charts/protocols'),
   geoMap: () => request<GeoMapData>('GET', '/api/geo/map'),
+  // Stage 8: analyses (F, N) and statistics (P6-P8).
+  talk: () => request<A.AppTalk[]>('GET', '/api/analysis/talk'),
+  appUsage: (from?: number) => request<A.AppUsage[]>('GET', `/api/analysis/apps${from ? `?from=${from}` : ''}`),
+  findings: (t?: Partial<A.Thresholds>) => request<A.FindingsResult>('GET', `/api/analysis/findings${t ? '?' + new URLSearchParams(Object.entries({
+    scanPorts: t.portScanPorts, scanSeconds: t.portScanWindowSeconds, failed: t.failedConnections, nameLength: t.longNameLength, entropy: t.randomNameEntropy,
+  }).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)])).toString() : ''}`),
+  plaintext: () => request<A.PlaintextWarning[]>('GET', '/api/analysis/plaintext'),
+  dnsHistory: (search: string, app: string) => request<A.DnsHistoryEntry[]>('GET', `/api/analysis/dns?search=${encodeURIComponent(search)}${app ? `&app=${encodeURIComponent(app)}` : ''}`),
+  sites: () => request<string[]>('GET', '/api/analysis/sites'),
+  waterfall: (site: string) => request<A.WaterfallResult>('GET', `/api/analysis/waterfall?site=${encodeURIComponent(site)}`),
+  quality: (connection: string | null) => request<A.QualityResult>('GET', `/api/analysis/quality${connection ? `?connection=${encodeURIComponent(connection)}` : ''}`),
+  trackers: () => request<A.TrackerResult>('GET', '/api/analysis/trackers'),
+  summary: (label: string) => request<A.CaptureSummary>('GET', `/api/analysis/summary?label=${encodeURIComponent(label)}`),
+  compare: (a: A.CaptureSummary, b: A.CaptureSummary) => request<A.Comparison>('POST', '/api/analysis/compare', { a, b }),
+  expert: (severity?: string) => request<A.ExpertReport>('GET', `/api/analysis/expert${severity ? `?severity=${severity}` : ''}`),
+  stats: <T>(kind: string) => request<T>('GET', `/api/analysis/stats/${kind}`),
+  followStream: (connection: string) => request<A.FollowedStream>('GET', `/api/analysis/stream?connection=${encodeURIComponent(connection)}`),
   // P16: open a capture by path (recent files, command line, native picker).
   openPath: (path: string) => request<SessionStatus>('POST', '/api/capture/open-path', { path }),
   pickFile: () => request<{ path: string } | undefined>('POST', '/api/system/pick-file'),

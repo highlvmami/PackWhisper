@@ -27,6 +27,7 @@ const paths: Record<string, string> = {
   zoomIn: '<circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5M5.3 7h3.4M7 5.3v3.4"/>',
   zoomOut: '<circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5M5.3 7h3.4"/>',
   keyboard: '<rect x="1.8" y="4" width="12.4" height="8" rx="1"/><path d="M4 6.5h.5M6.5 6.5H7M9 6.5h.5M11.5 6.5h.5M5 9.5h6"/>',
+  chart: '<path d="M2.5 13.5h11M4.5 11V8M7.5 11V4M10.5 11V6M13 11V9"/>',
   info: '<circle cx="8" cy="8" r="5.5"/><path d="M8 7.2v3.6"/><circle cx="8" cy="5.2" r=".4" fill="currentColor"/>',
   close: '<path d="M4 4l8 8M12 4l-8 8"/>',
   command: '<path d="M5.5 3.5a2 2 0 1 0 0 4h5a2 2 0 1 0 0-4v9a2 2 0 1 0 0-4h-5a2 2 0 1 0 0 4z"/>',

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PackWhisper.Core\PackWhisper.Core.csproj" />
+    <ProjectReference Include="..\..\src\PackWhisper.Dissectors\PackWhisper.Dissectors.csproj" />
+    <ProjectReference Include="..\..\src\PackWhisper.Insights\PackWhisper.Insights.csproj" />
+    <ProjectReference Include="..\PackWhisper.TestSupport\PackWhisper.TestSupport.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\content\trackers\trackers.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

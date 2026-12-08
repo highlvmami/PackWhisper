@@ -536,8 +536,8 @@
     "later": "Bu görünüm sonraki bir aşamada geliyor (Aşama {stage})."
   },
   "filter": {
-    "placeholder": "Filtre: dns · port:443 · host:google.com · event:retransmission",
-    "help": "Görüntüleme filtresi. Protokol (dns, tcp, udp, tls, quic, http, arp, icmp, dhcp, ipv4, ipv6), port:443, host:alanadı, ip:1.2.3.4, app:chrome, event:retransmission. Boşlukla VE, 'or' ile VEYA, '!' ile DEĞİL.",
+    "placeholder": "Filtre: dns · tcp.port == 443 · ip.addr == 10.0.0.0/8 · host:google.com",
+    "help": "Görüntüleme filtresi. Kısa biçim: dns, tcp, port:443, host:alanadı, ip:1.2.3.4, app:chrome, event:retransmission. Wireshark biçimi: ip.addr == 10.0.0.0/8, tcp.port == 443, tcp.flags.syn == 1, frame.len > 1000, dns.qry.name contains \"google\". Parantez, && / ||, ! kullanılabilir.",
     "noMatch": "Filtreye uyan paket yok.",
     "matching": "Filtre: {shown} / {total} paket",
     "presets": {
@@ -555,7 +555,13 @@
       "unknownKey": "Bilinmeyen anahtar: '{token}'. port:, host:, ip:, app:, event: kullanılabilir.",
       "missingValue": "'{token}' için değer eksik.",
       "badPort": "Geçersiz port: '{token}' (0–65535).",
-      "unknownEvent": "Bilinmeyen olay: '{token}'."
+      "unknownEvent": "Bilinmeyen olay: '{token}'.",
+      "unknownField": "Bilinmeyen alan: '{token}'. Örnek: ip.addr, tcp.port, frame.len, tcp.flags.syn, dns.qry.name.",
+      "badOperator": "Geçersiz işleç: '{token}'. == != > < >= <= contains matches kullan.",
+      "unbalanced": "Parantezler eşleşmiyor: '{token}'.",
+      "badValue": "Bu alan için sayı bekleniyordu: '{token}'.",
+      "badRegex": "Geçersiz düzenli ifade: '{token}'.",
+      "unclosedQuote": "Kapanmamış tırnak: {token}"
     }
   },
   "theme": {
@@ -756,7 +762,21 @@
     "recent": "Son açılanlar",
     "noRecent": "Son açılan dosya yok",
     "clearRecent": "Listeyi temizle",
-    "statsLater": "Aşama 8'de gelecek"
+    "statsHierarchy": "Protokol hiyerarşisi",
+    "statsConversations": "Konuşmalar",
+    "statsEndpoints": "Uç noktalar",
+    "statsLengths": "Paket uzunlukları",
+    "statsDns": "DNS",
+    "statsHttp": "HTTP",
+    "expert": "Uzman bilgisi",
+    "analysisOverview": "Kiminle konuşuyor",
+    "analysisApps": "Uygulamalar",
+    "analysisAlerts": "Uyarılar",
+    "analysisDns": "DNS geçmişi",
+    "analysisSite": "Site analizi",
+    "analysisQuality": "Bağlantı kalitesi",
+    "analysisTrackers": "İzleyiciler",
+    "analysisCompare": "Yakalamaları karşılaştır"
   },
   "cmd": {
     "open": "Dosya aç…",
@@ -788,7 +808,7 @@
     "columns": "Sütunları düzenle…",
     "coloring": "Renklendirme kuralları…",
     "colorRows": "Satırları renklendir",
-    "followStream": "Akışı takip et (Aşama 8)",
+    "followStream": "Akışı takip et",
     "about": "PackWhisper hakkında",
     "whatsNew": "Yenilikler",
     "updates": "Güncellemeleri denetle",
@@ -970,5 +990,275 @@
     "suggest": "Arayüz yavaş çalışıyor gibi. Görünüm menüsünden Performans modunu açabilirsin.",
     "autoOn": "Arayüz yavaşladığı için performans modu açıldı.",
     "toggle": "Performans modu"
+  },
+  "an": {
+    "sections": {
+      "overview": "Kiminle konuşuyor",
+      "apps": "Uygulamalar",
+      "alerts": "Uyarılar",
+      "dns": "DNS geçmişi",
+      "site": "Site analizi",
+      "quality": "Bağlantı kalitesi",
+      "trackers": "İzleyiciler",
+      "compare": "Karşılaştır",
+      "expert": "Uzman bilgisi",
+      "stats": "İstatistikler"
+    },
+    "refresh": "Yenile",
+    "noData": "Henüz veri yok. Bir yakalama başlat ya da dosya aç.",
+    "unknownApp": "Bilinmeyen uygulama",
+    "app": "Uygulama",
+    "sent": "Giden",
+    "received": "Gelen",
+    "total": "Toplam",
+    "time": "Saat",
+    "estimated": "tahmini",
+    "goConnection": "Bağlantıya git",
+    "more": "{count} tane daha",
+    "less": "Daha az",
+    "talk": {
+      "intro": "Bilgisayarındaki her uygulamanın hangi sunucularla, hangi ülkelerle ve ne kadar veriyle konuştuğu. Alan adları DNS yanıtlarından ve TLS SNI alanından gelir.",
+      "summary": "{connections} bağlantı · gönderilen {sent} · alınan {received}",
+      "countries": "Ülkeler",
+      "host": "Sunucu",
+      "connections": "Bağlantı"
+    },
+    "apps": {
+      "intro": "En çok veri kullanan uygulamalar. Süre seçerek yakalamanın son dakikalarına bakabilirsin.",
+      "range": "Zaman aralığı",
+      "all": "Tüm yakalama",
+      "lastMinutes": "Son {minutes} dk",
+      "timeline": "Zaman çizelgesi (yığılmış alan)"
+    },
+    "alerts": {
+      "intro": "Trafikte dikkat çekebilecek durumlar. Bunlar bir tehdit kanıtı değil, bakmaya değer ipuçlarıdır; her birinin yanında zararsız olası nedenler de yazılır.",
+      "title": "Bilgilendirmeler",
+      "none": "Şu an dikkat çeken bir durum yok.",
+      "thresholds": "Eşikleri ayarla",
+      "reset": "Varsayılanlar",
+      "level": {
+        "info": "Bilgi",
+        "notice": "Not",
+        "warning": "Dikkat"
+      },
+      "th": {
+        "portScanPorts": "Port taraması: farklı port sayısı",
+        "portScanWindowSeconds": "Port taraması: süre (sn)",
+        "failedConnections": "Başarısız bağlantı sayısı",
+        "longNameLength": "Uzun alan adı (karakter)",
+        "randomNameEntropy": "Rastgele ad eşiği (entropi)"
+      }
+    },
+    "plain": {
+      "title": "Şifresiz bağlantılar",
+      "intro": "Şifrelenmemiş trafik ağdaki herkes tarafından okunabilir. Form gönderimleri (POST) ve kimlik doğrulama başlıkları özellikle vurgulanır; başlığın değeri hiçbir yerde gösterilmez.",
+      "none": "Şifresiz bir bağlantı görülmedi.",
+      "protocol": "Protokol",
+      "request": "İstek",
+      "form": "form gönderimi",
+      "credentials": "kimlik başlığı"
+    },
+    "dns": {
+      "intro": "Görülen tüm DNS sorguları, cevap süreleri ve sonuçları. Cevap gelmeyen sorgular ayrıca işaretlenir.",
+      "search": "Alan adı ya da cevap ara",
+      "allApps": "Tüm uygulamalar",
+      "count": "{count} sorgu",
+      "name": "Ad",
+      "type": "Tür",
+      "time": "Süre",
+      "answers": "Cevaplar",
+      "noAnswer": "cevap yok"
+    },
+    "site": {
+      "intro": "Bir sitenin açılışının nerede yavaşladığı: DNS, TCP el sıkışma, TLS el sıkışma, ilk bayta kadar bekleme (TTFB) ve veri aktarımı.",
+      "pick": "Site",
+      "phase": {
+        "dns": "DNS",
+        "tcp": "TCP el sıkışma",
+        "tls": "TLS el sıkışma",
+        "ttfb": "İlk bayt (TTFB)",
+        "transfer": "Veri aktarımı"
+      },
+      "total": "Toplam yaklaşık {ms} ms.",
+      "estimatedNote": "Çizgili bölümler tahminidir: TLS içeriği şifreli olduğundan istek ve yanıt zamanı paket yönlerinden çıkarılır.",
+      "noPhases": "Bu site için aşama ayrımı yapılamadı.",
+      "slowest": "En uzun süren aşama: {phase}, yaklaşık {ms} ms.",
+      "comment": {
+        "dns": "Alan adı çözümleme yavaş: DNS sunucusu uzak ya da önbelleğinde yok olabilir. Başka bir DNS sunucusu denenebilir.",
+        "tcp": "Sunucuya ulaşmak uzun sürüyor: sunucu uzak olabilir ya da yol üzerinde gecikme var. Bu değer bir gidiş-dönüş süresine (RTT) eşittir.",
+        "tls": "Şifreli bağlantının kurulması uzun sürdü: sunucu geç yanıt veriyor ya da el sıkışma birkaç gidiş-dönüş gerektiriyor.",
+        "ttfb": "Sunucu isteği aldıktan sonra yanıt vermekte geç kaldı: sunucu tarafı işlem uzun sürüyor olabilir.",
+        "transfer": "Veri aktarımı uzun sürdü: sayfa büyük olabilir ya da bant genişliği sınırlı."
+      }
+    },
+    "quality": {
+      "intro": "Gecikme, titreşim (jitter), yeniden gönderim oranı ve başarısız bağlantılardan 0-100 arası bir puan.",
+      "all": "Tüm yakalama",
+      "selected": "Seçili bağlantı",
+      "unknown": "Puan için yeterli veri yok",
+      "rating": {
+        "excellent": "Çok iyi",
+        "good": "İyi",
+        "fair": "Orta",
+        "poor": "Zayıf",
+        "unknown": "Bilinmiyor"
+      },
+      "measure": "Ölçü",
+      "value": "Değer",
+      "points": "Kayıp puan",
+      "part": {
+        "latency": "Gecikme (ortalama RTT)",
+        "jitter": "Titreşim",
+        "loss": "Yeniden gönderim oranı",
+        "failures": "Başarısız bağlantılar"
+      },
+      "basis": "{samples} RTT örneği ve {segments} veri parçasına dayanır.",
+      "model": "Ağırlıklar bir öğretim modelidir, standart değil: gecikme 30, titreşim 20, kayıp 40, başarısızlık 10 puan."
+    },
+    "trackers": {
+      "intro": "Reklam, analiz ve izleme alan adlarıyla konuşan uygulamalar.",
+      "list": "Liste: {name} ({count} alan adı)",
+      "none": "Listedeki izleyicilerle bağlantı görülmedi.",
+      "summary": "{count} izleyici",
+      "update": "Daha büyük bir açık liste kullanmak için aynı biçimde bir trackers.json dosyasını PackWhisper veri klasörüne koy.",
+      "cat": {
+        "analytics": "Analiz",
+        "advertising": "Reklam",
+        "social": "Sosyal",
+        "telemetry": "Telemetri",
+        "other": "Diğer"
+      }
+    },
+    "compare": {
+      "intro": "İki yakalamayı yan yana koy, örneğin VPN açmadan önce ve sonra. Yalnızca özet bilgi saklanır; paket içeriği ve paketlerin kendisi yoktur.",
+      "unnamed": "(adsız)",
+      "empty": "Henüz yok",
+      "useCurrent": "Şu anki yakalamayı kullan",
+      "load": "Dosyadan aç",
+      "export": "Dosyaya kaydet",
+      "badFile": "Bu dosya bir özet dosyası gibi görünmüyor.",
+      "defaultLabel": "Yakalama {time}",
+      "facts": "{packets} paket · {connections} bağlantı · {bytes}",
+      "duration": "Süre",
+      "packets": "Paket",
+      "connections": "Bağlantı",
+      "bytes": "Veri",
+      "rtt": "Ortalama RTT",
+      "retrans": "Yeniden gönderim",
+      "quality": "Kalite puanı",
+      "apps": "Uygulamalar",
+      "countries": "Ülkeler",
+      "domains": "Alan adları",
+      "protocols": "Protokoller",
+      "added": "yeni",
+      "removed": "kalktı",
+      "changed": "değişti",
+      "same": "aynı"
+    },
+    "expert": {
+      "intro": "Analizin bulduğu her şey, Wireshark'taki Expert Info gibi önem derecesine göre gruplanır. Pakete tıklayarak listede görebilirsin.",
+      "all": "Tümü",
+      "none": "Kaydedilecek bir şey bulunamadı.",
+      "severity": "Önem",
+      "group": "Grup",
+      "what": "Ne",
+      "count": "Sayı",
+      "details": "Ayrıntılar",
+      "truncated": "Liste ilk 5000 kayıtla sınırlıdır.",
+      "sev": {
+        "error": "Hata",
+        "warning": "Uyarı",
+        "note": "Not",
+        "chat": "Bilgi"
+      },
+      "item": {
+        "retransmission": "TCP yeniden gönderim",
+        "fastRetransmission": "TCP hızlı yeniden gönderim",
+        "dupAck": "Yinelenen ACK",
+        "outOfOrder": "Sıra dışı segment",
+        "zeroWindow": "Sıfır pencere",
+        "windowUpdate": "Pencere güncellemesi",
+        "reset": "Bağlantı sıfırlandı (RST)",
+        "syn": "Bağlantı isteği (SYN)",
+        "handshake": "El sıkışma tamamlandı",
+        "fin": "Bağlantı kapatma (FIN)",
+        "icmpUnreachable": "Hedefe ulaşılamadı (ICMP)",
+        "icmpTimeExceeded": "ICMP zaman aşımı (TTL doldu)",
+        "dnsNxdomain": "DNS: alan adı yok (NXDOMAIN)",
+        "dnsError": "DNS hatası",
+        "http5xx": "HTTP sunucu hatası (5xx)",
+        "http4xx": "HTTP istemci hatası (4xx)",
+        "arpGratuitous": "Gereksiz ARP (duyuru)",
+        "lostSegment": "Önceki segment yakalanmadı",
+        "keepAlive": "TCP canlı tutma"
+      },
+      "groups": {
+        "Sequence": "Sıra",
+        "Response": "Yanıt",
+        "Protocol": "Protokol",
+        "Connection": "Bağlantı"
+      }
+    },
+    "stats": {
+      "intro": "Wireshark'taki İstatistikler menüsünün karşılığı.",
+      "kind": {
+        "hierarchy": "Protokol hiyerarşisi",
+        "conversations": "Konuşmalar",
+        "endpoints": "Uç noktalar",
+        "lengths": "Paket uzunlukları",
+        "dns": "DNS",
+        "http": "HTTP"
+      },
+      "protocol": "Protokol",
+      "packets": "Paket",
+      "duration": "Süre",
+      "address": "Adres",
+      "name": "Ad",
+      "bytes": "Bayt",
+      "topNames": "En çok sorulan adlar",
+      "codes": "Yanıt kodları",
+      "types": "Kayıt türleri",
+      "methods": "Metotlar",
+      "status": "Durum kodları",
+      "hosts": "Sunucular",
+      "dnsSummary": "{queries} sorgu, {responses} cevap, {errors} hatalı cevap, ortalama cevap süresi {ms} ms.",
+      "httpSummary": "{requests} istek, {responses} yanıt."
+    }
+  },
+  "findings": {
+    "portScan": "{from} adresi {seconds} saniye içinde {to} üzerinde {ports} farklı porta bağlanmayı denedi. Bu, port taraması denen yöntemin görüntüsüne benziyor.",
+    "portScanBenign": "Ağ tarayıcıları, güvenlik araçları, bazı oyunlar ve eşler arası uygulamalar da aynı görüntüyü verir. Kendi taramanıysa beklenen bir durumdur.",
+    "failedConnections": "{app} uygulaması {count} bağlantıyı kuramadı ya da hiç veri alışverişi olmadan sıfırlandı.",
+    "failedConnectionsBenign": "Kapalı bir sunucu, güvenlik duvarı, kapalı bir port ya da kararsız bir Wi-Fi bağlantısı bunun yaygın nedenleridir.",
+    "failedToHost": "{host} adresine {count} bağlantı denemesi sonuçsuz kaldı.",
+    "failedToHostBenign": "Sunucu kapalı olabilir ya da bu adrese giden trafik bir güvenlik duvarı tarafından engelleniyor olabilir.",
+    "unusualPort": "{app} uygulaması {host} üzerinde alışılmadık {port} portunu kullandı ({count} bağlantı).",
+    "unusualPortBenign": "Oyunlar, uzaktan masaüstü, mesajlaşma ve geliştirme araçları sıkça özel port kullanır. Tanıdığın bir uygulamaysa sorun yoktur.",
+    "longDnsName": "Çok uzun bir alan adı sorgulandı: {name} ({length} karakter).",
+    "longDnsNameBenign": "CDN'ler, izleme kimlikleri ve bazı güvenlik ürünleri uzun adlar kullanır. Nadiren veri taşıyan DNS tünellerinde de görülür.",
+    "randomDnsName": "Rastgele görünen bir alan adı sorgulandı: {name}.",
+    "randomDnsNameBenign": "Otomatik oluşturulan alt alan adları CDN, bulut hizmetleri ve izleme sistemlerinde çok yaygındır. Bazı kötü amaçlı yazılımlar da böyle adlar üretir."
+  },
+  "stream": {
+    "title": "Akışı takip et",
+    "client": "İstemci",
+    "server": "Sunucu",
+    "show": "Göster",
+    "show_both": "İki yön",
+    "show_client": "Yalnızca istemci",
+    "show_server": "Yalnızca sunucu",
+    "as": "Görünüm",
+    "mode_ascii": "ASCII",
+    "mode_utf8": "UTF-8",
+    "mode_hex": "Hex",
+    "packet": "Paket #{n}",
+    "retransmitted": "{count} yeniden gönderim atlandı",
+    "truncated": "Akış 2 MB ile sınırlandı.",
+    "empty": "Bu bağlantıda gösterilecek veri yok.",
+    "failed": "Akış okunamadı. Bağlantı artık tamponda olmayabilir.",
+    "privacy": "İçerik yalnızca ekranda gösterilir ve bellekte tutulur; kaydet düğmesine basmazsan hiçbir yere yazılmaz.",
+    "copy": "Kopyala",
+    "save": "Metin olarak kaydet",
+    "close": "Kapat"
   }
 }
