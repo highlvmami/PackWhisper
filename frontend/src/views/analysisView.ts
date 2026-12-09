@@ -7,6 +7,7 @@ import { changeLabel, parseSummary, phaseSpan, qualityClass, rangeStart } from '
 import type * as A from '../analysisTypes';
 import { countryName } from './mapView';
 import { saveBlob } from '../exportImage';
+import { sortRows, toCsv, toJson, type Row } from '../tableExport';
 
 export type Section = 'overview' | 'apps' | 'alerts' | 'dns' | 'site' | 'quality' | 'trackers' | 'compare' | 'expert' | 'stats';
 export type StatsKind = 'hierarchy' | 'conversations' | 'endpoints' | 'lengths' | 'dns' | 'http';
@@ -28,6 +29,8 @@ const PHASE_COLORS: Record<string, string> = { dns: 'var(--c-dns)', tcp: 'var(--
 export class AnalysisView {
   private section: Section = 'overview';
   private statsKind: StatsKind = 'hierarchy';
+  private statsSort: { key: string; desc: boolean } | null = null;
+  private statsRows: Row[] = [];
   private visible = false;
   private seq = 0;
   private readonly nav: HTMLElement;
@@ -332,23 +335,33 @@ export class AnalysisView {
   private async stats(): Promise<string> {
     const picker = `<div class="an-tools">${STATS_KINDS.map((k) => `<button type="button" class="an-chip ${k === this.statsKind ? 'active' : ''}" data-stats="${k}">${escapeHtml(t(`an.stats.kind.${k}`))}</button>`).join('')}</div>`;
     const kind = this.statsKind;
+    this.statsRows = [];
     let body = '';
     if (kind === 'hierarchy') {
       const rows = await api.stats<A.HierarchyNode[]>('hierarchy');
+      const walk = (n: A.HierarchyNode, depth: number): Row[] => [{ protocol: n.protocol, depth, packets: n.packets, bytes: n.bytes }, ...n.children.flatMap((c) => walk(c, depth + 1))];
+      this.statsRows = rows.flatMap((r) => walk(r, 0));
       const total = rows.reduce((s, r) => s + r.packets, 0) || 1;
       const flat = (n: A.HierarchyNode, depth: number): string =>
         `<tr><td style="padding-left:${8 + depth * 18}px">${escapeHtml(n.protocol)}</td><td class="num">${formatNumber(n.packets)}</td><td class="num">${(n.packets * 100 / total).toFixed(1)} %</td><td class="num">${formatBytes(n.bytes)}</td><td class="wide">${AnalysisView.bar(n.packets, total)}</td></tr>${n.children.map((c) => flat(c, depth + 1)).join('')}`;
       body = rows.length ? `<table class="an-table"><thead><tr><th>${escapeHtml(t('an.stats.protocol'))}</th><th class="num">${escapeHtml(t('an.stats.packets'))}</th><th class="num">%</th><th class="num">${escapeHtml(t('an.total'))}</th><th></th></tr></thead><tbody>${rows.map((r) => flat(r, 0)).join('')}</tbody></table>` : AnalysisView.empty();
     } else if (kind === 'conversations') {
-      const rows = await api.stats<A.ConversationRow[]>('conversations');
-      body = rows.length ? `<table class="an-table"><thead><tr><th></th><th>A</th><th>B</th><th class="num">${escapeHtml(t('an.stats.packets'))}</th><th class="num">A→B</th><th class="num">B→A</th><th class="num">${escapeHtml(t('an.stats.duration'))}</th></tr></thead><tbody>${rows.slice(0, 500).map((r) =>
+      const raw = await api.stats<A.ConversationRow[]>('conversations');
+      this.statsRows = raw.map((r) => ({ transport: r.transport, a: r.a, b: r.b, packets: r.packets, bytesAtoB: r.bytesAtoB, bytesBtoA: r.bytesBtoA, durationSeconds: r.durationSeconds }));
+      const rows = this.sorted(raw as unknown as Row[]) as unknown as A.ConversationRow[];
+      const th = (key: string, label: string, num = false) => this.sortHeader(key, label, num);
+      body = rows.length ? `<table class="an-table"><thead><tr>${th('transport', '')}${th('a', 'A')}${th('b', 'B')}${th('packets', t('an.stats.packets'), true)}${th('bytesAtoB', 'A→B', true)}${th('bytesBtoA', 'B→A', true)}${th('durationSeconds', t('an.stats.duration'), true)}</tr></thead><tbody>${rows.slice(0, 500).map((r) =>
         `<tr><td>${escapeHtml(r.transport.toUpperCase())}</td><td><button type="button" class="link" data-connection="${escapeHtml(r.key)}">${escapeHtml(r.a)}</button></td><td>${escapeHtml(r.b)}</td><td class="num">${formatNumber(r.packets)}</td><td class="num">${formatBytes(r.bytesAtoB)}</td><td class="num">${formatBytes(r.bytesBtoA)}</td><td class="num">${formatDuration(r.durationSeconds)}</td></tr>`).join('')}</tbody></table>` : AnalysisView.empty();
     } else if (kind === 'endpoints') {
-      const rows = await api.stats<A.EndpointRow[]>('endpoints');
-      body = rows.length ? `<table class="an-table"><thead><tr><th>${escapeHtml(t('an.stats.address'))}</th><th>${escapeHtml(t('an.stats.name'))}</th><th></th><th class="num">${escapeHtml(t('an.stats.packets'))}</th><th class="num">${escapeHtml(t('an.sent'))}</th><th class="num">${escapeHtml(t('an.received'))}</th></tr></thead><tbody>${rows.slice(0, 500).map((r) =>
+      const raw = await api.stats<A.EndpointRow[]>('endpoints');
+      this.statsRows = raw.map((r) => ({ address: r.address, name: r.name, country: r.country, packets: r.packets, bytesSent: r.bytesSent, bytesReceived: r.bytesReceived }));
+      const rows = this.sorted(raw as unknown as Row[]) as unknown as A.EndpointRow[];
+      const th = (key: string, label: string, num = false) => this.sortHeader(key, label, num);
+      body = rows.length ? `<table class="an-table"><thead><tr>${th('address', t('an.stats.address'))}${th('name', t('an.stats.name'))}${th('country', '')}${th('packets', t('an.stats.packets'), true)}${th('bytesSent', t('an.sent'), true)}${th('bytesReceived', t('an.received'), true)}</tr></thead><tbody>${rows.slice(0, 500).map((r) =>
         `<tr><td><button type="button" class="link" data-filter="host:${escapeHtml(r.address)}">${escapeHtml(r.address)}</button></td><td>${escapeHtml(r.name ?? '')}</td><td>${AnalysisView.country(r.country)}</td><td class="num">${formatNumber(r.packets)}</td><td class="num">${formatBytes(r.bytesSent)}</td><td class="num">${formatBytes(r.bytesReceived)}</td></tr>`).join('')}</tbody></table>` : AnalysisView.empty();
     } else if (kind === 'lengths') {
       const rows = await api.stats<A.LengthBucket[]>('lengths');
+      this.statsRows = rows.map((r) => ({ label: r.label, from: r.from, to: r.to, packets: r.packets }));
       const max = Math.max(...rows.map((r) => r.packets), 1);
       body = `<table class="an-table"><thead><tr><th>${escapeHtml(t('an.stats.bytes'))}</th><th class="num">${escapeHtml(t('an.stats.packets'))}</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td>${escapeHtml(r.label)}</td><td class="num">${formatNumber(r.packets)}</td><td class="wide">${AnalysisView.bar(r.packets, max)}</td></tr>`).join('')}</tbody></table>`;
     } else if (kind === 'dns') {
@@ -362,7 +375,26 @@ export class AnalysisView {
       body = `<p>${escapeHtml(t('an.stats.httpSummary', { requests: h.requests, responses: h.responses }))}</p>
         <div class="an-two"><div><h4>${escapeHtml(t('an.stats.methods'))}</h4>${list(h.methods)}<h4>${escapeHtml(t('an.stats.status'))}</h4>${list(h.statusCodes)}</div><div><h4>${escapeHtml(t('an.stats.hosts'))}</h4>${list(h.hosts)}</div></div>`;
     }
-    return AnalysisView.intro('an.stats.intro') + picker + body;
+    const exportBar = this.statsRows.length
+      ? `<div class="an-tools"><span class="muted">${escapeHtml(t('an.stats.export'))}</span><button type="button" class="ghost" data-stats-export="csv">CSV</button><button type="button" class="ghost" data-stats-export="json">JSON</button></div>` : '';
+    return AnalysisView.intro('an.stats.intro') + picker + exportBar + body;
+  }
+
+  private sorted(rows: Row[]): Row[] {
+    return this.statsSort ? sortRows(rows, this.statsSort.key, this.statsSort.desc) : rows;
+  }
+
+  private sortHeader(key: string, label: string, num: boolean): string {
+    const active = this.statsSort?.key === key;
+    const arrow = active ? (this.statsSort!.desc ? ' ▼' : ' ▲') : '';
+    return `<th class="${num ? 'num' : ''}" aria-sort="${active ? (this.statsSort!.desc ? 'descending' : 'ascending') : 'none'}"><button type="button" class="link" data-sort="${key}">${escapeHtml(label || key)}${arrow}</button></th>`;
+  }
+
+  private exportStats(format: 'csv' | 'json'): void {
+    const name = `packwhisper-${this.statsKind}`;
+    const rows = this.statsRows;
+    if (format === 'csv') saveBlob(new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' }), `${name}.csv`);
+    else saveBlob(new Blob([toJson(rows)], { type: 'application/json' }), `${name}.json`);
   }
 
   // ---------- events ----------
@@ -378,7 +410,9 @@ export class AnalysisView {
     else if (d.timeline !== undefined) this.deps.showChartsApps();
     else if (d.thReset !== undefined) { this.thresholds = {}; void this.render(); }
     else if (d.severity !== undefined) { this.expertSeverity = d.severity; void this.render(); }
-    else if (d.stats) { this.statsKind = d.stats as StatsKind; void this.render(); }
+    else if (d.statsExport) this.exportStats(d.statsExport as 'csv' | 'json');
+    else if (d.sort) { this.statsSort = this.statsSort?.key === d.sort ? { key: d.sort, desc: !this.statsSort.desc } : { key: d.sort, desc: true }; void this.render(); }
+    else if (d.stats) { this.statsSort = null; this.statsKind = d.stats as StatsKind; void this.render(); }
     else if (d.saveSummary) await this.saveSummary(d.saveSummary as 'a' | 'b');
     else if (d.loadSummary) this.loadSummary(d.loadSummary as 'a' | 'b');
     else if (d.exportSummary) this.exportSummary(d.exportSummary as 'a' | 'b');

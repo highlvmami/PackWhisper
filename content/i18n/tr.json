@@ -1242,7 +1242,8 @@
       "status": "Durum kodları",
       "hosts": "Sunucular",
       "dnsSummary": "{queries} sorgu, {responses} cevap, {errors} hatalı cevap, ortalama cevap süresi {ms} ms.",
-      "httpSummary": "{requests} istek, {responses} yanıt."
+      "httpSummary": "{requests} istek, {responses} yanıt.",
+      "export": "Tabloyu kaydet:"
     }
   },
   "findings": {

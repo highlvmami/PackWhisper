@@ -1242,7 +1242,8 @@
       "status": "Status codes",
       "hosts": "Hosts",
       "dnsSummary": "{queries} queries, {responses} answers, {errors} error answers, average answer time {ms} ms.",
-      "httpSummary": "{requests} requests, {responses} responses."
+      "httpSummary": "{requests} requests, {responses} responses.",
+      "export": "Save table:"
     }
   },
   "findings": {
