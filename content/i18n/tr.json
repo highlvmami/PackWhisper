@@ -842,7 +842,8 @@
     "markPacket": "Paketi işaretle / işareti kaldır",
     "nextMark": "Sonraki işaretli paket",
     "prevMark": "Önceki işaretli paket",
-    "timeRef": "Zaman referansı yap / kaldır"
+    "timeRef": "Zaman referansı yap / kaldır",
+    "alerts": "Yakalama alarmları…"
   },
   "palette": {
     "title": "Komut paleti",
@@ -1997,5 +1998,22 @@
       "group": "Grup"
     },
     "footer": "Bu rapor PackWhisper ile yerel olarak üretildi. Adresler ve alan adları içerir; paylaşmadan önce gözden geçir."
+  },
+  "alerts": {
+    "title": "Yakalama alarmları",
+    "help": "Canlı yakalama sırasında kurala uyan bir paket görünce haber verir ve paketi işaretler. Kurallar görüntüleme filtresiyle aynı sözdizimini kullanır. Aynı kural 30 saniyede bir kez bildirir.",
+    "none": "Henüz kural yok.",
+    "addFrom": "Örnekten ekle",
+    "newRule": "Yeni alarm",
+    "recent": "Son alarmlar",
+    "noneYet": "Henüz alarm çalmadı.",
+    "fired": "Alarm: {rule}, paket #{n}, {count} eşleşme",
+    "templates": {
+      "plainHttp": "Şifresiz HTTP trafiği",
+      "resets": "Bağlantı sıfırlamaları",
+      "ssh": "SSH bağlantısı",
+      "rdp": "Uzak masaüstü",
+      "problems": "Sorunlu paketler"
+    }
   }
 }

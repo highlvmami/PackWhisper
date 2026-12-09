@@ -1,5 +1,6 @@
 import type { ColumnSetting } from './columns';
 import type { ColoringRule } from './coloring';
+import type { AlertRule } from './alerts';
 import type { Layout } from './layout';
 // Mirrors the server DTOs (PackWhisper.Server/Api/Dtos.cs).
 
@@ -246,6 +247,8 @@ export interface AppSettings {
   /** P9 — row colouring rules; null = defaults. */
   coloringRules: ColoringRule[] | null;
   colorRows: boolean;
+  /** Capture alert rules (stage 13). */
+  alertRules?: AlertRule[] | null;
   /** H6 — 'auto' turns the reduced profile on when the UI struggles. */
   performanceMode: 'auto' | 'on' | 'off';
   /** P15 — panel sizes and visibility. */

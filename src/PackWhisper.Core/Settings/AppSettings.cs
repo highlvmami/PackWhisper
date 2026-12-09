@@ -8,6 +8,9 @@ public enum UpdateChannel { Stable, Beta }
 public sealed record ColumnSetting(string Id, int? Width = null, string? Field = null, string? Title = null);
 
 /// <summary>Row colouring rule (P9): rows matching <see cref="Filter"/> (display filter syntax) get <see cref="Color"/>.</summary>
+/// <summary>Capture alert (stage 13): while a live capture runs, a packet matching <see cref="Filter"/> (display filter syntax) raises a notice.</summary>
+public sealed record AlertRule(string Name, string Filter, bool Enabled = true);
+
 public sealed record ColoringRule(string Name, string Filter, string Color, bool Enabled = true);
 
 /// <summary>Window layout (P15). Widths in CSS pixels.</summary>
@@ -69,6 +72,9 @@ public sealed record AppSettings
     /// <summary>Colour packet rows by the rules above.</summary>
     public bool ColorRows { get; init; } = true;
 
+    /// <summary>Alert rules for live capture; null or empty = no alerts.</summary>
+    public IReadOnlyList<AlertRule>? AlertRules { get; init; }
+
     /// <summary>H6 — "auto" (turn on when the UI struggles), "on" or "off".</summary>
     public string PerformanceMode { get; init; } = "auto";
 
@@ -109,6 +115,7 @@ public sealed record AppSettings
             ? columns.Where(c => !string.IsNullOrWhiteSpace(c.Id)).Take(40)
                 .Select(c => c with { Width = c.Width is { } w ? PackWhisper.Core.Compat.NetCompat.Clamp(w, 30, 2000) : null }).ToArray()
             : null,
+        AlertRules = AlertRules?.Where(r => !string.IsNullOrWhiteSpace(r.Filter)).Take(50).ToArray(),
         ColoringRules = ColoringRules?.Where(r => !string.IsNullOrWhiteSpace(r.Filter)).Take(100).ToArray(),
         Layout = (Layout ?? new LayoutSetting()) is var l
             ? l with { LeftWidth = PackWhisper.Core.Compat.NetCompat.Clamp(l.LeftWidth, 160, 800), RightWidth = PackWhisper.Core.Compat.NetCompat.Clamp(l.RightWidth, 180, 900) }

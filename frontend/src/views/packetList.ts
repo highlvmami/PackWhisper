@@ -324,6 +324,8 @@ export class PacketList {
     return on;
   }
 
+  isFlagged(n: number): boolean { return this.flagged.has(n); }
+
   flaggedCount(): number { return this.flagged.size; }
 
   /** Next (dir 1) or previous (dir -1) flagged packet in the visible rows, wrapping around. */

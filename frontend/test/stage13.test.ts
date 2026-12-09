@@ -70,3 +70,24 @@ describe('marking and time reference', () => {
     expect(cellText({ id: 'time' }, row, { ...ctx, timeRef: null })).toBe('1.000000');
   });
 });
+
+import { AlertEngine } from '../src/alerts';
+
+describe('capture alerts', () => {
+  const row = (n: number, proto: string): PacketRow => ({ n, t: n * 1000, src: '10.0.0.1', dst: '10.0.0.2', proto, len: 60, info: '', flags: null, notes: null } as unknown as PacketRow);
+  it('fires once per cool-down and counts the matches it held back', () => {
+    let now = 0;
+    const engine = new AlertEngine([{ name: 'dns', filter: 'dns', enabled: true }, { name: 'off', filter: 'http', enabled: false }], 30_000, () => now);
+    const first = engine.check([row(1, 'DNS'), row(2, 'DNS'), row(3, 'TCP')], () => ({}));
+    expect(first.map((h) => [h.rule, h.packet, h.count])).toEqual([['dns', 1, 1]]);
+    now = 31_000;
+    const second = engine.check([row(4, 'DNS')], () => ({}));
+    expect(second[0].count).toBe(2);
+  });
+
+  it('reports rules that do not parse and ignores them', () => {
+    const engine = new AlertEngine([{ name: 'bad', filter: 'port:(', enabled: true }]);
+    expect(engine.invalid).toEqual(['bad']);
+    expect(engine.active).toBe(0);
+  });
+});

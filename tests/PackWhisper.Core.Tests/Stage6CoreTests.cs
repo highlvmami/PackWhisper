@@ -37,6 +37,7 @@ public class Stage6CoreTests
             Layout = new LayoutSetting(LeftWidth: 5, RightWidth: 99999),
             PacketColumns = [new ColumnSetting("", 100), new ColumnSetting("no", 1), new ColumnSetting("field", 5000, "ip.ttl")],
             ColoringRules = [new ColoringRule("empty", "  ", "#fff"), new ColoringRule("dns", "dns", "#eab308")],
+            AlertRules = [new AlertRule("blank", " "), new AlertRule("ssh", "port:22")],
         }).Normalize();
 
         Assert.Equal(160, broken.Layout.LeftWidth);
@@ -45,5 +46,6 @@ public class Stage6CoreTests
         Assert.Equal(30, broken.PacketColumns[0].Width);
         Assert.Equal(2000, broken.PacketColumns[1].Width);
         Assert.Single(broken.ColoringRules!);
+        Assert.Single(broken.AlertRules!);
     }
 }

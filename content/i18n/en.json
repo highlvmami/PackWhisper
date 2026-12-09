@@ -842,7 +842,8 @@
     "markPacket": "Mark / unmark packet",
     "nextMark": "Next marked packet",
     "prevMark": "Previous marked packet",
-    "timeRef": "Set / clear time reference"
+    "timeRef": "Set / clear time reference",
+    "alerts": "Capture alerts…"
   },
   "palette": {
     "title": "Command palette",
@@ -1997,5 +1998,22 @@
       "group": "Group"
     },
     "footer": "This report was generated locally by PackWhisper. It contains addresses and names; review it before sharing."
+  },
+  "alerts": {
+    "title": "Capture alerts",
+    "help": "While a live capture runs, a packet that matches a rule raises a notice and gets marked. Rules use the same syntax as the display filter. A rule notifies at most once every 30 seconds.",
+    "none": "No rules yet.",
+    "addFrom": "Add from an example",
+    "newRule": "New alert",
+    "recent": "Recent alerts",
+    "noneYet": "No alert has fired yet.",
+    "fired": "Alert: {rule}, packet #{n}, {count} matches",
+    "templates": {
+      "plainHttp": "Unencrypted HTTP traffic",
+      "resets": "Connection resets",
+      "ssh": "SSH connection",
+      "rdp": "Remote desktop",
+      "problems": "Problem packets"
+    }
   }
 }

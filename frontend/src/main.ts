@@ -12,6 +12,8 @@ import { BookmarkSet, toRanges } from './bookmarks';
 import { BookmarkPanel } from './views/bookmarkPanel';
 import { CaptureFilterBox } from './views/captureFilter';
 import { printReport } from './report';
+import { AlertEngine, type AlertHit } from './alerts';
+import { openAlertsDialog } from './views/alertsDialog';
 import { openSaveDialog, type ExportScope } from './views/saveDialog';
 import { connectLive } from './live';
 import { onLanguageChange, setLanguage, t } from './i18n';
@@ -313,6 +315,7 @@ function applySettingsToUi(s: AppSettings): void {
   columnSettings = s.packetColumns && s.packetColumns.length ? s.packetColumns : [...DEFAULT_COLUMNS];
   list.setColumns(columnSettings);
   rules = compileRules(s.coloringRules ?? DEFAULT_RULES);
+  alerts.setRules(s.alertRules ?? []);
   list.refresh();
   layout = clampLayout(s.layout);
   applyLayout(ui.workspace, ui.timelineHost, layout);
@@ -419,6 +422,7 @@ function registerCommands(): void {
     { id: 'report', label: 'cmd.report', icon: 'export', run: () => void makeReport(), enabled: () => !ui.save.disabled, keywords: 'rapor report pdf yazdır print' },
     { id: 'save', label: 'cmd.save', keys: 'Ctrl+S', icon: 'save', run: () => openSave(), enabled: () => !ui.save.disabled, keywords: 'export dışa aktar pcapng oturum' },
     { id: 'settings', label: 'cmd.settings', icon: 'settings', run: () => ui.settings.click(), keywords: 'ayarlar preferences' },
+    { id: 'alerts', label: 'cmd.alerts', icon: 'info', run: () => openAlertsDialog(ui.tools, state.settings?.alertRules ?? [], alertHistory, (n) => void selectPacket(n, 'timeline'), (r) => { void persist({ alertRules: r }); alerts.setRules(r); }), keywords: 'alarm uyarı bildirim alert' },
     { id: 'markPacket', label: 'cmd.markPacket', keys: 'M', icon: 'bookmark', run: () => markSelected(), enabled: () => state.selectedPacket !== null, keywords: 'işaretle mark renk boya' },
     { id: 'nextMark', label: 'cmd.nextMark', keys: 'N', run: () => gotoMark(1), enabled: () => list.flaggedCount() > 0 },
     { id: 'prevMark', label: 'cmd.prevMark', keys: 'Shift+N', run: () => gotoMark(-1), enabled: () => list.flaggedCount() > 0 },
@@ -611,7 +615,7 @@ const menuBar = new MenuBar(ui.menubar, [
     id: 'file', label: 'menu.file',
     entries: () => [cmd('open'), recentSubmenuEntries(), cmd('save'), cmd('report'), cmd('exportPng'), cmd('exportSvg'), cmd('exportGif'), SEP, cmd('settings')].flat(),
   },
-  { id: 'edit', label: 'menu.edit', entries: () => [cmd('copyRow'), cmd('bookmark'), cmd('markPacket'), cmd('nextMark'), cmd('prevMark'), cmd('timeRef'), SEP, cmd('focusFilter'), cmd('clearFilter'), SEP, cmd('gotoPacket'), cmd('palette')] },
+  { id: 'edit', label: 'menu.edit', entries: () => [cmd('copyRow'), cmd('bookmark'), cmd('markPacket'), cmd('nextMark'), cmd('prevMark'), cmd('timeRef'), SEP, cmd('alerts'), cmd('focusFilter'), cmd('clearFilter'), SEP, cmd('gotoPacket'), cmd('palette')] },
   {
     id: 'view', label: 'menu.view',
     entries: () => [...TABS.map((tab) => cmd(`tab.${tab}`)), SEP, cmd('toggleLeft'), cmd('toggleRight'), cmd('toggleTimeline'), cmd('resetLayout'), SEP, cmd('columns'), cmd('coloring'), cmd('colorRows'), SEP, cmd('theme'), cmd('performance'), cmd('uiZoomIn'), cmd('uiZoomOut'), cmd('uiZoomReset')],
@@ -1195,6 +1199,20 @@ function anonymizeBody(choices: { removePayload: boolean; scrubDnsNames: boolean
   };
 }
 
+const alerts = new AlertEngine([]);
+const alertHistory: (AlertHit & { at: number })[] = [];
+
+/** Live capture only: a packet matching an alert rule raises a notice and gets a mark. */
+function checkAlerts(rows: readonly PacketRow[]): void {
+  if (state.session?.sourceKind !== 'live') return;
+  for (const hit of alerts.check(rows, rowContext)) {
+    alertHistory.push({ ...hit, at: Date.now() });
+    if (alertHistory.length > 200) alertHistory.shift();
+    showMessage(t('alerts.fired', { rule: hit.rule, n: hit.packet, count: hit.count }));
+    if (!list.isFlagged(hit.packet)) list.toggleFlag(hit.packet);
+  }
+}
+
 function markSelected(): void {
   if (state.selectedPacket === null) return;
   const on = list.toggleFlag(state.selectedPacket);
@@ -1467,6 +1485,7 @@ async function boot(): Promise<void> {
     onPackets: (batch) => {
       switchSession(batch.sessionId);
       list.append(batch.rows);
+      checkAlerts(batch.rows);
       store.addRows(batch.rows, batch.skipped ?? 0);
       const last = batch.rows[batch.rows.length - 1];
       if (batch.rows.length) {
