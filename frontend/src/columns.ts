@@ -49,6 +49,8 @@ export function gridTemplate(columns: readonly ColumnSetting[]): string {
 
 export interface CellContext {
   firstTime: number;
+  /** Time reference (Wireshark: Ctrl+T): the Time column counts from this packet instead of the first one. */
+  timeRef?: number | null;
   app: (row: PacketRow) => string | null;
   field: (row: PacketRow, key: string) => string | undefined;
 }
@@ -57,7 +59,7 @@ export interface CellContext {
 export function cellText(c: ColumnSetting, row: PacketRow, ctx: CellContext): string {
   switch (c.id) {
     case 'no': return String(row.n);
-    case 'time': return relativeTime(row.t, ctx.firstTime);
+    case 'time': return relativeTime(row.t, ctx.timeRef ?? ctx.firstTime);
     case 'absTime': return new Date(row.t).toLocaleTimeString(undefined, { hour12: false }) + `.${String(Math.floor(row.t % 1000)).padStart(3, '0')}`;
     case 'source': return row.src;
     case 'destination': return row.dst;

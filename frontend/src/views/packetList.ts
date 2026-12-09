@@ -128,6 +128,8 @@ export class PacketList {
     this.fieldCache.clear();
     this.view = this.filter ? [] : this.rows;
     this.firstTime = null;
+    this.flagged.clear();
+    this.timeRef = null;
     this.selected = null;
     this.autoScroll = true;
     this.queueRender();
@@ -310,6 +312,38 @@ export class PacketList {
   }
 
   private marked = new Set<number>();
+  /** Packets the user flagged with M (kept for this session only, unlike bookmarks). */
+  private flagged = new Set<number>();
+  private timeRef: { n: number; t: number } | null = null;
+
+  /** Toggles the flag of packet `n`; returns whether it is flagged now. */
+  toggleFlag(n: number): boolean {
+    const on = !this.flagged.delete(n);
+    if (on) this.flagged.add(n);
+    this.queueRender();
+    return on;
+  }
+
+  flaggedCount(): number { return this.flagged.size; }
+
+  /** Next (dir 1) or previous (dir -1) flagged packet in the visible rows, wrapping around. */
+  nextFlagged(from: number | null, dir: 1 | -1): number | null {
+    const rows = this.view.filter((r) => this.flagged.has(r.n));
+    if (rows.length === 0) return null;
+    if (from === null) return (dir === 1 ? rows[0] : rows[rows.length - 1]).n;
+    const found = dir === 1 ? rows.find((r) => r.n > from) : [...rows].reverse().find((r) => r.n < from);
+    return (found ?? (dir === 1 ? rows[0] : rows[rows.length - 1])).n;
+  }
+
+  /** Makes packet `n` the time reference; null or the same packet again clears it. */
+  setTimeRef(n: number | null): boolean {
+    const row = n === null ? undefined : this.rows.find((r) => r.n === n);
+    this.timeRef = row && this.timeRef?.n !== row.n ? { n: row.n, t: row.t } : null;
+    this.queueRender();
+    return this.timeRef !== null;
+  }
+
+  hasTimeRef(): boolean { return this.timeRef !== null; }
 
   /** Bookmarked packets (G4) get a star and a highlight. */
   setMarked(numbers: Set<number>): void {
@@ -335,10 +369,11 @@ export class PacketList {
     for (let i = start; i < end; i++) {
       const r = this.view[i];
       const badge = flagBadge(r.flags);
-      const cls = rowClass(r.proto, r.flags) + (hasProblem(r.notes) ? ' row-problem' : '') + (r.n === this.selected ? ' selected' : '') + (this.playhead !== null && r.t > this.playhead ? ' future' : '') + (this.marked.has(r.n) ? ' bookmarked' : '');
+      const cls = rowClass(r.proto, r.flags) + (hasProblem(r.notes) ? ' row-problem' : '') + (r.n === this.selected ? ' selected' : '') + (this.playhead !== null && r.t > this.playhead ? ' future' : '') + (this.marked.has(r.n) ? ' bookmarked' : '') + (this.flagged.has(r.n) ? ' flagged' : '') + (this.timeRef?.n === r.n ? ' time-ref' : '');
       const tint = this.hooks.colorOf?.(r) ?? null;
       const ctx = {
         firstTime: first,
+        timeRef: this.timeRef?.t ?? null,
         app: (row: PacketRow) => this.hooks.app?.(row) ?? null,
         field: (row: PacketRow, key: string) => this.fieldCache.get(`${row.n}|${key}`),
       };
@@ -346,6 +381,7 @@ export class PacketList {
         let text = cellText(c, r, ctx);
         if (c.id === 'info') text = notesPrefix(r.notes, (k) => t(k)) + text;
         if (c.id === 'destination' && r.domain && r.domain !== r.dst) text = `${r.dst} (${r.domain})`;
+        if (c.id === 'time' && this.timeRef?.n === r.n) text = `* REF * ${text}`;
         const lead = c.id === 'no' && this.marked.has(r.n) ? '<span class="star">★</span>' : c.id === 'info' && badge ? `<span class="flag-badge">${escapeHtml(badge)}</span>` : '';
         const numeric = c.id === 'no' || c.id === 'length' ? ' pl-num' : '';
         return `<div class="pl-cell pl-${isField(c) ? 'field' : c.id}${numeric}" title="${escapeHtml(text)}">${lead}${escapeHtml(text)}</div>`;

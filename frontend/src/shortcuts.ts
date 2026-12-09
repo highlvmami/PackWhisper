@@ -4,7 +4,7 @@ export type ShortcutAction =
   | 'captureToggle' | 'openFile' | 'playPause' | 'stepBack' | 'stepForward' | 'goLive'
   | 'focusFilter' | 'clearFilter' | 'tab1' | 'tab2' | 'tab3' | 'tab4' | 'tab5' | 'tab6' | 'tab7'
   | 'palette' | 'uiZoomIn' | 'uiZoomOut' | 'uiZoomReset' | 'toggleLeft' | 'toggleRight' | 'menu'
-  | 'toggleTheme' | 'help' | 'zoomIn' | 'zoomOut' | 'bookmark' | 'save';
+  | 'toggleTheme' | 'help' | 'zoomIn' | 'zoomOut' | 'bookmark' | 'save' | 'markPacket' | 'nextMark' | 'prevMark' | 'timeRef';
 
 export interface Shortcut {
   action: ShortcutAction;
@@ -22,6 +22,10 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { action: 'openFile', keys: 'Ctrl+O', ctrl: true, key: 'o', inInputs: true },
   { action: 'save', keys: 'Ctrl+S', ctrl: true, key: 's', inInputs: true },
   { action: 'bookmark', keys: 'B', key: 'b' },
+  { action: 'markPacket', keys: 'M', key: 'm' },
+  { action: 'prevMark', keys: 'Shift+N', shift: true, key: 'n' },
+  { action: 'nextMark', keys: 'N', key: 'n' },
+  { action: 'timeRef', keys: 'T', key: 't' },
   { action: 'playPause', keys: 'Space', key: ' ' },
   { action: 'stepBack', keys: '←', key: 'arrowleft' },
   { action: 'stepForward', keys: '→', key: 'arrowright' },

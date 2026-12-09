@@ -419,6 +419,10 @@ function registerCommands(): void {
     { id: 'report', label: 'cmd.report', icon: 'export', run: () => void makeReport(), enabled: () => !ui.save.disabled, keywords: 'rapor report pdf yazdır print' },
     { id: 'save', label: 'cmd.save', keys: 'Ctrl+S', icon: 'save', run: () => openSave(), enabled: () => !ui.save.disabled, keywords: 'export dışa aktar pcapng oturum' },
     { id: 'settings', label: 'cmd.settings', icon: 'settings', run: () => ui.settings.click(), keywords: 'ayarlar preferences' },
+    { id: 'markPacket', label: 'cmd.markPacket', keys: 'M', icon: 'bookmark', run: () => markSelected(), enabled: () => state.selectedPacket !== null, keywords: 'işaretle mark renk boya' },
+    { id: 'nextMark', label: 'cmd.nextMark', keys: 'N', run: () => gotoMark(1), enabled: () => list.flaggedCount() > 0 },
+    { id: 'prevMark', label: 'cmd.prevMark', keys: 'Shift+N', run: () => gotoMark(-1), enabled: () => list.flaggedCount() > 0 },
+    { id: 'timeRef', label: 'cmd.timeRef', keys: 'T', icon: 'timeline', run: () => setTimeReference(), enabled: () => state.selectedPacket !== null || list.hasTimeRef(), keywords: 'zaman referans time reference delta fark' },
     { id: 'bookmark', label: 'cmd.bookmark', keys: 'B', icon: 'bookmark', run: () => void toggleBookmark(), enabled: () => state.selectedPacket !== null || state.selectedConnection !== null, keywords: 'yer işareti not star' },
     { id: 'focusFilter', label: 'cmd.focusFilter', keys: 'Ctrl+F', icon: 'filter', run: () => { ui.filter.focus(); ui.filter.select(); } },
     { id: 'clearFilter', label: 'cmd.clearFilter', keys: 'Esc', run: () => { ui.filter.value = ''; applyFilter(''); }, enabled: () => state.filterText !== '' },
@@ -607,7 +611,7 @@ const menuBar = new MenuBar(ui.menubar, [
     id: 'file', label: 'menu.file',
     entries: () => [cmd('open'), recentSubmenuEntries(), cmd('save'), cmd('report'), cmd('exportPng'), cmd('exportSvg'), cmd('exportGif'), SEP, cmd('settings')].flat(),
   },
-  { id: 'edit', label: 'menu.edit', entries: () => [cmd('copyRow'), cmd('bookmark'), SEP, cmd('focusFilter'), cmd('clearFilter'), SEP, cmd('gotoPacket'), cmd('palette')] },
+  { id: 'edit', label: 'menu.edit', entries: () => [cmd('copyRow'), cmd('bookmark'), cmd('markPacket'), cmd('nextMark'), cmd('prevMark'), cmd('timeRef'), SEP, cmd('focusFilter'), cmd('clearFilter'), SEP, cmd('gotoPacket'), cmd('palette')] },
   {
     id: 'view', label: 'menu.view',
     entries: () => [...TABS.map((tab) => cmd(`tab.${tab}`)), SEP, cmd('toggleLeft'), cmd('toggleRight'), cmd('toggleTimeline'), cmd('resetLayout'), SEP, cmd('columns'), cmd('coloring'), cmd('colorRows'), SEP, cmd('theme'), cmd('performance'), cmd('uiZoomIn'), cmd('uiZoomOut'), cmd('uiZoomReset')],
@@ -700,6 +704,8 @@ function packetMenu(row: PacketRow): MenuEntry[] {
   return [
     ...filters,
     ...(filters.length ? [SEP] : []),
+    { id: 'c.mark', label: 'cmd.markPacket', keys: 'M', icon: 'bookmark', run: () => markSelected() },
+    { id: 'c.timeRef', label: 'cmd.timeRef', keys: 'T', icon: 'timeline', run: () => setTimeReference() },
     { id: 'c.bookmark', label: 'cmd.bookmark', text: () => t(bookmarked ? 'bookmarks.remove' : 'bookmarks.add').replace('★ ', ''), keys: 'B', icon: 'bookmark', run: () => void toggleBookmark() },
     { id: 'c.copyNo', label: 'cmd.copyNumber', icon: 'copy', run: () => void copyText(String(row.n)) },
     { id: 'c.copyRow', label: 'cmd.copyRow', icon: 'copy', run: () => void copyText(packetSummary(row)) },
@@ -1189,6 +1195,23 @@ function anonymizeBody(choices: { removePayload: boolean; scrubDnsNames: boolean
   };
 }
 
+function markSelected(): void {
+  if (state.selectedPacket === null) return;
+  const on = list.toggleFlag(state.selectedPacket);
+  showMessage(t(on ? 'view.markOn' : 'view.markOff', { n: state.selectedPacket }));
+}
+
+function gotoMark(dir: 1 | -1): void {
+  const n = list.nextFlagged(state.selectedPacket, dir);
+  if (n === null) { showMessage(t('view.noMarks')); return; }
+  void selectPacket(n, 'timeline');
+}
+
+function setTimeReference(): void {
+  const set = list.setTimeRef(list.hasTimeRef() && state.selectedPacket === null ? null : state.selectedPacket);
+  showMessage(t(set ? 'view.timeRefOn' : 'view.timeRefOff'));
+}
+
 async function makeReport(): Promise<void> {
   try {
     showMessage(t('report.preparing'));
@@ -1323,6 +1346,10 @@ window.addEventListener('keydown', (e) => {
     case 'menu': menuBar.focus(); break;
     case 'save': openSave(); break;
     case 'bookmark': void toggleBookmark(); break;
+    case 'markPacket': markSelected(); break;
+    case 'nextMark': gotoMark(1); break;
+    case 'prevMark': gotoMark(-1); break;
+    case 'timeRef': setTimeReference(); break;
     case 'playPause': playback.toggle(); break;
     case 'stepBack': timeline.stepBack(); break;
     case 'stepForward': timeline.stepForward(); break;

@@ -48,3 +48,25 @@ describe('table export', () => {
     expect(sortRows([{ h: 'a10' }, { h: 'a2' }], 'h', false).map((r) => r.h)).toEqual(['a2', 'a10']);
   });
 });
+
+import { matchShortcut } from '../src/shortcuts';
+import { cellText } from '../src/columns';
+import type { PacketRow } from '../src/types';
+
+describe('marking and time reference', () => {
+  const key = (k: string, shift = false) => ({ key: k, ctrlKey: false, metaKey: false, shiftKey: shift, altKey: false });
+  it('maps M, N, Shift+N and T', () => {
+    expect(matchShortcut(key('m'), false)).toBe('markPacket');
+    expect(matchShortcut(key('n'), false)).toBe('nextMark');
+    expect(matchShortcut(key('N', true), false)).toBe('prevMark');
+    expect(matchShortcut(key('t'), false)).toBe('timeRef');
+    expect(matchShortcut(key('m'), true)).toBeNull();
+  });
+
+  it('counts the time column from the reference packet, negative before it', () => {
+    const row = { n: 2, t: 1000 } as PacketRow;
+    const ctx = { firstTime: 0, timeRef: 1500, app: () => null, field: () => undefined };
+    expect(cellText({ id: 'time' }, row, ctx)).toBe('-0.500000');
+    expect(cellText({ id: 'time' }, row, { ...ctx, timeRef: null })).toBe('1.000000');
+  });
+});

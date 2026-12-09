@@ -597,7 +597,11 @@
     "uiZoomReset": "Reset interface size",
     "toggleLeft": "Show / hide connections panel",
     "toggleRight": "Show / hide explanation panel",
-    "menu": "Focus the menu bar"
+    "menu": "Focus the menu bar",
+    "markPacket": "Mark packet",
+    "nextMark": "Next marked packet",
+    "prevMark": "Previous marked packet",
+    "timeRef": "Time reference"
   },
   "connections": {
     "title": "Connections",
@@ -834,7 +838,11 @@
     "quit": "Exit",
     "guide": "User guide (coming soon)",
     "later": "{name} (later stage)",
-    "report": "Create report (PDF)…"
+    "report": "Create report (PDF)…",
+    "markPacket": "Mark / unmark packet",
+    "nextMark": "Next marked packet",
+    "prevMark": "Previous marked packet",
+    "timeRef": "Set / clear time reference"
   },
   "palette": {
     "title": "Command palette",
@@ -915,7 +923,12 @@
     "layoutReset": "Panel layout reset.",
     "scale": "Interface size: {percent}%",
     "colorsOn": "Row colors on.",
-    "colorsOff": "Row colors off."
+    "colorsOff": "Row colors off.",
+    "markOn": "#{n} marked",
+    "markOff": "#{n} unmarked",
+    "noMarks": "No marked packets",
+    "timeRefOn": "Time column now counts from the selected packet",
+    "timeRefOff": "Time reference cleared"
   },
   "a11y": {
     "menubar": "Main menu",

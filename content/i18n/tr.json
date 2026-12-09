@@ -597,7 +597,11 @@
     "uiZoomReset": "Arayüz boyutunu sıfırla",
     "toggleLeft": "Bağlantılar panelini aç / kapat",
     "toggleRight": "Açıklama panelini aç / kapat",
-    "menu": "Menü çubuğuna git"
+    "menu": "Menü çubuğuna git",
+    "markPacket": "Paketi işaretle",
+    "nextMark": "Sonraki işaretli paket",
+    "prevMark": "Önceki işaretli paket",
+    "timeRef": "Zaman referansı"
   },
   "connections": {
     "title": "Bağlantılar",
@@ -834,7 +838,11 @@
     "quit": "Çık",
     "guide": "Kullanıcı kılavuzu (yakında)",
     "later": "{name} (sonraki aşamada)",
-    "report": "Rapor oluştur (PDF)…"
+    "report": "Rapor oluştur (PDF)…",
+    "markPacket": "Paketi işaretle / işareti kaldır",
+    "nextMark": "Sonraki işaretli paket",
+    "prevMark": "Önceki işaretli paket",
+    "timeRef": "Zaman referansı yap / kaldır"
   },
   "palette": {
     "title": "Komut paleti",
@@ -915,7 +923,12 @@
     "layoutReset": "Panel düzeni sıfırlandı.",
     "scale": "Arayüz boyutu: %{percent}",
     "colorsOn": "Satır renkleri açık.",
-    "colorsOff": "Satır renkleri kapalı."
+    "colorsOff": "Satır renkleri kapalı.",
+    "markOn": "#{n} işaretlendi",
+    "markOff": "#{n} işareti kaldırıldı",
+    "noMarks": "İşaretli paket yok",
+    "timeRefOn": "Zaman sütunu seçili paketten başlıyor",
+    "timeRefOff": "Zaman referansı kaldırıldı"
   },
   "a11y": {
     "menubar": "Ana menü",
