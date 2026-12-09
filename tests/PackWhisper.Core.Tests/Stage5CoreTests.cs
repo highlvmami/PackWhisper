@@ -35,7 +35,9 @@ public class Stage5CoreTests
     [Fact]
     public void Ring_buffer_respects_the_memory_limit_and_keeps_counting()
     {
-        var one = PacketStore.EstimateMemory(Packet(1, 1000));
+        var sample = Packet(1, 1000);
+        sample.DropFields(); // stored packets have no field trees
+        var one = PacketStore.EstimateMemory(sample);
         var store = new PacketStore(new RingBufferLimits(one * 4, 0));
         for (var n = 1; n <= 100; n++) store.Add(Packet(n, 1000));
 

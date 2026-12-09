@@ -40,8 +40,8 @@ public sealed record PacketRowDto(
 public sealed record PacketDetailDto(long N, double T, int CapturedLength, int OriginalLength, string LinkType,
     IReadOnlyList<ProtocolLayer> Layers, string BytesBase64)
 {
-    public static PacketDetailDto From(PacketInfo p) => new(p.Number, p.Timestamp.ToUnixTimeMilliseconds(),
-        p.Raw.CapturedLength, p.Raw.OriginalLength, p.Raw.LinkType.ToString(), p.Layers, Convert.ToBase64String(p.Raw.Data));
+    public static PacketDetailDto From(PacketInfo p, IReadOnlyList<ProtocolLayer>? layers = null) => new(p.Number, p.Timestamp.ToUnixTimeMilliseconds(),
+        p.Raw.CapturedLength, p.Raw.OriginalLength, p.Raw.LinkType.ToString(), layers ?? p.Layers, Convert.ToBase64String(p.Raw.Data));
 }
 
 /// <summary>SignalR "packets" message: rows of one session. <see cref="Skipped"/> rows were sampled away (H1).</summary>

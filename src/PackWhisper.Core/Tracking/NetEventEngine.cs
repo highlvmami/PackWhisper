@@ -742,6 +742,21 @@ public sealed class NetEventEngine
         return a.Port.CompareTo(b.Port);
     }
 
+    private readonly Dictionary<string, string[]> _chains = new();
+
+    /// <summary>One shared array per layer chain (eth, ipv4, tcp ...): a capture has only a handful of them.</summary>
+    private string[] SharedChain(IReadOnlyList<ProtocolLayer> layers)
+    {
+        var key = string.Join('/', layers.Select(l => l.ProtocolId));
+        if (!_chains.TryGetValue(key, out var chain))
+        {
+            chain = layers.Select(l => l.ProtocolId).ToArray();
+            if (_chains.Count < 500) _chains[key] = chain;
+        }
+
+        return chain;
+    }
+
     private void Emit(EventContext ctx, NetEvent e)
     {
         var f = ctx.Packet.Facts;
@@ -753,7 +768,7 @@ public sealed class NetEventEngine
             Process = ctx.Connection?.Process,
             Direction = _local.Direction(f.SourceAddress, f.DestinationAddress),
             PacketNumbers = e.PacketNumbers.Count > 0 ? e.PacketNumbers : [ctx.Packet.Number],
-            Layers = ctx.Packet.Layers.Select(l => l.ProtocolId).ToArray(),
+            Layers = SharedChain(ctx.Packet.Layers),
             Length = ctx.Packet.Raw.Data.Length,
             Sequence = ++_sequence,
         };

@@ -138,7 +138,7 @@ public static class ApiEndpoints
 
         api.MapGet("/packets/{number:long}", (SessionManager s, long number) =>
             s.Current?.Packets.Get(number) is { } packet
-                ? Results.Ok(PacketDetailDto.From(packet))
+                ? Results.Ok(PacketDetailDto.From(packet, s.Current!.Packets.LayersOf(packet)))
                 : Results.NotFound(new ApiError("errors.packet.notFound")));
 
         // ---- Settings (O4) & plugins (O1) ----

@@ -43,6 +43,24 @@ public class Stage5ServerTests(ServerFixture fixture) : IClassFixture<ServerFixt
     }
 
     [Fact]
+    public async Task Stored_packets_keep_small_but_detail_and_columns_still_show_every_field()
+    {
+        using var client = fixture.Client();
+        await OpenFixture(client);
+
+        var detail = await client.GetFromJsonAsync<JsonElement>("/api/packets/4");
+        var layers = detail.GetProperty("layers").EnumerateArray().ToArray();
+        Assert.All(layers.Where(l => l.GetProperty("protocolId").GetString() is "ipv4" or "tcp"), l =>
+        {
+            Assert.NotEmpty(l.GetProperty("fields").EnumerateArray());
+            Assert.NotEqual("", l.GetProperty("summary").GetString());
+        });
+
+        var fields = await client.GetFromJsonAsync<JsonElement>("/api/packets/fields?numbers=4&keys=ip.ttl");
+        Assert.True(fields.GetProperty("4").TryGetProperty("ip.ttl", out _));
+    }
+
+    [Fact]
     public async Task Anonymised_export_previews_and_hides_the_original_addresses()
     {
         using var client = fixture.Client();

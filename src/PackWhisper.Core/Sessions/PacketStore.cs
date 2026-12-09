@@ -85,8 +85,16 @@ public sealed class PacketStore
         finally { _lock.ExitWriteLock(); }
     }
 
+    /// <summary>Decodes a packet again with its full field tree; set by the session that owns the store.</summary>
+    public Func<PacketInfo, IReadOnlyList<ProtocolLayer>>? Redecode { get; set; }
+
+    /// <summary>The layers with their fields: re-decoded when the stored packet dropped them to save memory.</summary>
+    public IReadOnlyList<ProtocolLayer> LayersOf(PacketInfo packet) =>
+        packet.FieldsDropped && Redecode is { } redecode ? redecode(packet) : packet.Layers;
+
     public void Add(PacketInfo packet)
     {
+        packet.DropFields();
         var size = EstimateMemory(packet);
         _lock.EnterWriteLock();
         try
@@ -164,7 +172,7 @@ public sealed class PacketStore
     /// </summary>
     public static long EstimateMemory(PacketInfo packet)
     {
-        const int packetOverhead = 320;   // PacketInfo, RawPacket, PacketFacts, PacketAnalysis
+        const int packetOverhead = 700;   // PacketInfo, RawPacket, PacketFacts, PacketAnalysis and the event it produced (measured, see docs/PERFORMANCE.md)
         const int layerOverhead = 120;
         const int fieldOverhead = 112;    // record + key/value strings
         long size = packetOverhead + packet.Raw.Data.Length + 24;

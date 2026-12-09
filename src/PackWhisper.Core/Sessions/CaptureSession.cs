@@ -32,7 +32,7 @@ public sealed class CaptureSession : IAsyncDisposable
         Source = source;
         _pipeline = pipeline;
         Tracker = tracking?.Invoke(Id);
-        Packets = new PacketStore(limits);
+        Packets = new PacketStore(limits) { Redecode = p => _pipeline.Decode(p.Raw, p.Number).Layers };
     }
 
     /// <summary>Info of the <c>.pwsession</c> this session was opened from (G4); null otherwise. Typed by the Capture layer.</summary>

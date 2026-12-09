@@ -28,9 +28,10 @@ public static class WorkspaceEndpoints
             {
                 if (!long.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var n) || session.Packets.Get(n) is not { } packet) continue;
                 var values = new Dictionary<string, string>();
+                var layers = session.Packets.LayersOf(packet);
                 foreach (var key in wanted)
                 {
-                    if (FieldValue(packet, key) is { } value) values[key] = value;
+                    if (FieldValue(layers, key) is { } value) values[key] = value;
                 }
 
                 result[n.ToString(CultureInfo.InvariantCulture)] = values;
@@ -97,9 +98,9 @@ public static class WorkspaceEndpoints
     }
 
     /// <summary>Value of the first field with this key (depth-first through the layers), e.g. <c>ip.ttl</c>.</summary>
-    public static string? FieldValue(PacketInfo packet, string key)
+    public static string? FieldValue(IReadOnlyList<ProtocolLayer> layers, string key)
     {
-        foreach (var layer in packet.Layers)
+        foreach (var layer in layers)
         {
             if (Find(layer.Fields, key) is { } value) return value;
         }
