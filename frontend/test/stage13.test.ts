@@ -121,3 +121,18 @@ describe('capture filter preview', () => {
     expect(compileBpfPreview('port')).toBeNull();
   });
 });
+
+import { routeMapSvg, routePoints } from '../src/views/routeMap';
+
+describe('traceroute route map', () => {
+  it('starts at the home country and skips repeats', () => {
+    const points = routePoints(['TR', 'DE', 'DE', 'US'], 'TR');
+    expect(points.map((p) => p.code)).toEqual(['TR', 'DE', 'US']);
+  });
+
+  it('draws one leg per hop change and nothing for unknown countries', () => {
+    const svg = routeMapSvg(['DE', 'US'], 'tr-TR');
+    expect(svg.match(/class="rm-leg"/g)?.length).toBe(2);
+    expect(routeMapSvg(['ZZ'], 'xx')).toBe('');
+  });
+});

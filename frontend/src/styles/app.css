@@ -603,3 +603,12 @@ abbr.term { text-decoration: underline dotted var(--accent); text-underline-offs
 .pl-row.flagged { background-color: color-mix(in srgb, #a78bfa 28%, transparent); outline: 1px solid color-mix(in srgb, #a78bfa 70%, transparent); outline-offset: -1px; }
 .pl-row.time-ref { box-shadow: inset 0 -2px 0 #22d3ee; }
 .capture-filter .cf-preview { font-size: 12px; align-self: center; white-space: nowrap; }
+
+.route-map-box { margin: 8px 0; }
+.route-map { width: 100%; max-width: 640px; height: auto; border: 1px solid var(--border); border-radius: 8px; }
+.route-map .rm-sea { fill: var(--bg); }
+.route-map .rm-land path { fill: var(--border); fill-opacity: 0.55; stroke: var(--bg); stroke-width: 0.4; }
+.route-map .rm-leg { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; opacity: 0.85; }
+.route-map .rm-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.route-map .rm-dot.rm-home { fill: var(--c-ack, #22c55e); }
+.route-map .rm-num { font: 700 10px system-ui, sans-serif; fill: var(--bg); }

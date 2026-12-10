@@ -1,5 +1,6 @@
 // Stage 11 — network tools (J1-J6): ping, traceroute, DNS resolver, local network, subnet calculator, IP info.
 // Every tool runs only when the user presses its button; nothing happens in the background.
+import { routeMapSvg } from './routeMap';
 import { api, ApiError } from '../api';
 import { escapeHtml } from '../format';
 import { t } from '../i18n';
@@ -167,6 +168,7 @@ export class ToolsView {
     return `<h3>${escapeHtml(t('tools.trace.result', { target: r.target, address: r.address }))}</h3>
       <table class="lab-table"><thead><tr><th>#</th><th>${escapeHtml(t('tools.trace.host'))}</th><th>${escapeHtml(t('tools.trace.country'))}</th><th>RTT</th></tr></thead><tbody>${r.hops.map((h) =>
         `<tr><td>${h.hop}</td><td>${h.silent ? '* * *' : escapeHtml(h.name ? `${h.name} (${h.address})` : (h.address ?? ''))}</td><td>${escapeHtml(h.country ?? '')}</td><td>${h.rtts.map((x) => (x == null ? '*' : `${x} ms`)).join('  ')}</td></tr>`).join('')}</tbody></table>
+      ${path.length > 0 ? `<div class="route-map-box">${routeMapSvg(path)}</div>` : ''}
       ${path.length > 1 ? `<p class="tool-route">${escapeHtml(t('tools.trace.route'))}: ${path.map(escapeHtml).join(' → ')}</p>` : ''}
       <p class="muted lab-note">${escapeHtml(r.reached ? t('tools.trace.reached') : t('tools.trace.notReached'))}</p>`;
   }
