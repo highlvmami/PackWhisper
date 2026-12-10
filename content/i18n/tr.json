@@ -601,7 +601,8 @@
     "markPacket": "Paketi işaretle",
     "nextMark": "Sonraki işaretli paket",
     "prevMark": "Önceki işaretli paket",
-    "timeRef": "Zaman referansı"
+    "timeRef": "Zaman referansı",
+    "diff": "Paket karşılaştır"
   },
   "connections": {
     "title": "Bağlantılar",
@@ -845,7 +846,8 @@
     "nextMark": "Sonraki işaretli paket",
     "prevMark": "Önceki işaretli paket",
     "timeRef": "Zaman referansı yap / kaldır",
-    "alerts": "Yakalama alarmları…"
+    "alerts": "Yakalama alarmları…",
+    "diff": "Paketi karşılaştır (iki seçim)"
   },
   "palette": {
     "title": "Komut paleti",
@@ -2017,5 +2019,13 @@
       "rdp": "Uzak masaüstü",
       "problems": "Sorunlu paketler"
     }
+  },
+  "diff": {
+    "title": "Paket karşılaştırma: #{a} ve #{b}",
+    "summary": "{fields} alan farklı, {bytes} bayt farklı. Uzunluklar: {lengthA} ve {lengthB} bayt.",
+    "showSame": "Aynı olan alanları da göster",
+    "field": "Alan",
+    "identical": "Fark yok.",
+    "baseSet": "#{n} karşılaştırma için seçildi, şimdi başka bir paket seçip D tuşuna bas"
   }
 }

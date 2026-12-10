@@ -12,6 +12,7 @@ import { BookmarkSet, toRanges } from './bookmarks';
 import { BookmarkPanel } from './views/bookmarkPanel';
 import { CaptureFilterBox } from './views/captureFilter';
 import { printReport } from './report';
+import { openDiffDialog } from './views/diffDialog';
 import { AlertEngine, type AlertHit } from './alerts';
 import { openAlertsDialog } from './views/alertsDialog';
 import { openSaveDialog, type ExportScope } from './views/saveDialog';
@@ -424,6 +425,7 @@ function registerCommands(): void {
     { id: 'save', label: 'cmd.save', keys: 'Ctrl+S', icon: 'save', run: () => openSave(), enabled: () => !ui.save.disabled, keywords: 'export dışa aktar pcapng oturum' },
     { id: 'settings', label: 'cmd.settings', icon: 'settings', run: () => ui.settings.click(), keywords: 'ayarlar preferences' },
     { id: 'alerts', label: 'cmd.alerts', icon: 'info', run: () => openAlertsDialog(ui.tools, state.settings?.alertRules ?? [], alertHistory, (n) => void selectPacket(n, 'timeline'), (r) => { void persist({ alertRules: r }); alerts.setRules(r); }), keywords: 'alarm uyarı bildirim alert' },
+    { id: 'diff', label: 'cmd.diff', keys: 'D', icon: 'copy', run: () => void compareWithBase(), enabled: () => state.selectedPacket !== null, keywords: 'karşılaştır compare diff fark' },
     { id: 'markPacket', label: 'cmd.markPacket', keys: 'M', icon: 'bookmark', run: () => markSelected(), enabled: () => state.selectedPacket !== null, keywords: 'işaretle mark renk boya' },
     { id: 'nextMark', label: 'cmd.nextMark', keys: 'N', run: () => gotoMark(1), enabled: () => list.flaggedCount() > 0 },
     { id: 'prevMark', label: 'cmd.prevMark', keys: 'Shift+N', run: () => gotoMark(-1), enabled: () => list.flaggedCount() > 0 },
@@ -616,7 +618,7 @@ const menuBar = new MenuBar(ui.menubar, [
     id: 'file', label: 'menu.file',
     entries: () => [cmd('open'), recentSubmenuEntries(), cmd('save'), cmd('report'), cmd('exportPng'), cmd('exportSvg'), cmd('exportGif'), SEP, cmd('settings')].flat(),
   },
-  { id: 'edit', label: 'menu.edit', entries: () => [cmd('copyRow'), cmd('bookmark'), cmd('markPacket'), cmd('nextMark'), cmd('prevMark'), cmd('timeRef'), SEP, cmd('alerts'), cmd('focusFilter'), cmd('clearFilter'), SEP, cmd('gotoPacket'), cmd('palette')] },
+  { id: 'edit', label: 'menu.edit', entries: () => [cmd('copyRow'), cmd('bookmark'), cmd('markPacket'), cmd('nextMark'), cmd('prevMark'), cmd('timeRef'), cmd('diff'), SEP, cmd('alerts'), cmd('focusFilter'), cmd('clearFilter'), SEP, cmd('gotoPacket'), cmd('palette')] },
   {
     id: 'view', label: 'menu.view',
     entries: () => [...TABS.map((tab) => cmd(`tab.${tab}`)), SEP, cmd('toggleLeft'), cmd('toggleRight'), cmd('toggleTimeline'), cmd('resetLayout'), SEP, cmd('columns'), cmd('coloring'), cmd('colorRows'), SEP, cmd('theme'), cmd('performance'), cmd('uiZoomIn'), cmd('uiZoomOut'), cmd('uiZoomReset')],
@@ -709,6 +711,7 @@ function packetMenu(row: PacketRow): MenuEntry[] {
   return [
     ...filters,
     ...(filters.length ? [SEP] : []),
+    { id: 'c.diff', label: 'cmd.diff', keys: 'D', icon: 'copy', run: () => void compareWithBase() },
     { id: 'c.mark', label: 'cmd.markPacket', keys: 'M', icon: 'bookmark', run: () => markSelected() },
     { id: 'c.timeRef', label: 'cmd.timeRef', keys: 'T', icon: 'timeline', run: () => setTimeReference() },
     { id: 'c.bookmark', label: 'cmd.bookmark', text: () => t(bookmarked ? 'bookmarks.remove' : 'bookmarks.add').replace('★ ', ''), keys: 'B', icon: 'bookmark', run: () => void toggleBookmark() },
@@ -1214,6 +1217,27 @@ function checkAlerts(rows: readonly PacketRow[]): void {
   }
 }
 
+let diffBase: number | null = null;
+
+/** First call remembers the selected packet; the next call (on another packet) compares the two. */
+async function compareWithBase(): Promise<void> {
+  const n = state.selectedPacket;
+  if (n === null) return;
+  if (diffBase === null || diffBase === n) {
+    diffBase = n;
+    showMessage(t('diff.baseSet', { n }));
+    return;
+  }
+
+  try {
+    const [a, b] = await Promise.all([api.packet(diffBase), api.packet(n)]);
+    openDiffDialog(ui.dialog, a, b);
+    diffBase = null;
+  } catch (error) {
+    showError(error);
+  }
+}
+
 function markSelected(): void {
   if (state.selectedPacket === null) return;
   const on = list.toggleFlag(state.selectedPacket);
@@ -1366,6 +1390,7 @@ window.addEventListener('keydown', (e) => {
     case 'save': openSave(); break;
     case 'bookmark': void toggleBookmark(); break;
     case 'markPacket': markSelected(); break;
+    case 'diff': void compareWithBase(); break;
     case 'nextMark': gotoMark(1); break;
     case 'prevMark': gotoMark(-1); break;
     case 'timeRef': setTimeReference(); break;

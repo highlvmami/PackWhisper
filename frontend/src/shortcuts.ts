@@ -4,7 +4,7 @@ export type ShortcutAction =
   | 'captureToggle' | 'openFile' | 'playPause' | 'stepBack' | 'stepForward' | 'goLive'
   | 'focusFilter' | 'clearFilter' | 'tab1' | 'tab2' | 'tab3' | 'tab4' | 'tab5' | 'tab6' | 'tab7'
   | 'palette' | 'uiZoomIn' | 'uiZoomOut' | 'uiZoomReset' | 'toggleLeft' | 'toggleRight' | 'menu'
-  | 'toggleTheme' | 'help' | 'zoomIn' | 'zoomOut' | 'bookmark' | 'save' | 'markPacket' | 'nextMark' | 'prevMark' | 'timeRef';
+  | 'toggleTheme' | 'help' | 'zoomIn' | 'zoomOut' | 'bookmark' | 'save' | 'markPacket' | 'nextMark' | 'prevMark' | 'timeRef' | 'diff';
 
 export interface Shortcut {
   action: ShortcutAction;
@@ -26,6 +26,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { action: 'prevMark', keys: 'Shift+N', shift: true, key: 'n' },
   { action: 'nextMark', keys: 'N', key: 'n' },
   { action: 'timeRef', keys: 'T', key: 't' },
+  { action: 'diff', keys: 'D', key: 'd' },
   { action: 'playPause', keys: 'Space', key: ' ' },
   { action: 'stepBack', keys: '←', key: 'arrowleft' },
   { action: 'stepForward', keys: '→', key: 'arrowright' },

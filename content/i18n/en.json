@@ -601,7 +601,8 @@
     "markPacket": "Mark packet",
     "nextMark": "Next marked packet",
     "prevMark": "Previous marked packet",
-    "timeRef": "Time reference"
+    "timeRef": "Time reference",
+    "diff": "Compare packets"
   },
   "connections": {
     "title": "Connections",
@@ -845,7 +846,8 @@
     "nextMark": "Next marked packet",
     "prevMark": "Previous marked packet",
     "timeRef": "Set / clear time reference",
-    "alerts": "Capture alerts…"
+    "alerts": "Capture alerts…",
+    "diff": "Compare packets (two picks)"
   },
   "palette": {
     "title": "Command palette",
@@ -2017,5 +2019,13 @@
       "rdp": "Remote desktop",
       "problems": "Problem packets"
     }
+  },
+  "diff": {
+    "title": "Packet comparison: #{a} and #{b}",
+    "summary": "{fields} fields differ, {bytes} bytes differ. Lengths: {lengthA} and {lengthB} bytes.",
+    "showSame": "Also show equal fields",
+    "field": "Field",
+    "identical": "No differences.",
+    "baseSet": "#{n} picked for comparison; select another packet and press D"
   }
 }

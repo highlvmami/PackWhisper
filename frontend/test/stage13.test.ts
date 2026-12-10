@@ -136,3 +136,22 @@ describe('traceroute route map', () => {
     expect(routeMapSvg(['ZZ'], 'xx')).toBe('');
   });
 });
+
+import { diffPackets } from '../src/packetDiff';
+import type { PacketDetail } from '../src/types';
+
+describe('packet diff', () => {
+  const packet = (n: number, ttl: string, bytes: number[]): PacketDetail => ({
+    n, t: 0, capturedLength: bytes.length, originalLength: bytes.length, linkType: 'Ethernet', bytesBase64: btoa(String.fromCharCode(...bytes)),
+    layers: [{ protocolId: 'ipv4', displayName: 'IPv4', offset: 0, headerLength: 20, totalLength: 20, summary: '', fields: [
+      { key: 'ip.ttl', value: ttl, offset: 0, length: 1 }, { key: 'ip.proto', value: '6', offset: 1, length: 1 }] }],
+  });
+
+  it('lists only the fields that differ and counts differing bytes', () => {
+    const d = diffPackets(packet(1, '64', [1, 2, 3, 4]), packet(2, '128', [1, 9, 3, 4, 5]));
+    expect(d.differing).toBe(1);
+    expect(d.rows.find((r) => r.key === 'ip.ttl')).toMatchObject({ a: '64', b: '128', same: false });
+    expect(d.bytesDiffering).toBe(1);
+    expect([d.lengthA, d.lengthB]).toEqual([4, 5]);
+  });
+});
