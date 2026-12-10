@@ -194,6 +194,11 @@ export class PacketList {
     return found;
   }
 
+  /** Every row the list holds, whatever the display filter says. */
+  allRows(): readonly PacketRow[] {
+    return this.rows;
+  }
+
   /** Rows passing the display filter (all rows when there is none). */
   visibleRows(): readonly PacketRow[] {
     return this.view;

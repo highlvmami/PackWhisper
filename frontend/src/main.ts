@@ -263,6 +263,7 @@ let perfReduced = false;
 let perfAuto = false;
 const bookmarks = new BookmarkSet();
 const captureFilter = new CaptureFilterBox($('[data-capture-filter]'), ui.smallDialog, (text) => showMessage(text, 'error'));
+captureFilter.rows = () => list.allRows();
 const bookmarkPanel = new BookmarkPanel($('[data-bookmarks]'), bookmarks, {
   jump: (b) => {
     if (b.kind === 'packet') { showTab('packets'); void selectPacket(Number(b.target), 'timeline'); }

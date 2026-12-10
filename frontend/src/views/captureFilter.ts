@@ -4,7 +4,9 @@
 import { api } from '../api';
 import { t } from '../i18n';
 import { escapeHtml } from '../format';
-import type { AppSocketsInfo, CaptureFilterPreset } from '../types';
+import { previewCaptureFilter } from '../bpfPreview';
+import { formatNumber } from '../format';
+import type { AppSocketsInfo, CaptureFilterPreset, PacketRow } from '../types';
 
 const APP_OPTION = '__app__';
 
@@ -15,10 +17,14 @@ export class CaptureFilterBox {
   private checkTimer: number | undefined;
   private readonly input: HTMLInputElement;
   private readonly select: HTMLSelectElement;
+  private readonly preview: HTMLElement;
+  /** Packets already in memory, used for the preview. */
+  rows: () => readonly PacketRow[] = () => [];
 
   constructor(host: HTMLElement, private readonly dialog: HTMLDialogElement, private readonly onError: (text: string) => void) {
     host.classList.add('capture-filter');
-    host.innerHTML = `<input data-cf spellcheck="false" autocomplete="off" /><select data-cf-presets></select>`;
+    host.innerHTML = `<input data-cf spellcheck="false" autocomplete="off" /><select data-cf-presets></select><span class="cf-preview muted" data-cf-preview aria-live="polite"></span>`;
+    this.preview = host.querySelector('[data-cf-preview]')!;
     this.input = host.querySelector('[data-cf]')!;
     this.select = host.querySelector('[data-cf-presets]')!;
     this.input.addEventListener('input', () => {
@@ -84,7 +90,19 @@ export class CaptureFilterBox {
     this.valid = valid;
     this.input.classList.toggle('invalid', valid === false);
     this.input.classList.toggle('active', valid !== false && !!this.value);
+    this.showPreview(valid);
     this.input.title = valid === false ? `${t('captureFilter.invalid', { detail: error ?? '' })}\n${t('captureFilter.help')}` : t('captureFilter.help');
+  }
+
+  /** Says how many packets in memory the filter would have kept ("what if" before the next capture). */
+  private showPreview(valid: boolean | null): void {
+    const value = this.value;
+    const rows = this.rows();
+    if (!value || valid === false || rows.length === 0) { this.preview.textContent = ''; return; }
+    const result = previewCaptureFilter(value, rows);
+    this.preview.textContent = result
+      ? t('captureFilter.preview', { matched: formatNumber(result.matched), total: formatNumber(result.total), percent: formatNumber(result.total ? result.matched * 100 / result.total : 0, 1) })
+      : t('captureFilter.noPreview');
   }
 
   /** "Sadece bu uygulama": list apps with open sockets, build a BPF from their ports. */

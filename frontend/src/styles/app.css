@@ -602,3 +602,4 @@ abbr.term { text-decoration: underline dotted var(--accent); text-underline-offs
 
 .pl-row.flagged { background-color: color-mix(in srgb, #a78bfa 28%, transparent); outline: 1px solid color-mix(in srgb, #a78bfa 70%, transparent); outline-offset: -1px; }
 .pl-row.time-ref { box-shadow: inset 0 -2px 0 #22d3ee; }
+.capture-filter .cf-preview { font-size: 12px; align-self: center; white-space: nowrap; }

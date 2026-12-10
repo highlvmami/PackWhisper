@@ -718,7 +718,9 @@
     "appTitle": "Only this application",
     "appHelp": "The filter is built from the ports the application uses right now. A connection it opens later uses a new port and is not captured; pick the filter again in that case.",
     "appNone": "No application with open connections was found.",
-    "appPorts": "{tcp} TCP · {udp} UDP ports"
+    "appPorts": "{tcp} TCP · {udp} UDP ports",
+    "preview": "{matched} of the {total} packets in memory would pass ({percent} %)",
+    "noPreview": "No preview for this expression"
   },
   "bookmarks": {
     "title": "Bookmarks",

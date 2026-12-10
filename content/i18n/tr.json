@@ -718,7 +718,9 @@
     "appTitle": "Sadece bu uygulama",
     "appHelp": "Uygulamanın şu an kullandığı portlardan bir filtre yazılır. Uygulama sonradan yeni bir bağlantı açarsa o bağlantı yeni bir port kullanır ve yakalanmaz; o durumda filtreyi yeniden seç.",
     "appNone": "Açık bağlantısı olan uygulama bulunamadı.",
-    "appPorts": "{tcp} TCP · {udp} UDP port"
+    "appPorts": "{tcp} TCP · {udp} UDP port",
+    "preview": "Bellekteki {total} paketten {matched} tanesi geçerdi (%{percent})",
+    "noPreview": "Bu ifade için önizleme yok"
   },
   "bookmarks": {
     "title": "Yer işaretleri",

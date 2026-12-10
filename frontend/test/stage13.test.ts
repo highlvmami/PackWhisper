@@ -91,3 +91,33 @@ describe('capture alerts', () => {
     expect(engine.active).toBe(0);
   });
 });
+
+import { compileBpfPreview, previewCaptureFilter } from '../src/bpfPreview';
+
+describe('capture filter preview', () => {
+  const r = (n: number, proto: string, src: string, dst: string, srcPort?: number, dstPort?: number, flags: string[] | null = null) =>
+    ({ n, t: n, proto, src, dst, srcPort, dstPort, flags, len: 100, info: '', notes: null } as unknown as PacketRow);
+  const rows = [
+    r(1, 'TCP', '10.0.0.5', '93.184.216.34', 50000, 443, ['ACK']),
+    r(2, 'DNS', '10.0.0.5', '8.8.8.8', 40000, 53),
+    r(3, 'TCP', '10.0.0.6', '10.0.0.5', 22, 50001, ['ACK']),
+    r(4, 'ARP', '10.0.0.6', '10.0.0.1'),
+  ];
+  const count = (e: string) => previewCaptureFilter(e, rows)?.matched;
+
+  it('counts the packets a filter would have kept', () => {
+    expect(count('port 53')).toBe(1);
+    expect(count('tcp port 443 or tcp port 22')).toBe(2);
+    expect(count('not (tcp port 443)')).toBe(3);
+    expect(count('src host 10.0.0.6')).toBe(2);
+    expect(count('net 10.0.0.0/24 and tcp')).toBe(2);
+    expect(count('arp || udp')).toBe(2);
+    expect(count('dst port 22')).toBe(0);
+  });
+
+  it('gives no preview for syntax it does not know', () => {
+    expect(compileBpfPreview('host example.com')).toBeNull();
+    expect(compileBpfPreview('ether proto 0x0806')).toBeNull();
+    expect(compileBpfPreview('port')).toBeNull();
+  });
+});
