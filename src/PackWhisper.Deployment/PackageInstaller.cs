@@ -72,6 +72,9 @@ public sealed class PackageInstaller
                 _log?.Invoke($"Installed component {component.Id} {component.Version} ({files.Count} files)");
             }
 
+            // A self-contained app without its runtime files cannot start. Better to undo the update than to ship that.
+            VerifyRuntimePresent();
+
             var next = state with
             {
                 AppVersion = newAppVersion,
@@ -88,6 +91,23 @@ public sealed class PackageInstaller
             _log?.Invoke($"Install failed, rolling back: {ex.Message}");
             transaction.Rollback();
             throw;
+        }
+    }
+
+    /// <summary>
+    /// When the install is self-contained (its runtimeconfig lists includedFrameworks) the host needs hostpolicy.dll and
+    /// coreclr.dll next to the exe. An update that lost them (for example a component that moved out of core) is rolled back.
+    /// </summary>
+    internal void VerifyRuntimePresent()
+    {
+        var config = Path.Combine(_root, "PackWhisper.runtimeconfig.json");
+        if (!File.Exists(config) || !File.ReadAllText(config).Contains("includedFrameworks", StringComparison.Ordinal)) return;
+        foreach (var required in new[] { "hostpolicy.dll", "coreclr.dll", "System.Private.CoreLib.dll" })
+        {
+            if (!File.Exists(Path.Combine(_root, required)))
+            {
+                throw new InvalidDataException($"The update would leave the install without {required}; it was undone.");
+            }
         }
     }
 

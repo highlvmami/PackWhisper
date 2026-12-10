@@ -103,3 +103,7 @@ sil" işaretlenirse `%LocalAppData%\PackWhisper` klasörünü de siler. Npcap'e 
 ## Runtime component
 
 The `runtime` component holds the .NET and WPF libraries (System.*, Microsoft.*, Presentation*, native runtime files). It is split from `core` so an update downloads only the few megabytes of PackWhisper's own files while the runtime keeps its version. The release script keeps a component's version when its content hash is unchanged. Installs made before the split get the runtime component on their next update because it is required.
+
+## Skipping versions and moved files
+
+An installed updater plans from its own rules, so a user who jumps over a release that moved files between components (v0.10.0 to v0.12.0 moved the .NET runtime out of core) can end up without the moved files. Since v0.12.1 the installer checks, before committing an update, that a self-contained install still has hostpolicy.dll, coreclr.dll and System.Private.CoreLib.dll, and rolls the update back when they are missing. Running the current Setup.exe over such a broken install repairs it, because Setup installs every required component.

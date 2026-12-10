@@ -142,4 +142,24 @@ public class PackageInstallerTests
         Assert.True(PendingUpdate.TryTake(dir)!.Succeeded);
         Assert.Null(PendingUpdate.TryTake(dir));
     }
+
+    private const string SelfContained = "{\"runtimeOptions\":{\"includedFrameworks\":[{\"name\":\"Microsoft.NETCore.App\",\"version\":\"8.0.0\"}]}}";
+
+    [Fact]
+    public void An_update_that_loses_the_runtime_files_is_rolled_back()
+    {
+        var work = TestData.TempDir();
+        var root = Path.Combine(work, "app");
+        var installer = new PackageInstaller(root);
+        var v1 = installer.Apply(null, [new StagedComponent("core", "1.0.0", TestData.Zip(work, "v1.zip",
+            ("PackWhisper.exe", "1"), ("PackWhisper.runtimeconfig.json", SelfContained), ("hostpolicy.dll", "h"), ("coreclr.dll", "c"), ("System.Private.CoreLib.dll", "l")))],
+            "1.0.0", InstallKind.Installer, false);
+
+        // The next core no longer carries the runtime files and no runtime component comes along.
+        var broken = TestData.Zip(work, "v2.zip", ("PackWhisper.exe", "2"), ("PackWhisper.runtimeconfig.json", SelfContained));
+        Assert.Throws<InvalidDataException>(() => installer.Apply(v1, [new StagedComponent("core", "2.0.0", broken)], "2.0.0", InstallKind.Installer, false));
+
+        Assert.Equal("1", File.ReadAllText(Path.Combine(root, "PackWhisper.exe")));
+        Assert.True(File.Exists(Path.Combine(root, "coreclr.dll")));
+    }
 }
