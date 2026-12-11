@@ -622,3 +622,16 @@ abbr.term { text-decoration: underline dotted var(--accent); text-underline-offs
 .profile-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .profile-list li { display: flex; justify-content: space-between; gap: 12px; align-items: center; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
 .profile-list p { margin: 2px 0 0; font-size: 12px; }
+
+/* High contrast: black and white with strong colours; every border and focus ring is clearly visible. */
+:root[data-theme="contrast"] {
+  --bg: #000000; --panel: #000000; --panel-2: #141414; --border: #ffffff; --text: #ffffff; --muted: #d9d9d9;
+  --accent: #5cd6ff; --warn: #ffd400; --error: #ff6b6b;
+  --c-handshake: #7aa7ff; --c-data: #bdbdbd; --c-ack: #4dff88; --c-retrans: #ffa040; --c-rst: #ff6b6b; --c-fin: #d29bff; --c-dns: #ffe14d; --c-tls: #4dfff0;
+  color-scheme: dark;
+}
+:root[data-theme="contrast"] button, :root[data-theme="contrast"] select, :root[data-theme="contrast"] input { border-width: 2px; }
+:root[data-theme="contrast"] .pl-row.selected, :root[data-theme="contrast"] .cl-item.selected { outline: 3px solid #ffd400; outline-offset: -3px; }
+:root[data-theme="contrast"] a, :root[data-theme="contrast"] .link { text-decoration: underline; }
+:root[data-theme="contrast"] .muted { color: #d9d9d9; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

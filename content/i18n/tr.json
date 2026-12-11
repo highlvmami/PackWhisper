@@ -122,7 +122,8 @@
     "themes": {
       "dark": "Koyu",
       "light": "Açık",
-      "system": "Sistemi takip et"
+      "system": "Sistemi takip et",
+      "contrast": "Yüksek karşıtlık"
     },
     "openInBrowser": "Arayüzü uygulama penceresi yerine tarayıcıda aç (yeniden başlatınca)",
     "autoUpdate": "Açılışta güncellemeleri kontrol et",

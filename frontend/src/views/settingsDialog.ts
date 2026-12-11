@@ -27,7 +27,7 @@ export async function openSettingsDialog(
       </label>
       <label>${escapeHtml(t('settings.theme'))}
         <select name="theme">
-          ${(['dark', 'light', 'system'] as const).map((m) => `<option value="${m}">${escapeHtml(t(`settings.themes.${m}`))}</option>`).join('')}
+          ${(['dark', 'light', 'system', 'contrast'] as const).map((m) => `<option value="${m}">${escapeHtml(t(`settings.themes.${m}`))}</option>`).join('')}
         </select>
       </label>
       <label>${escapeHtml(t('perf.mode'))}

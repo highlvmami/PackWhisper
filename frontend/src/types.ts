@@ -226,7 +226,7 @@ export interface CaptureInterface {
   bytesSent: number | null;
 }
 
-export type ThemeMode = 'dark' | 'light' | 'system';
+export type ThemeMode = 'dark' | 'light' | 'system' | 'contrast';
 
 export interface AppSettings {
   language: string;

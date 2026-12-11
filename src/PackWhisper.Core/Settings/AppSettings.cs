@@ -1,6 +1,6 @@
 namespace PackWhisper.Core.Settings;
 
-public enum ThemeMode { Dark, Light, System }
+public enum ThemeMode { Dark, Light, System, Contrast }
 
 public enum UpdateChannel { Stable, Beta }
 

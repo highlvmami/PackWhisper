@@ -925,8 +925,9 @@ function showError(error: unknown): void {
 }
 
 function applyTheme(settings: AppSettings): void {
+  const wantsContrast = settings.theme === 'contrast' || (settings.theme === 'system' && window.matchMedia('(prefers-contrast: more)').matches);
   const dark = settings.theme === 'system' ? window.matchMedia('(prefers-color-scheme: dark)').matches : settings.theme === 'dark';
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = wantsContrast ? 'contrast' : dark ? 'dark' : 'light';
   timeline.redraw();
   charts.refresh();
   void worldMap.refresh();
@@ -1429,7 +1430,7 @@ window.addEventListener('keydown', (e) => {
 /** G3: dark → light → follow the system → dark. Saved like every other setting. */
 async function toggleTheme(): Promise<void> {
   if (!state.settings) return;
-  const order = ['dark', 'light', 'system'] as const;
+  const order = ['dark', 'light', 'contrast', 'system'] as const;
   const next = order[(order.indexOf(state.settings.theme) + 1) % order.length];
   try {
     onSettingsChanged(await api.saveSettings({ ...state.settings, theme: next }));

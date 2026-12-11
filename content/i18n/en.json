@@ -122,7 +122,8 @@
     "themes": {
       "dark": "Dark",
       "light": "Light",
-      "system": "Follow system"
+      "system": "Follow system",
+      "contrast": "High contrast"
     },
     "openInBrowser": "Open the UI in the browser instead of the app window (after restart)",
     "autoUpdate": "Check for updates on start",
