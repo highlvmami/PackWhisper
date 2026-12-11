@@ -27,8 +27,8 @@ her alanın ne işe yaradığını da sade bir Türkçeyle görürsün. Paket i�
 telemetri yoktur, her şey kendi bilgisayarında kalır.
 
 > [!NOTE]
-> Proje 14 aşamada geliştiriliyor, şu an 12. aşama tamamlandı.
-> Sıradaki aşama, sınıf ve paylaşım (hoca modu, anonimleştirme, PDF rapor). Ayrıntılar [yol haritasında](#yol-haritası).
+> Proje 14 aşamada geliştiriliyor, şu an 13. aşama tamamlandı.
+> Sıradaki aşama, komut satırı, eklentiler ve son cilalar. Ayrıntılar [yol haritasında](#yol-haritası).
 
 ## Özellikler
 
@@ -142,8 +142,8 @@ dotnet run --project src/PackWhisper.Desktop
 **Testler:**
 
 ```powershell
-dotnet test                   # 406 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
-cd frontend; npm test         # 116 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
+dotnet test                   # 420 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
+cd frontend; npm test         # 134 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
 ```
 
 Test dosyaları (`tests/fixtures`) belgeleme için ayrılmış adres aralıklarını kullanır ve betikle üretilir (`python scripts/fixtures/make_fixtures.py`); kişisel veri içermez.
@@ -205,8 +205,8 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma:
 | 10 | Laboratuvar II | K1–K6 | Tamam |
 | 11 | Ağ araçları | J1–J6 | Tamam |
 | 12 | Öğrenme | E2–E5 | Tamam |
-| 13 | Sınıf ve paylaşım | M1–M4 | Sırada |
-| 14 | CLI, eklentiler ve cila | O2, O1, O4, I1, I2, P4, P18–P22 | |
+| 13 | Paylaşım ve ek özellikler | M3, M4 ve ek maddeler | Tamam |
+| 14 | CLI, eklentiler ve cila | O2, O1, O4, I1, I2, P4, P18–P22 | Sırada |
 
 <details>
 <summary><b>P grubu: profesyonel cila</b></summary>
