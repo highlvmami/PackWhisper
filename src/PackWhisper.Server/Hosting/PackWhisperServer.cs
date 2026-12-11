@@ -103,6 +103,7 @@ public sealed class PackWhisperServer : IAsyncDisposable
         builder.Services.AddSingleton<Api.ToolsService>();
         builder.Services.AddSingleton<Api.LearningService>();
         builder.Services.AddSingleton<Api.TrackerService>();
+        builder.Services.AddSingleton<Api.HealthHistory>();
         builder.Services.AddSingleton(sp => options.UpdateServiceFactory?.Invoke(sp) ?? ActivatorUtilities.CreateInstance<Updates.UpdateService>(sp));
         builder.Services.AddHostedService<PacketBroadcaster>();
 
@@ -137,6 +138,7 @@ public sealed class PackWhisperServer : IAsyncDisposable
         app.MapPackWhisperApi();
         app.MapHub<CaptureHub>(CaptureHub.Path);
 
+        app.Services.GetRequiredService<Api.HealthHistory>(); // starts listening for finished live captures
         await app.StartAsync(cancellationToken);
 
         var address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();

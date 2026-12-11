@@ -49,6 +49,9 @@ public sealed class SessionManager : IAsyncDisposable
 
     public event Action? StatusChanged;
 
+    /// <summary>A live capture has stopped or finished (used for the network health history).</summary>
+    public event Action<CaptureSession>? LiveSessionEnded;
+
     private ProcessMap? _processMap;
     private readonly object _processGate = new();
 
@@ -155,6 +158,7 @@ public sealed class SessionManager : IAsyncDisposable
                     _logger.LogInformation("Session {Session} is now {State}", s.Id, state);
                 }
 
+                if (state is SessionState.Stopped or SessionState.Completed && s.Source.Kind == PacketSourceKind.Live) LiveSessionEnded?.Invoke(s);
                 StatusChanged?.Invoke();
             };
             _current = session;

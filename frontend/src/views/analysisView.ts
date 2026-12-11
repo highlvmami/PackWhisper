@@ -7,12 +7,13 @@ import { changeLabel, parseSummary, phaseSpan, qualityClass, rangeStart } from '
 import type * as A from '../analysisTypes';
 import { countryName } from './mapView';
 import { saveBlob } from '../exportImage';
+import { average, sparkline, type HealthRecord } from '../healthHistory';
 import { sortRows, toCsv, toJson, type Row } from '../tableExport';
 
-export type Section = 'overview' | 'apps' | 'alerts' | 'dns' | 'site' | 'quality' | 'trackers' | 'compare' | 'expert' | 'stats';
+export type Section = 'health' | 'overview' | 'apps' | 'alerts' | 'dns' | 'site' | 'quality' | 'trackers' | 'compare' | 'expert' | 'stats';
 export type StatsKind = 'hierarchy' | 'conversations' | 'endpoints' | 'lengths' | 'dns' | 'http';
 
-export const SECTIONS: readonly Section[] = ['overview', 'apps', 'alerts', 'dns', 'site', 'quality', 'trackers', 'compare', 'expert', 'stats'];
+export const SECTIONS: readonly Section[] = ['health', 'overview', 'apps', 'alerts', 'dns', 'site', 'quality', 'trackers', 'compare', 'expert', 'stats'];
 export const STATS_KINDS: readonly StatsKind[] = ['hierarchy', 'conversations', 'endpoints', 'lengths', 'dns', 'http'];
 
 export interface AnalysisDeps {
@@ -100,6 +101,7 @@ export class AnalysisView {
 
   private async build(): Promise<string> {
     switch (this.section) {
+      case 'health': return this.health(await api.healthHistory());
       case 'overview': return this.overview(await api.talk());
       case 'apps': return this.apps(await api.appUsage(await this.rangeFrom()));
       case 'alerts': return this.alerts(await api.findings(this.thresholds), await api.plaintext());
@@ -114,6 +116,20 @@ export class AnalysisView {
   }
 
   // ---------- helpers ----------
+
+  private health(records: HealthRecord[]): string {
+    if (records.length === 0) return AnalysisView.intro('an.health.intro') + `<div class="empty">${escapeHtml(t('an.health.none'))}</div>`;
+    const rtt = records.map((r) => r.avgRttMs), loss = records.map((r) => r.retransmissionPercent), quality = records.map((r) => r.quality);
+    const fmt = (v: number | null, digits = 1, unit = '') => (v === null ? '-' : `${formatNumber(v, digits)}${unit}`);
+    const chart = (title: string, values: (number | null)[], unit: string, digits: number) => `<div class="an-card health-card"><header><strong>${escapeHtml(title)}</strong>
+      <span class="muted">${escapeHtml(t('an.health.average'))}: ${fmt(average(values), digits, unit)}</span></header>${sparkline(values)}</div>`;
+    const locale = getLanguage() === 'tr' ? 'tr-TR' : 'en-GB';
+    return AnalysisView.intro('an.health.intro')
+      + `<div class="an-two">${chart(t('an.health.rtt'), rtt, ' ms', 1)}${chart(t('an.health.loss'), loss, ' %', 2)}${chart(t('an.health.quality'), quality, '', 0)}</div>`
+      + `<table class="an-table"><thead><tr><th>${escapeHtml(t('an.health.when'))}</th><th class="num">${escapeHtml(t('an.stats.duration'))}</th><th class="num">${escapeHtml(t('an.stats.packets'))}</th><th class="num">${escapeHtml(t('an.health.rtt'))}</th><th class="num">${escapeHtml(t('an.health.loss'))}</th><th class="num">${escapeHtml(t('an.health.quality'))}</th></tr></thead><tbody>${[...records].reverse().map((r) =>
+        `<tr><td>${escapeHtml(new Date(r.at).toLocaleString(locale))}</td><td class="num">${formatDuration(r.durationSeconds)}</td><td class="num">${formatNumber(r.packets)}</td><td class="num">${fmt(r.avgRttMs, 1, ' ms')}</td><td class="num">${fmt(r.retransmissionPercent, 2, ' %')}</td><td class="num">${fmt(r.quality, 0)}</td></tr>`).join('')}</tbody></table>`
+      + `<p><button type="button" class="ghost" data-health-clear>${escapeHtml(t('an.health.clear'))}</button> <span class="muted">${escapeHtml(t('an.health.privacy'))}</span></p>`;
+  }
 
   private static intro(key: string): string {
     return `<p class="an-intro">${escapeHtml(t(key))}</p>`;
@@ -410,6 +426,7 @@ export class AnalysisView {
     else if (d.timeline !== undefined) this.deps.showChartsApps();
     else if (d.thReset !== undefined) { this.thresholds = {}; void this.render(); }
     else if (d.severity !== undefined) { this.expertSeverity = d.severity; void this.render(); }
+    else if (d.healthClear !== undefined) { await api.clearHealthHistory(); void this.render(); }
     else if (d.statsExport) this.exportStats(d.statsExport as 'csv' | 'json');
     else if (d.sort) { this.statsSort = this.statsSort?.key === d.sort ? { key: d.sort, desc: !this.statsSort.desc } : { key: d.sort, desc: true }; void this.render(); }
     else if (d.stats) { this.statsSort = null; this.statsKind = d.stats as StatsKind; void this.render(); }

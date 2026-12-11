@@ -615,3 +615,7 @@ abbr.term { text-decoration: underline dotted var(--accent); text-underline-offs
 .diff-dialog { display: grid; gap: 10px; min-width: min(760px, 90vw); }
 .diff-scroll { max-height: 55vh; overflow: auto; }
 .diff-changed td { background: color-mix(in srgb, var(--warn, #f59e0b) 16%, transparent); }
+.spark { display: block; margin-top: 6px; }
+.spark path { stroke: var(--accent); stroke-width: 2; }
+.spark circle { fill: var(--accent); }
+.health-card { min-width: 280px; }

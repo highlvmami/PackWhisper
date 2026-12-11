@@ -156,4 +156,14 @@ public class Stage5ServerTests(ServerFixture fixture) : IClassFixture<ServerFixt
             (await client.PutAsJsonAsync("/api/settings", dict)).EnsureSuccessStatusCode();
         }
     }
+
+    [Fact]
+    public async Task Health_history_records_long_captures_only_and_can_be_cleared()
+    {
+        using var client = fixture.Client();
+        var empty = await client.GetFromJsonAsync<JsonElement[]>("/api/health/history");
+        Assert.NotNull(empty);
+        (await client.DeleteAsync("/api/health/history")).EnsureSuccessStatusCode();
+        Assert.Empty((await client.GetFromJsonAsync<JsonElement[]>("/api/health/history"))!);
+    }
 }

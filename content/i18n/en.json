@@ -1040,7 +1040,8 @@
       "trackers": "Trackers",
       "compare": "Compare",
       "expert": "Expert info",
-      "stats": "Statistics"
+      "stats": "Statistics",
+      "health": "Network health history"
     },
     "refresh": "Refresh",
     "noData": "No data yet. Start a capture or open a file.",
@@ -1262,6 +1263,17 @@
       "dnsSummary": "{queries} queries, {responses} answers, {errors} error answers, average answer time {ms} ms.",
       "httpSummary": "{requests} requests, {responses} responses.",
       "export": "Save table:"
+    },
+    "health": {
+      "intro": "When a live capture ends, its round-trip time, retransmission rate and quality score are added here as one row, so you can see how your network changes from day to day.",
+      "none": "No records yet. The first row appears when a live capture that ran at least 10 seconds is stopped.",
+      "average": "Average",
+      "rtt": "Round trip",
+      "loss": "Retransmissions",
+      "quality": "Quality score",
+      "when": "Time",
+      "clear": "Clear history",
+      "privacy": "Only these numbers are kept: no addresses, names or packet data. Nothing is collected while no capture is open."
     }
   },
   "findings": {

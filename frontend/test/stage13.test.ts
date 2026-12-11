@@ -155,3 +155,19 @@ describe('packet diff', () => {
     expect([d.lengthA, d.lengthB]).toEqual([4, 5]);
   });
 });
+
+import { average, sparkline } from '../src/healthHistory';
+
+describe('health history', () => {
+  it('averages the values that exist', () => {
+    expect(average([10, null, 20])).toBe(15);
+    expect(average([null])).toBeNull();
+  });
+
+  it('draws gaps for missing values and nothing for no data', () => {
+    expect(sparkline([null, null])).toBe('');
+    const svg = sparkline([1, null, 3, 4]);
+    expect(svg.match(/M/g)?.length).toBe(2);
+    expect(svg.match(/<circle/g)?.length).toBe(3);
+  });
+});

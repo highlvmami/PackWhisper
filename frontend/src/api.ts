@@ -1,5 +1,6 @@
 // Thin REST client. Authentication is the HttpOnly session cookie set by the launch URL,
 // so requests only work from the window that opened the app (see AccessTokenMiddleware).
+import type { HealthRecord } from './healthHistory';
 import type {
   ApiErrorBody, AppInfo, AppSettings, AppSocketsInfo, Bookmark, CaptureFilterCheck, CaptureFilterPreset, ConnectionInfo, NetEventDto, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, PluginEntry, SessionStatus, UpdateStatus,
 } from './types';
@@ -45,6 +46,8 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 
 export const api = {
   app: () => request<AppInfo>('GET', '/api/app'),
+  healthHistory: () => request<HealthRecord[]>('GET', '/api/health/history'),
+  clearHealthHistory: () => request<void>('DELETE', '/api/health/history'),
   // M3: what an anonymised export would change.
   anonymizePreview: (body: unknown) => request<AnonymizePreview>('POST', '/api/export/anonymized/preview', body),
   // P10: values of protocol fields (e.g. ip.ttl) for the given packets.
