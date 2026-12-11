@@ -101,7 +101,7 @@ public sealed class PackageInstaller
     internal void VerifyRuntimePresent()
     {
         var config = Path.Combine(_root, "PackWhisper.runtimeconfig.json");
-        if (!File.Exists(config) || !File.ReadAllText(config).Contains("includedFrameworks", StringComparison.Ordinal)) return;
+        if (!File.Exists(config) || File.ReadAllText(config).IndexOf("includedFrameworks", StringComparison.Ordinal) < 0) return;
         foreach (var required in new[] { "hostpolicy.dll", "coreclr.dll", "System.Private.CoreLib.dll" })
         {
             if (!File.Exists(Path.Combine(_root, required)))
