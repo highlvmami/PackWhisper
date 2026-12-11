@@ -619,3 +619,6 @@ abbr.term { text-decoration: underline dotted var(--accent); text-underline-offs
 .spark path { stroke: var(--accent); stroke-width: 2; }
 .spark circle { fill: var(--accent); }
 .health-card { min-width: 280px; }
+.profile-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.profile-list li { display: flex; justify-content: space-between; gap: 12px; align-items: center; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.profile-list p { margin: 2px 0 0; font-size: 12px; }

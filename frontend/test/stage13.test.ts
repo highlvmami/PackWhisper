@@ -171,3 +171,24 @@ describe('health history', () => {
     expect(svg.match(/<circle/g)?.length).toBe(3);
   });
 });
+
+import { PROFILE_TEMPLATES, templatePatch } from '../src/profileTemplates';
+import { parseFilter } from '../src/filter';
+
+describe('profile templates', () => {
+  it('only use filters the app can parse and have names in both languages', () => {
+    for (const p of PROFILE_TEMPLATES) {
+      for (const a of p.alertRules) expect(parseFilter(a.filter).ok).toBe(true);
+      if (p.captureFilter) expect(compileBpfPreview(p.captureFilter)).not.toBeNull();
+      expect((tr.profiles.items as Record<string, unknown>)[p.id]).toBeTruthy();
+      expect((en.profiles.items as Record<string, unknown>)[p.id]).toBeTruthy();
+    }
+  });
+
+  it('hands out copies so editing a rule does not change the template', () => {
+    const patch = templatePatch('cafe')!;
+    patch.alertRules[0].enabled = false;
+    expect(templatePatch('cafe')!.alertRules[0].enabled).toBe(true);
+    expect(templatePatch('nope' as never)).toBeNull();
+  });
+});

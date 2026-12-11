@@ -12,6 +12,8 @@ import { BookmarkSet, toRanges } from './bookmarks';
 import { BookmarkPanel } from './views/bookmarkPanel';
 import { CaptureFilterBox } from './views/captureFilter';
 import { printReport } from './report';
+import { templatePatch } from './profileTemplates';
+import { openProfileDialog } from './views/profileDialog';
 import { openDiffDialog } from './views/diffDialog';
 import { AlertEngine, type AlertHit } from './alerts';
 import { openAlertsDialog } from './views/alertsDialog';
@@ -424,6 +426,7 @@ function registerCommands(): void {
     { id: 'report', label: 'cmd.report', icon: 'export', run: () => void makeReport(), enabled: () => !ui.save.disabled, keywords: 'rapor report pdf yazdır print' },
     { id: 'save', label: 'cmd.save', keys: 'Ctrl+S', icon: 'save', run: () => openSave(), enabled: () => !ui.save.disabled, keywords: 'export dışa aktar pcapng oturum' },
     { id: 'settings', label: 'cmd.settings', icon: 'settings', run: () => ui.settings.click(), keywords: 'ayarlar preferences' },
+    { id: 'profiles', label: 'cmd.profiles', icon: 'settings', run: () => openProfileDialog(ui.tools, applyTemplate), keywords: 'profil şablon ev kafe wifi network profile template' },
     { id: 'alerts', label: 'cmd.alerts', icon: 'info', run: () => openAlertsDialog(ui.tools, state.settings?.alertRules ?? [], alertHistory, (n) => void selectPacket(n, 'timeline'), (r) => { void persist({ alertRules: r }); alerts.setRules(r); }), keywords: 'alarm uyarı bildirim alert' },
     { id: 'diff', label: 'cmd.diff', keys: 'D', icon: 'copy', run: () => void compareWithBase(), enabled: () => state.selectedPacket !== null, keywords: 'karşılaştır compare diff fark' },
     { id: 'markPacket', label: 'cmd.markPacket', keys: 'M', icon: 'bookmark', run: () => markSelected(), enabled: () => state.selectedPacket !== null, keywords: 'işaretle mark renk boya' },
@@ -618,7 +621,7 @@ const menuBar = new MenuBar(ui.menubar, [
     id: 'file', label: 'menu.file',
     entries: () => [cmd('open'), recentSubmenuEntries(), cmd('save'), cmd('report'), cmd('exportPng'), cmd('exportSvg'), cmd('exportGif'), SEP, cmd('settings')].flat(),
   },
-  { id: 'edit', label: 'menu.edit', entries: () => [cmd('copyRow'), cmd('bookmark'), cmd('markPacket'), cmd('nextMark'), cmd('prevMark'), cmd('timeRef'), cmd('diff'), SEP, cmd('alerts'), cmd('focusFilter'), cmd('clearFilter'), SEP, cmd('gotoPacket'), cmd('palette')] },
+  { id: 'edit', label: 'menu.edit', entries: () => [cmd('copyRow'), cmd('bookmark'), cmd('markPacket'), cmd('nextMark'), cmd('prevMark'), cmd('timeRef'), cmd('diff'), SEP, cmd('alerts'), cmd('profiles'), cmd('focusFilter'), cmd('clearFilter'), SEP, cmd('gotoPacket'), cmd('palette')] },
   {
     id: 'view', label: 'menu.view',
     entries: () => [...TABS.map((tab) => cmd(`tab.${tab}`)), SEP, cmd('toggleLeft'), cmd('toggleRight'), cmd('toggleTimeline'), cmd('resetLayout'), SEP, cmd('columns'), cmd('coloring'), cmd('colorRows'), SEP, cmd('theme'), cmd('performance'), cmd('uiZoomIn'), cmd('uiZoomOut'), cmd('uiZoomReset')],
@@ -1236,6 +1239,16 @@ async function compareWithBase(): Promise<void> {
   } catch (error) {
     showError(error);
   }
+}
+
+function applyTemplate(id: Parameters<typeof templatePatch>[0]): void {
+  const patch = templatePatch(id);
+  if (!patch) return;
+  void persist(patch).then(() => {
+    if (state.settings) applySettingsToUi(state.settings);
+    if (!ui.start.disabled || state.session?.state !== 'running') captureFilter.set(patch.captureFilter);
+    showMessage(t('profiles.applied', { name: t(`profiles.items.${id}.name`) }));
+  });
 }
 
 function markSelected(): void {

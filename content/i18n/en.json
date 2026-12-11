@@ -847,7 +847,8 @@
     "prevMark": "Previous marked packet",
     "timeRef": "Set / clear time reference",
     "alerts": "Capture alerts…",
-    "diff": "Compare packets (two picks)"
+    "diff": "Compare packets (two picks)",
+    "profiles": "Network profile templates…"
   },
   "palette": {
     "title": "Command palette",
@@ -2039,5 +2040,31 @@
     "field": "Field",
     "identical": "No differences.",
     "baseSet": "#{n} picked for comparison; select another packet and press D"
+  },
+  "profiles": {
+    "title": "Network profile templates",
+    "help": "Pick a place and the capture filter, alerts, columns and memory limit are set for it. Colour rules and other settings stay as they are, and you can change each item back at any time.",
+    "apply": "Apply",
+    "none": "none",
+    "changes": "Capture filter: {filter}. Alerts: {alerts}. Memory: {memory} MB.",
+    "applied": "\"{name}\" applied",
+    "items": {
+      "home": {
+        "name": "Home network",
+        "what": "Captures everything, shows the application column and alerts on remote desktop and SSH connections."
+      },
+      "cafe": {
+        "name": "Cafe and public Wi-Fi",
+        "what": "Alerts on unencrypted HTTP, connection resets and problem packets, and lowers the memory limit."
+      },
+      "quick": {
+        "name": "Quick web look",
+        "what": "Captures only web and DNS traffic, uses little memory, no alerts."
+      },
+      "longRun": {
+        "name": "Leave running for hours",
+        "what": "Uses a large memory buffer and alerts only on problem packets."
+      }
+    }
   }
 }

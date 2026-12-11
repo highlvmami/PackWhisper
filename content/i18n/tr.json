@@ -847,7 +847,8 @@
     "prevMark": "Önceki işaretli paket",
     "timeRef": "Zaman referansı yap / kaldır",
     "alerts": "Yakalama alarmları…",
-    "diff": "Paketi karşılaştır (iki seçim)"
+    "diff": "Paketi karşılaştır (iki seçim)",
+    "profiles": "Ağ profili şablonları…"
   },
   "palette": {
     "title": "Komut paleti",
@@ -2039,5 +2040,31 @@
     "field": "Alan",
     "identical": "Fark yok.",
     "baseSet": "#{n} karşılaştırma için seçildi, şimdi başka bir paket seçip D tuşuna bas"
+  },
+  "profiles": {
+    "title": "Ağ profili şablonları",
+    "help": "Bir yer seç, yakalama filtresi, alarmlar, sütunlar ve bellek sınırı o yere göre ayarlansın. Renk kuralları ve diğer ayarların değişmez; istediğin zaman tek tek geri değiştirebilirsin.",
+    "apply": "Uygula",
+    "none": "yok",
+    "changes": "Yakalama filtresi: {filter}. Alarm: {alerts}. Bellek: {memory} MB.",
+    "applied": "\"{name}\" uygulandı",
+    "items": {
+      "home": {
+        "name": "Ev ağı",
+        "what": "Her şeyi yakalar, uygulama sütununu açar, uzak masaüstü ve SSH bağlantılarında alarm verir."
+      },
+      "cafe": {
+        "name": "Kafe ve genel Wi-Fi",
+        "what": "Şifresiz HTTP, bağlantı sıfırlamaları ve sorunlu paketler için alarm verir, bellek sınırını düşürür."
+      },
+      "quick": {
+        "name": "Hızlı web bakışı",
+        "what": "Sadece web ve DNS trafiğini yakalar, küçük bellek kullanır, alarm yok."
+      },
+      "longRun": {
+        "name": "Uzun süre açık bırak",
+        "what": "Büyük bellek tamponu kullanır, sadece sorunlu paketler için alarm verir."
+      }
+    }
   }
 }
