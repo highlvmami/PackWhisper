@@ -148,7 +148,7 @@ cd frontend; npm test         # 134 test: filtre, ok diyagramı, soğan↔hex, o
 
 Test dosyaları (`tests/fixtures`) belgeleme için ayrılmış adres aralıklarını kullanır ve betikle üretilir (`python scripts/fixtures/make_fixtures.py`); kişisel veri içermez.
 
-**Komut satırı:** `dotnet run --project src/PackWhisper.Cli -- read tests/fixtures/tcp-http-ipv4.pcap`
+**Komut satırı:** `dotnet run --project src/PackWhisper.Cli -- help` tüm komutları listeler (read, summary, stats, anonymize, capture, interfaces, subnet). Örnek: `... -- summary tests/fixtures/tcp-http-ipv4.pcap --json`
 
 <details>
 <summary><b>Mimari</b></summary>

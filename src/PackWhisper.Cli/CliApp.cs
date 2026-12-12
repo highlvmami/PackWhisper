@@ -1,0 +1,282 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using PackWhisper.Capture.Files;
+using PackWhisper.Capture.Live;
+using PackWhisper.Capture.Npcap;
+using PackWhisper.Core.Branding;
+using PackWhisper.Core.Dissection;
+using PackWhisper.Core.Packets;
+using PackWhisper.Core.Sessions;
+using PackWhisper.Core.Tracking;
+using PackWhisper.Dissectors;
+using PackWhisper.Insights.Analysis;
+using PackWhisper.Tools.Net;
+
+namespace PackWhisper.Cli;
+
+/// <summary>The `pwhisper` commands (O2). Everything writes to the given streams so it can be tested.</summary>
+public sealed class CliApp(TextWriter output, TextWriter error, bool english)
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
+    private static readonly DissectionPipeline Pipeline = new(BuiltInDissectors.Create());
+
+    public const int Ok = 0, Usage = 1, NoNpcap = 2, BadFile = 3, Failed = 4;
+
+    public async Task<int> RunAsync(string[] args, CancellationToken ct = default)
+    {
+        var flags = args.Where(a => a.StartsWith("--", StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
+        var rest = args.Where(a => !a.StartsWith("--", StringComparison.Ordinal)).ToArray();
+        string? Option(string name)
+        {
+            var i = Array.IndexOf(args, name);
+            return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+        }
+
+        var command = rest.FirstOrDefault();
+        try
+        {
+            switch (command)
+            {
+                case null or "help" when !flags.Contains("--version"): return Help(args.Length == 0 || command == "help" ? Ok : Usage);
+                case "version": output.WriteLine($"{AppInfo.ProductName} {AppInfo.DisplayVersion}"); return Ok;
+                case "npcap": return Npcap();
+                case "interfaces": return Interfaces(flags.Contains("--json"));
+                case "read" when rest.Length >= 2: return await ReadAsync(rest[1], Option("--filter"), ct);
+                case "summary" when rest.Length >= 2: return await SummaryAsync(rest[1], flags.Contains("--json"), ct);
+                case "stats" when rest.Length >= 3: return await StatsAsync(rest[1], rest[2], flags.Contains("--json"), flags.Contains("--csv"), ct);
+                case "anonymize" when rest.Length >= 3: return await AnonymizeAsync(rest[1], rest[2], flags.Contains("--keep-payload"), ct);
+                case "capture" when rest.Length >= 2: return await CaptureAsync(rest[1], Option("--out"), Option("--filter"), Option("--seconds"), Option("--count"), ct);
+                case "subnet" when rest.Length >= 2: return Subnet(rest[1], flags.Contains("--json"));
+                default:
+                    if (flags.Contains("--version")) { output.WriteLine($"{AppInfo.ProductName} {AppInfo.DisplayVersion}"); return Ok; }
+                    error.WriteLine(english ? $"Unknown or incomplete command: {command}. Try: pwhisper help" : $"Bilinmeyen veya eksik komut: {command}. Deneyin: pwhisper help");
+                    return Usage;
+            }
+        }
+        catch (CaptureFileException ex)
+        {
+            error.WriteLine($"{ex.Code}: {ex.Message}");
+            return BadFile;
+        }
+        catch (FileNotFoundException ex)
+        {
+            error.WriteLine(english ? $"File not found: {ex.FileName}" : $"Dosya bulunamadı: {ex.FileName}");
+            return BadFile;
+        }
+        catch (NpcapUnavailableException ex)
+        {
+            error.WriteLine($"Npcap: {ex.Status.State} {ex.Status.Detail}");
+            return NoNpcap;
+        }
+    }
+
+    private int Help(int code)
+    {
+        output.WriteLine(english
+            ? $"""
+              {AppInfo.ProductName} {AppInfo.DisplayVersion} - command line
+
+              Usage: pwhisper <command> [options]      (add --en for English help)
+
+                version                              Show the version
+                npcap                                Check the Npcap installation
+                interfaces [--json]                  List capture interfaces
+                read <file> [--filter text]          Print the packets of a pcap/pcapng file
+                summary <file> [--json]              Totals, speed and quality of a capture
+                stats <kind> <file> [--json|--csv]   kind: hierarchy, conversations, endpoints, lengths, dns, http
+                anonymize <in> <out> [--keep-payload]  Write a shareable copy with pseudonymised addresses
+                capture <interface> --out <file> [--filter bpf] [--seconds n] [--count n]
+                                                     Capture packets to a pcapng file (stops with Ctrl+C)
+                subnet <address/prefix> [--json]     Subnet calculator
+
+              Exit codes: 0 ok, 1 usage, 2 Npcap missing, 3 file problem, 4 other failure.
+              """
+            : $"""
+              {AppInfo.ProductName} {AppInfo.DisplayVersion} - komut satırı
+
+              Kullanım: pwhisper <komut> [seçenekler]      (İngilizce yardım için --en)
+
+                version                              Sürümü göster
+                npcap                                Npcap kurulumunu kontrol et
+                interfaces [--json]                  Yakalama arayüzlerini listele
+                read <dosya> [--filter metin]        pcap/pcapng dosyasındaki paketleri listele
+                summary <dosya> [--json]             Yakalamanın toplamları, hızı ve kalitesi
+                stats <tür> <dosya> [--json|--csv]   tür: hierarchy, conversations, endpoints, lengths, dns, http
+                anonymize <giriş> <çıkış> [--keep-payload]  Adresleri takma adlarla değiştirilmiş paylaşılabilir kopya yaz
+                capture <arayüz> --out <dosya> [--filter bpf] [--seconds n] [--count n]
+                                                     Paketleri pcapng dosyasına yakala (Ctrl+C ile durur)
+                subnet <adres/önek> [--json]         Alt ağ hesaplayıcı
+
+              Çıkış kodları: 0 tamam, 1 kullanım, 2 Npcap yok, 3 dosya sorunu, 4 başka hata.
+              """);
+        return code;
+    }
+
+    private int Npcap()
+    {
+        var status = NpcapDetector.Detect();
+        output.WriteLine($"Npcap: {status.State} {status.InstalledVersion} (min {status.MinimumVersion}) {status.LibraryVersion}");
+        return status.CanCapture ? Ok : NoNpcap;
+    }
+
+    private int Interfaces(bool json)
+    {
+        var list = new LiveCaptureService().ListInterfaces();
+        if (json) output.WriteLine(JsonSerializer.Serialize(list, Json));
+        else foreach (var i in list) output.WriteLine($"{(i.IsDefault ? "*" : " ")} {i.FriendlyName,-24} {i.Kind,-9} {string.Join(", ", i.Addresses),-40} {i.Id}");
+        return Ok;
+    }
+
+    private async Task<int> ReadAsync(string path, string? filter, CancellationToken ct)
+    {
+        await using var source = FilePacketSource.Open(path);
+        long n = 0;
+        DateTimeOffset? first = null;
+        await foreach (var raw in source.ReadAsync(ct))
+        {
+            var p = Pipeline.Decode(raw, ++n);
+            first ??= p.Timestamp;
+            if (!string.IsNullOrWhiteSpace(filter) && !Matches(p, filter!)) continue;
+            output.WriteLine($"{p.Number,6} {(p.Timestamp - first.Value).TotalSeconds,12:F6} {p.Source,-39} {p.Destination,-39} {p.Protocol,-6} {p.Raw.OriginalLength,6} {p.Info}");
+        }
+
+        return Ok;
+    }
+
+    /// <summary>Plain text filter for the command line: protocol name, address, port number or words of the info text.</summary>
+    internal static bool Matches(PacketInfo p, string filter)
+    {
+        foreach (var term in filter.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var t = term.ToLowerInvariant();
+            var hit = p.Protocol.ToLowerInvariant() == t || p.Source.Contains(t, StringComparison.OrdinalIgnoreCase) || p.Destination.Contains(t, StringComparison.OrdinalIgnoreCase)
+                      || p.Facts.SourcePort?.ToString(CultureInfo.InvariantCulture) == t || p.Facts.DestinationPort?.ToString(CultureInfo.InvariantCulture) == t
+                      || p.Info.Contains(t, StringComparison.OrdinalIgnoreCase);
+            if (!hit) return false;
+        }
+
+        return true;
+    }
+
+    private static async Task<AnalysisInput> AnalyzeAsync(string path, CancellationToken ct)
+    {
+        await using var session = new CaptureSession(FilePacketSource.Open(path), Pipeline, id => new NetEventEngine(id, new LocalAddressPolicy(), []), RingBufferLimits.Unlimited);
+        session.Start();
+        await session.Completion.WaitAsync(ct);
+        return new AnalysisInput
+        {
+            Connections = session.Tracker?.Connections ?? [],
+            Events = session.Events.Snapshot(),
+            Packets = session.Packets.Snapshot(),
+            NameOf = ip => session.Tracker?.Names.Lookup(ip),
+        };
+    }
+
+    private async Task<int> SummaryAsync(string path, bool json, CancellationToken ct)
+    {
+        var s = CaptureSummary.From(await AnalyzeAsync(path, ct), Path.GetFileName(path));
+        if (json) { output.WriteLine(JsonSerializer.Serialize(s, Json)); return Ok; }
+        output.WriteLine($"{(english ? "File" : "Dosya")}: {s.Label}");
+        output.WriteLine($"{(english ? "Duration" : "Süre")}: {s.DurationSeconds:F1} s");
+        output.WriteLine($"{(english ? "Packets" : "Paket")}: {s.Packets}   {(english ? "Connections" : "Bağlantı")}: {s.Connections}   {(english ? "Bytes" : "Veri")}: {s.Bytes}");
+        output.WriteLine($"{(english ? "Average round trip" : "Ortalama gidiş-dönüş")}: {(s.AvgRttMs is { } r ? $"{r:F1} ms" : "-")}");
+        output.WriteLine($"{(english ? "Retransmissions" : "Yeniden gönderim")}: {(s.RetransmissionPercent is { } p ? $"{p:F2} %" : "-")}");
+        output.WriteLine($"{(english ? "Quality" : "Kalite")}: {(s.Quality is { } q ? $"{q}/100" : "-")}");
+        foreach (var (name, count) in s.Protocols.OrderByDescending(x => x.Value).Take(8)) output.WriteLine($"  {name,-10} {count}");
+        return Ok;
+    }
+
+    private async Task<int> StatsAsync(string kind, string path, bool json, bool csv, CancellationToken ct)
+    {
+        var input = await AnalyzeAsync(path, ct);
+        object? result = kind switch
+        {
+            "hierarchy" => Statistics.ProtocolHierarchy(input),
+            "conversations" => Statistics.Conversations(input),
+            "endpoints" => Statistics.Endpoints(input),
+            "lengths" => Statistics.PacketLengths(input),
+            "dns" => Statistics.Dns(input),
+            "http" => Statistics.Http(input),
+            _ => null,
+        };
+        if (result is null)
+        {
+            error.WriteLine(english ? "Kinds: hierarchy, conversations, endpoints, lengths, dns, http" : "Türler: hierarchy, conversations, endpoints, lengths, dns, http");
+            return Usage;
+        }
+
+        if (csv) output.Write(ToCsv(result));
+        else output.WriteLine(JsonSerializer.Serialize(result, Json)); // the table text form is JSON too: one format to learn
+        _ = json;
+        return Ok;
+    }
+
+    /// <summary>CSV for list results; other shapes (dns, http) are objects and fall back to JSON.</summary>
+    internal static string ToCsv(object result)
+    {
+        var element = JsonSerializer.SerializeToElement(result, Json);
+        if (element.ValueKind != JsonValueKind.Array) return JsonSerializer.Serialize(result, Json) + Environment.NewLine;
+        var rows = element.EnumerateArray().Where(r => r.ValueKind == JsonValueKind.Object).ToList();
+        if (rows.Count == 0) return string.Empty;
+        var columns = rows[0].EnumerateObject().Where(p => p.Value.ValueKind != JsonValueKind.Array && p.Value.ValueKind != JsonValueKind.Object).Select(p => p.Name).ToList();
+        string Cell(JsonElement row, string name)
+        {
+            var text = row.TryGetProperty(name, out var v) ? (v.ValueKind == JsonValueKind.Null ? "" : v.ToString()) : "";
+            if (text.Length > 0 && "=+-@".Contains(text[0]) && v.ValueKind == JsonValueKind.String) text = "'" + text;
+            return text.IndexOfAny([',', '"', '\n', '\r']) >= 0 ? $"\"{text.Replace("\"", "\"\"")}\"" : text;
+        }
+
+        return string.Join(Environment.NewLine, new[] { string.Join(',', columns) }.Concat(rows.Select(r => string.Join(',', columns.Select(c => Cell(r, c)))))) + Environment.NewLine;
+    }
+
+    private async Task<int> AnonymizeAsync(string input, string outPath, bool keepPayload, CancellationToken ct)
+    {
+        await using var source = FilePacketSource.Open(input);
+        var packets = new List<RawPacket>();
+        await foreach (var raw in source.ReadAsync(ct)) packets.Add(raw);
+        var (items, report, _) = PacketAnonymizer.Run(packets, new AnonymizeOptions(RemovePayload: !keepPayload));
+        await using (var file = File.Create(outPath)) CaptureExporter.Write(file, items.ToArray(), ExportFormat.PcapNg);
+        output.WriteLine(english
+            ? $"{report.Packets} packets written to {outPath}: {report.IpAddresses} IP and {report.MacAddresses} MAC addresses replaced, {report.Skipped} packets left out."
+            : $"{report.Packets} paket {outPath} dosyasına yazıldı: {report.IpAddresses} IP ve {report.MacAddresses} MAC adresi değiştirildi, {report.Skipped} paket dışarıda bırakıldı.");
+        if (keepPayload) output.WriteLine(english ? "Application data was kept: the file may still hold names and other private content." : "Uygulama verisi bırakıldı: dosyada hâlâ adlar ve başka özel içerik olabilir.");
+        return Ok;
+    }
+
+    private async Task<int> CaptureAsync(string interfaceId, string? outPath, string? filter, string? seconds, string? count, CancellationToken ct)
+    {
+        if (outPath is null) { error.WriteLine(english ? "Give a file with --out <file>." : "--out <dosya> ile bir dosya ver."); return Usage; }
+        var limit = long.TryParse(count, out var c) ? c : long.MaxValue;
+        var duration = double.TryParse(seconds, NumberStyles.Float, CultureInfo.InvariantCulture, out var s) ? TimeSpan.FromSeconds(s) : Timeout.InfiniteTimeSpan;
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.CancelAfter(duration);
+        await using var source = new LiveCaptureService().CreateSource(interfaceId, new LiveCaptureOptions { Filter = filter });
+        var items = new List<ExportItem>();
+        try
+        {
+            await foreach (var raw in source.ReadAsync(cts.Token))
+            {
+                items.Add(new ExportItem(raw));
+                if (items.Count >= limit) break;
+            }
+        }
+        catch (OperationCanceledException) { /* the time is up or Ctrl+C: write what we have */ }
+
+        await using (var file = File.Create(outPath)) CaptureExporter.Write(file, items.ToArray(), ExportFormat.PcapNg, source.DisplayName);
+        output.WriteLine(english ? $"{items.Count} packets saved to {outPath}" : $"{items.Count} paket {outPath} dosyasına kaydedildi");
+        return Ok;
+    }
+
+    private int Subnet(string text, bool json)
+    {
+        var info = SubnetCalculator.Parse(text);
+        if (info is null) { error.WriteLine(english ? "Use an address with a prefix, such as 192.168.1.0/24" : "Önekli bir adres ver, örneğin 192.168.1.0/24"); return Usage; }
+        if (json) { output.WriteLine(JsonSerializer.Serialize(info, Json)); return Ok; }
+        output.WriteLine($"{(english ? "Network" : "Ağ")}: {info.Network}/{info.Prefix}");
+        if (info.Version == "4") output.WriteLine($"{(english ? "Mask" : "Maske")}: {info.Netmask}   {(english ? "Broadcast" : "Yayın")}: {info.Broadcast}");
+        output.WriteLine($"{(english ? "Usable range" : "Kullanılabilir aralık")}: {info.FirstUsable} - {info.LastUsable}");
+        output.WriteLine($"{(english ? "Addresses" : "Adres sayısı")}: {info.TotalAddresses}   {(english ? "Usable hosts" : "Kullanılabilir konak")}: {info.UsableHosts}");
+        return Ok;
+    }
+}
