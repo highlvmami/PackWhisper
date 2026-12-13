@@ -9,3 +9,6 @@ src/PackWhisper.Server/wwwroot/*
 TestResults/
 *.log
 artifacts/
+
+coverage/
+TestResults/

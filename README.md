@@ -10,6 +10,8 @@
   <a href="#ekran-görüntüleri">Ekran görüntüleri</a>
   &nbsp;·&nbsp;
   <a href="#gizlilik-ve-güvenlik">Gizlilik</a>
+  &nbsp;·&nbsp;
+  <a href="README.en.md">English</a>
 </p>
 
 <p align="center">

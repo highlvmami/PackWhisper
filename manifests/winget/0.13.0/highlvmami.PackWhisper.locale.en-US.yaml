@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: highlvmami.PackWhisper
+PackageVersion: 0.13.0
+PackageLocale: en-US
+Publisher: highlvmami
+PublisherUrl: https://github.com/highlvmami
+PackageName: PackWhisper
+PackageUrl: https://github.com/highlvmami/PackWhisper
+ShortDescription: Network traffic visualiser and lab that explains packets like a textbook.
+Description: PackWhisper captures network traffic with Npcap or opens pcap files and explains each packet, connection and field in plain language, with a lab, tools and lessons. Packet contents are never saved and there is no telemetry.
+Tags:
+  - network
+  - packet
+  - pcap
+  - wireshark
+  - education
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
