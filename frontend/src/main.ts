@@ -804,6 +804,8 @@ document.addEventListener('click', (e) => {
 ui.modes.addEventListener('click', (e) => {
   const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-mode]');
   if (button?.dataset.mode === 'demo') { void showDemos(); return; }
+  // "File" used to be a mode that looked exactly like Live; it now opens the file chooser.
+  if (button?.dataset.mode === 'file') { void chooseFile(); return; }
   if (button && !button.disabled) setAppMode(button.dataset.mode as typeof appMode);
 });
 
