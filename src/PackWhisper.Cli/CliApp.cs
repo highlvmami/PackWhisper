@@ -42,7 +42,7 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
                 case "version": output.WriteLine($"{AppInfo.ProductName} {AppInfo.DisplayVersion}"); return Ok;
                 case "npcap": return Npcap();
                 case "interfaces": return Interfaces(flags.Contains("--json"));
-                case "read" when rest.Length >= 2: return await ReadAsync(rest[1], Option("--filter"), ct);
+                case "read" when rest.Length >= 2: return await ReadAsync(rest[1], Option("--filter"), flags.Contains("--json") ? "json" : flags.Contains("--csv") ? "csv" : "text", Option("--fields"), ct);
                 case "summary" when rest.Length >= 2: return await SummaryAsync(rest[1], flags.Contains("--json"), ct);
                 case "stats" when rest.Length >= 3: return await StatsAsync(rest[1], rest[2], flags.Contains("--json"), flags.Contains("--csv"), ct);
                 case "anonymize" when rest.Length >= 3: return await AnonymizeAsync(rest[1], rest[2], flags.Contains("--keep-payload"), ct);
@@ -86,7 +86,7 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
                 version                              Show the version
                 npcap                                Check the Npcap installation
                 interfaces [--json]                  List capture interfaces
-                read <file> [--filter text]          Print the packets of a pcap/pcapng file
+                read <file> [--filter text] [--json | --csv] [--fields key,key]          Print the packets of a pcap/pcapng file
                 summary <file> [--json]              Totals, speed and quality of a capture
                 stats <kind> <file> [--json|--csv]   kind: hierarchy, conversations, endpoints, lengths, dns, http
                 anonymize <in> <out> [--keep-payload]  Write a shareable copy with pseudonymised addresses
@@ -109,7 +109,7 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
                 version                              Sürümü göster
                 npcap                                Npcap kurulumunu kontrol et
                 interfaces [--json]                  Yakalama arayüzlerini listele
-                read <dosya> [--filter metin]        pcap/pcapng dosyasındaki paketleri listele
+                read <dosya> [--filter metin] [--json | --csv] [--fields anahtar,anahtar]   pcap/pcapng dosyasındaki paketleri listele
                 summary <dosya> [--json]             Yakalamanın toplamları, hızı ve kalitesi
                 stats <tür> <dosya> [--json|--csv]   tür: hierarchy, conversations, endpoints, lengths, dns, http
                 anonymize <giriş> <çıkış> [--keep-payload]  Adresleri takma adlarla değiştirilmiş paylaşılabilir kopya yaz
@@ -142,17 +142,48 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
         return Ok;
     }
 
-    private async Task<int> ReadAsync(string path, string? filter, CancellationToken ct)
+    private async Task<int> ReadAsync(string path, string? filter, string format, string? fields, CancellationToken ct)
     {
         await using var source = FilePacketSource.Open(path);
         long n = 0;
         DateTimeOffset? first = null;
+        var wanted = fields?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+        var columns = new[] { "number", "time", "source", "destination", "protocol", "length", "info" }.Concat(wanted).ToArray();
+        var rows = new List<string[]>();
         await foreach (var raw in source.ReadAsync(ct))
         {
             var p = Pipeline.Decode(raw, ++n);
             first ??= p.Timestamp;
             if (!string.IsNullOrWhiteSpace(filter) && !Matches(p, filter!)) continue;
-            output.WriteLine($"{p.Number,6} {(p.Timestamp - first.Value).TotalSeconds,12:F6} {p.Source,-39} {p.Destination,-39} {p.Protocol,-6} {p.Raw.OriginalLength,6} {p.Info}");
+            if (format == "text")
+            {
+                output.WriteLine($"{p.Number,6} {(p.Timestamp - first.Value).TotalSeconds,12:F6} {p.Source,-39} {p.Destination,-39} {p.Protocol,-6} {p.Raw.OriginalLength,6} {p.Info}");
+                continue;
+            }
+
+            var values = p.Layers.SelectMany(l => l.Fields).GroupBy(f => f.Key).ToDictionary(g => g.Key, g => g.First().Value);
+            rows.Add([
+                p.Number.ToString(CultureInfo.InvariantCulture),
+                (p.Timestamp - first.Value).TotalSeconds.ToString("F6", CultureInfo.InvariantCulture),
+                p.Source, p.Destination, p.Protocol, p.Raw.OriginalLength.ToString(CultureInfo.InvariantCulture), p.Info,
+                .. wanted.Select(w => values.TryGetValue(w, out var v) ? v : ""),
+            ]);
+        }
+
+        if (format == "json")
+        {
+            var objects = rows.Select(r => columns.Zip(r).ToDictionary(x => x.First, x => x.Second));
+            output.WriteLine(JsonSerializer.Serialize(objects, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        }
+        else if (format == "csv")
+        {
+            string Cell(string t)
+            {
+                if (t.Length > 0 && "=+-@".Contains(t[0])) t = "'" + t;
+                return t.IndexOfAny([',', '"', '\n', '\r']) >= 0 ? $"\"{t.Replace("\"", "\"\"")}\"" : t;
+            }
+            output.WriteLine(string.Join(',', columns));
+            foreach (var r in rows) output.WriteLine(string.Join(',', r.Select(Cell)));
         }
 
         return Ok;

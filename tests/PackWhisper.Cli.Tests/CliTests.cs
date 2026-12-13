@@ -171,6 +171,26 @@ public class CaptureEditorTests
     private static DateTimeOffset UnixTime(int s) => DateTimeOffset.UnixEpoch.AddSeconds(s);
 }
 
+public class CliExportTests
+{
+    private static string Fixture(string name) => Path.Combine(AppContext.BaseDirectory, "fixtures", name);
+
+    [Fact]
+    public async Task Read_can_print_json_and_csv_with_extra_fields()
+    {
+        var o = new StringWriter();
+        Assert.Equal(0, await new CliApp(o, new StringWriter(), true).RunAsync(["read", Fixture("tcp-http-ipv4.pcap"), "--json", "--fields", "ip.ttl"]));
+        using var doc = System.Text.Json.JsonDocument.Parse(o.ToString());
+        var first = doc.RootElement[0];
+        Assert.Equal("1", first.GetProperty("number").GetString());
+        Assert.True(first.TryGetProperty("ip.ttl", out _));
+
+        var csv = new StringWriter();
+        Assert.Equal(0, await new CliApp(csv, new StringWriter(), true).RunAsync(["read", Fixture("tcp-http-ipv4.pcap"), "--csv"]));
+        Assert.StartsWith("number,time,source,destination,protocol,length,info", csv.ToString());
+    }
+}
+
 public class RingFileWriterTests
 {
     private static RawPacket P(int second) =>
