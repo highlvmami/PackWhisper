@@ -10,15 +10,37 @@ export async function openSettingsDialog(
   onChange: (next: AppSettings) => void,
   onUpdate: (status: UpdateStatus) => void,
 ): Promise<void> {
-  const [plugins, profiles, update] = await Promise.all([
+  const [plugins, profiles, builtIn, update] = await Promise.all([
     api.plugins().catch(() => []),
     api.profiles().catch(() => null),
+    api.builtInProfiles().catch(() => [] as string[]),
     api.update().catch(() => null),
   ]);
   dialog.innerHTML = `
     <form method="dialog" class="settings">
       <h2>${escapeHtml(t('settings.title'))}</h2>
-      ${profiles ? `<p class="muted">${escapeHtml(t('settings.profile', { name: profiles.active }))}</p>` : ''}
+      ${profiles ? `<h3>${escapeHtml(t('profileMgmt.title'))}</h3>
+      <div class="profile-box">
+        <label>${escapeHtml(t('profileMgmt.active'))}
+          <select data-profile-select>${profiles.profiles.map((n) => `<option value="${escapeHtml(n)}" ${n === profiles.active ? 'selected' : ''}>${escapeHtml(n === 'default' ? t('profileMgmt.default') : n)}</option>`).join('')}</select>
+        </label>
+        <div class="row">
+          <input type="text" maxlength="40" data-profile-name placeholder="${escapeHtml(t('profileMgmt.newName'))}" />
+          <select data-profile-from>
+            <option value="current">${escapeHtml(t('profileMgmt.fromCurrent'))}</option>
+            <option value="empty">${escapeHtml(t('profileMgmt.fromEmpty'))}</option>
+            ${builtIn.map((id) => `<option value="${id}">${escapeHtml(t(`profileMgmt.builtIn.${id}`))}</option>`).join('')}
+          </select>
+          <button type="button" class="ghost" data-profile-create>${escapeHtml(t('profileMgmt.create'))}</button>
+        </div>
+        <div class="row">
+          <button type="button" class="ghost" data-profile-delete ${profiles.active === 'default' ? 'disabled' : ''}>${escapeHtml(t('profileMgmt.delete'))}</button>
+          <button type="button" class="ghost" data-profile-export>${escapeHtml(t('profileMgmt.export'))}</button>
+          <button type="button" class="ghost" data-profile-import>${escapeHtml(t('profileMgmt.import'))}</button>
+          <input type="file" accept=".json,application/json" hidden data-profile-file />
+        </div>
+        <p class="muted small" data-profile-msg></p>
+      </div>` : ''}
       <label>${escapeHtml(t('settings.language'))}
         <select name="language">
           <option value="tr">Türkçe</option>
@@ -59,12 +81,13 @@ export async function openSettingsDialog(
         ${plugins
           .map(
             (p) =>
-              `<li><span>${escapeHtml(p.name)}</span> <span class="muted">${escapeHtml(p.version)} · ${escapeHtml(
+              `<li><label class="check"><input type="checkbox" data-plugin="${escapeHtml(p.id)}" ${p.enabled ? 'checked' : ''} /> <span>${escapeHtml(p.name)}</span></label> <span class="muted">${escapeHtml(p.version)} · ${escapeHtml(
                 p.source === 'builtin' ? t('settings.pluginBuiltin') : p.source,
               )}</span></li>`,
           )
           .join('')}
       </ul>
+      <p class="muted small">${escapeHtml(t('settings.pluginsHelp'))}</p>
       <div class="dialog-actions">
         <button type="button" class="ghost" data-reset>${escapeHtml(t('settings.reset'))}</button>
         <button value="close">${escapeHtml(t('detail.close'))}</button>
@@ -122,11 +145,60 @@ export async function openSettingsDialog(
       updateChannel: (form.elements.namedItem('updateChannel') as HTMLSelectElement).value as AppSettings['updateChannel'],
       ringBufferMegabytes: Number((form.elements.namedItem('ringBufferMegabytes') as HTMLInputElement).value) || current.ringBufferMegabytes,
       ringBufferPackets: Math.max(0, Number((form.elements.namedItem('ringBufferPackets') as HTMLInputElement).value) || 0),
+      disabledPlugins: [...form.querySelectorAll<HTMLInputElement>('[data-plugin]')].filter((c) => !c.checked).map((c) => c.dataset.plugin!),
     };
     current = await api.saveSettings(next);
     onChange(current);
     // Re-render labels in the new language while the dialog stays open.
     if (next.language !== settings.language) void openSettingsDialog(dialog, current, onChange, onUpdate);
+  });
+  // Profile management (O4): every change reloads the window so all panels pick up the new settings.
+  const msg = form.querySelector<HTMLElement>('[data-profile-msg]');
+  const say = (key: string, vars?: Record<string, string>) => { if (msg) msg.textContent = t(key, vars); };
+  const guard = async (work: () => Promise<void>) => {
+    try { await work(); } catch (e) { say(e instanceof Error && e.message.startsWith('errors.') ? e.message : 'profileMgmt.failed'); }
+  };
+  form.querySelector<HTMLSelectElement>('[data-profile-select]')?.addEventListener('change', (e) => {
+    void guard(async () => { await api.activateProfile((e.target as HTMLSelectElement).value); location.reload(); });
+  });
+  form.querySelector<HTMLButtonElement>('[data-profile-create]')?.addEventListener('click', () => {
+    void guard(async () => {
+      const name = form.querySelector<HTMLInputElement>('[data-profile-name]')!.value.trim();
+      const from = form.querySelector<HTMLSelectElement>('[data-profile-from]')!.value;
+      const made = await api.createProfile(name, from);
+      await api.activateProfile(made.name);
+      location.reload();
+    });
+  });
+  form.querySelector<HTMLButtonElement>('[data-profile-delete]')?.addEventListener('click', () => {
+    void guard(async () => {
+      if (!profiles || !window.confirm(t('profileMgmt.confirmDelete', { name: profiles.active }))) return;
+      await api.deleteProfile(profiles.active);
+      location.reload();
+    });
+  });
+  form.querySelector<HTMLButtonElement>('[data-profile-export]')?.addEventListener('click', () => {
+    void guard(async () => {
+      const file = await api.exportProfile();
+      const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${profiles?.active ?? 'profile'}.pwprofile.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      say('profileMgmt.exported');
+    });
+  });
+  const fileInput = form.querySelector<HTMLInputElement>('[data-profile-file]');
+  form.querySelector<HTMLButtonElement>('[data-profile-import]')?.addEventListener('click', () => fileInput?.click());
+  fileInput?.addEventListener('change', () => {
+    void guard(async () => {
+      const f = fileInput.files?.[0];
+      if (!f) return;
+      const made = await api.importProfile(JSON.parse(await f.text()));
+      await api.activateProfile(made.name);
+      location.reload();
+    });
   });
   form.querySelector<HTMLButtonElement>('[data-reset]')!.onclick = async () => {
     current = await api.resetSettings();

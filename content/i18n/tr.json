@@ -132,6 +132,7 @@
     "profile": "Profil: {name}",
     "plugins": "Eklentiler",
     "pluginBuiltin": "yerleşik",
+    "pluginsHelp": "Eklentileri kapatıp açma değişikliği uygulama yeniden başlatılınca geçerli olur.",
     "capture": "Yakalama",
     "ringBuffer": "Bellek sınırı (MB)",
     "ringBufferHelp": "Sınıra ulaşınca en eski paketler atılır (halka tampon). Uzun kayıtlarda bilgisayarın yavaşlamaz.",
@@ -176,6 +177,13 @@
     "filter": {
       "invalid": "Geçersiz yakalama filtresi: {detail}",
       "appNoPorts": "Bu uygulamanın şu an açık portu yok."
+    },
+    "profile": {
+      "name": "Profil adı geçersiz (1-40 karakter, / ve \\ olmaz).",
+      "exists": "Bu adda bir profil zaten var.",
+      "notFound": "Profil bulunamadı.",
+      "default": "Varsayılan profil silinemez.",
+      "file": "Bu dosya geçerli bir PackWhisper profili değil."
     }
   },
   "desktop": {
@@ -2066,6 +2074,26 @@
         "name": "Uzun süre açık bırak",
         "what": "Büyük bellek tamponu kullanır, sadece sorunlu paketler için alarm verir."
       }
+    }
+  },
+  "profileMgmt": {
+    "title": "Profiller",
+    "active": "Etkin profil",
+    "default": "Varsayılan",
+    "newName": "Yeni profil adı",
+    "fromCurrent": "Mevcut ayarlardan kopyala",
+    "fromEmpty": "Boş (varsayılanlar)",
+    "create": "Oluştur ve geç",
+    "delete": "Profili sil",
+    "export": "Dışa aktar",
+    "import": "İçe aktar",
+    "confirmDelete": "\"{name}\" profili silinsin mi?",
+    "exported": "Profil dosyası indirildi. Son kullanılan dosyalar gibi bu bilgisayara özgü değerler dahil edilmedi.",
+    "failed": "İşlem yapılamadı.",
+    "builtIn": {
+      "analysis": "Hazır: Analiz (büyük bellek)",
+      "presentation": "Hazır: Sunum (açık tema, büyük yazı)",
+      "light": "Hazır: Hafif (az bellek)"
     }
   }
 }

@@ -96,6 +96,28 @@ public sealed class SqliteSettingsStore : ISettingsStore, IDisposable
         finally { _lock.Release(); }
     }
 
+    public async Task<bool> DeleteProfileAsync(string profile, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(profile) || profile == ISettingsStore.DefaultProfile) return false;
+        await _lock.WaitAsync(ct);
+        try
+        {
+            using var command = _connection.CreateCommand();
+            command.CommandText = "DELETE FROM settings_profiles WHERE name = $p;";
+            command.Parameters.AddWithValue("$p", profile);
+            var removed = command.ExecuteNonQuery() > 0;
+            if (removed && GetActiveProfile() == profile)
+            {
+                command.CommandText = "INSERT OR REPLACE INTO app_meta(key, value) VALUES ('active_profile', $d);";
+                command.Parameters.Clear();
+                command.Parameters.AddWithValue("$d", ISettingsStore.DefaultProfile);
+                command.ExecuteNonQuery();
+            }
+            return removed;
+        }
+        finally { _lock.Release(); }
+    }
+
     public async Task<AppSettings> LoadAsync(CancellationToken ct = default)
     {
         await _lock.WaitAsync(ct);

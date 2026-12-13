@@ -132,6 +132,7 @@
     "profile": "Profile: {name}",
     "plugins": "Plugins",
     "pluginBuiltin": "built-in",
+    "pluginsHelp": "Turning plugins on or off takes effect after restarting the app.",
     "capture": "Capture",
     "ringBuffer": "Memory limit (MB)",
     "ringBufferHelp": "When the limit is reached the oldest packets are dropped (ring buffer), so long captures don't slow your computer down.",
@@ -176,6 +177,13 @@
     "filter": {
       "invalid": "Invalid capture filter: {detail}",
       "appNoPorts": "This application has no open ports right now."
+    },
+    "profile": {
+      "name": "Invalid profile name (1-40 characters, no / or \\).",
+      "exists": "A profile with this name already exists.",
+      "notFound": "Profile not found.",
+      "default": "The default profile cannot be deleted.",
+      "file": "This file is not a valid PackWhisper profile."
     }
   },
   "desktop": {
@@ -2066,6 +2074,26 @@
         "name": "Leave running for hours",
         "what": "Uses a large memory buffer and alerts only on problem packets."
       }
+    }
+  },
+  "profileMgmt": {
+    "title": "Profiles",
+    "active": "Active profile",
+    "default": "Default",
+    "newName": "New profile name",
+    "fromCurrent": "Copy current settings",
+    "fromEmpty": "Empty (defaults)",
+    "create": "Create and switch",
+    "delete": "Delete profile",
+    "export": "Export",
+    "import": "Import",
+    "confirmDelete": "Delete profile \"{name}\"?",
+    "exported": "Profile file downloaded. Values specific to this computer, such as recent files, are not included.",
+    "failed": "The action failed.",
+    "builtIn": {
+      "analysis": "Built-in: Analysis (large memory)",
+      "presentation": "Built-in: Presentation (light theme, large text)",
+      "light": "Built-in: Light (low memory)"
     }
   }
 }

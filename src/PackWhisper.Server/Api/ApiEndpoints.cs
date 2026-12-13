@@ -150,6 +150,7 @@ public static class ApiEndpoints
         api.MapSimulationApi();
         api.MapToolsApi();
         api.MapHealthApi();
+        api.MapProfilesApi();
         api.MapLearnApi();
 
         api.MapGet("/settings", async (ISettingsStore store) => Results.Ok(await store.LoadAsync()));
@@ -186,7 +187,7 @@ public static class ApiEndpoints
         Results.Json(new { code = "errors.npcap." + status.State.ToString().ToLowerInvariant(), npcap = status },
             statusCode: StatusCodes.Status409Conflict);
 
-    private static PackWhisper.Core.Sessions.RingBufferLimits Limits(AppSettings settings) =>
+    internal static PackWhisper.Core.Sessions.RingBufferLimits Limits(AppSettings settings) =>
         PackWhisper.Core.Sessions.RingBufferLimits.FromMegabytes(settings.RingBufferMegabytes, settings.RingBufferPackets);
 
     private static string SafeFileName(string? name)

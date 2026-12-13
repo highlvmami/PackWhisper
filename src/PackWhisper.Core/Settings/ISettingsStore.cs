@@ -13,6 +13,9 @@ public interface ISettingsStore
     Task SetActiveProfileAsync(string profile, CancellationToken ct = default);
     Task<IReadOnlyList<string>> ListProfilesAsync(CancellationToken ct = default);
 
+    /// <summary>Removes a profile (never the default one). Returns false when it did not exist.</summary>
+    Task<bool> DeleteProfileAsync(string profile, CancellationToken ct = default);
+
     /// <summary>Settings of the active profile.</summary>
     Task<AppSettings> LoadAsync(CancellationToken ct = default);
     Task SaveAsync(AppSettings settings, CancellationToken ct = default);
