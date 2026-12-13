@@ -1,3 +1,4 @@
+using PackWhisper.Core.Packets;
 using System.Text.Json;
 using PackWhisper.Cli;
 
@@ -81,4 +82,91 @@ public class CliTests
         }
         finally { File.Delete(dst); }
     }
+}
+
+public class CliEditTests
+{
+    private static string Fixture(string name) => Path.Combine(AppContext.BaseDirectory, "fixtures", name);
+
+    private static async Task<(int Code, string Out)> Run(params string[] args)
+    {
+        var o = new StringWriter();
+        var code = await new CliApp(o, new StringWriter(), true).RunAsync(args);
+        return (code, o.ToString());
+    }
+
+    private static async Task<int> Count(string path)
+    {
+        var o = new StringWriter();
+        await new CliApp(o, new StringWriter(), true).RunAsync(["summary", path, "--json"]);
+        using var doc = JsonDocument.Parse(o.ToString());
+        foreach (var name in new[] { "packets", "packetCount", "Packets" })
+            if (doc.RootElement.TryGetProperty(name, out var v)) return v.GetInt32();
+        throw new InvalidOperationException(o.ToString());
+    }
+
+    [Fact]
+    public async Task Merge_split_shift_and_convert_round_trip()
+    {
+        var dir = Directory.CreateTempSubdirectory("pwedit").FullName;
+        try
+        {
+            var src = Fixture("tcp-http-ipv4.pcap");
+            var total = await Count(src);
+
+            var merged = Path.Combine(dir, "merged.pcapng");
+            Assert.Equal(0, (await Run("merge", merged, src, src)).Code);
+            Assert.Equal(total * 2, await Count(merged));
+
+            var prefix = Path.Combine(dir, "part");
+            Assert.Equal(0, (await Run("split", src, prefix, "--packets", "4")).Code);
+            var parts = Directory.GetFiles(dir, "part-*.pcap");
+            Assert.Equal((total + 3) / 4, parts.Length);
+            Assert.Equal(total, (await Task.WhenAll(parts.Select(Count))).Sum());
+
+            var shifted = Path.Combine(dir, "shifted.pcap");
+            Assert.Equal(0, (await Run("shift", src, shifted, "--by", "3600")).Code);
+            Assert.Equal(total, await Count(shifted));
+
+            Assert.Equal(1, (await Run("shift", src, shifted)).Code);
+            Assert.Equal(1, (await Run("split", src, prefix)).Code);
+
+            var converted = Path.Combine(dir, "c.pcapng");
+            Assert.Equal(0, (await Run("convert", src, converted)).Code);
+            Assert.Equal(total, await Count(converted));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+}
+
+public class CaptureEditorTests
+{
+    private static RawPacket P(int second) =>
+        new(DateTimeOffset.UnixEpoch.AddSeconds(second), PackWhisper.Core.Packets.LinkType.Ethernet, [1, 2, 3], 3);
+
+    [Fact]
+    public void Merge_orders_by_time_and_concatenate_keeps_file_order()
+    {
+        var a = new List<RawPacket> { P(1), P(5) };
+        var b = new List<RawPacket> { P(2), P(3) };
+        Assert.Equal([1, 2, 3, 5], PackWhisper.Capture.Files.CaptureEditor.Merge([a, b]).Select(p => (int)p.Timestamp.ToUnixTimeSeconds()));
+        Assert.Equal([1, 5, 2, 3], PackWhisper.Capture.Files.CaptureEditor.Concatenate([a, b]).Select(p => (int)p.Timestamp.ToUnixTimeSeconds()));
+    }
+
+    [Fact]
+    public void Split_by_duration_starts_a_new_part_after_the_given_time()
+    {
+        var parts = PackWhisper.Capture.Files.CaptureEditor.SplitByDuration([P(0), P(1), P(10), P(11), P(25)], 10);
+        Assert.Equal([2, 2, 1], parts.Select(x => x.Count));
+    }
+
+    [Fact]
+    public void Trim_and_shift_work_on_time()
+    {
+        var all = new List<RawPacket> { P(0), P(10), P(20) };
+        Assert.Single(PackWhisper.Capture.Files.CaptureEditor.Trim(all, UnixTime(5), UnixTime(15)));
+        Assert.Equal(-5, PackWhisper.Capture.Files.CaptureEditor.Shift(all, TimeSpan.FromSeconds(-5))[0].Timestamp.ToUnixTimeSeconds());
+    }
+
+    private static DateTimeOffset UnixTime(int s) => DateTimeOffset.UnixEpoch.AddSeconds(s);
 }

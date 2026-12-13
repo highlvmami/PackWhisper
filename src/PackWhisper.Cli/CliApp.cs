@@ -46,6 +46,10 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
                 case "summary" when rest.Length >= 2: return await SummaryAsync(rest[1], flags.Contains("--json"), ct);
                 case "stats" when rest.Length >= 3: return await StatsAsync(rest[1], rest[2], flags.Contains("--json"), flags.Contains("--csv"), ct);
                 case "anonymize" when rest.Length >= 3: return await AnonymizeAsync(rest[1], rest[2], flags.Contains("--keep-payload"), ct);
+                case "merge" when rest.Length >= 3: return await MergeAsync(rest[1], rest.Skip(2).ToArray(), flags.Contains("--append"), ct);
+                case "split" when rest.Length >= 3: return await SplitAsync(rest[1], rest[2], Option("--packets"), Option("--seconds"), ct);
+                case "shift" when rest.Length >= 3: return await ShiftAsync(rest[1], rest[2], Option("--by"), ct);
+                case "convert" when rest.Length >= 3: return await ConvertAsync(rest[1], rest[2], ct);
                 case "capture" when rest.Length >= 2: return await CaptureAsync(rest[1], Option("--out"), Option("--filter"), Option("--seconds"), Option("--count"), ct);
                 case "subnet" when rest.Length >= 2: return Subnet(rest[1], flags.Contains("--json"));
                 default:
@@ -86,6 +90,10 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
                 summary <file> [--json]              Totals, speed and quality of a capture
                 stats <kind> <file> [--json|--csv]   kind: hierarchy, conversations, endpoints, lengths, dns, http
                 anonymize <in> <out> [--keep-payload]  Write a shareable copy with pseudonymised addresses
+                merge <out> <in...> [--append]       Merge captures by time (--append keeps file order)
+                split <in> <prefix> --packets <n> | --seconds <n>  Cut a capture into several files
+                shift <in> <out> --by <seconds>      Move all timestamps (negative = earlier)
+                convert <in> <out>                   Convert between pcap and pcapng (by the output extension)
                 capture <interface> --out <file> [--filter bpf] [--seconds n] [--count n]
                                                      Capture packets to a pcapng file (stops with Ctrl+C)
                 subnet <address/prefix> [--json]     Subnet calculator
@@ -104,6 +112,10 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
                 summary <dosya> [--json]             Yakalamanın toplamları, hızı ve kalitesi
                 stats <tür> <dosya> [--json|--csv]   tür: hierarchy, conversations, endpoints, lengths, dns, http
                 anonymize <giriş> <çıkış> [--keep-payload]  Adresleri takma adlarla değiştirilmiş paylaşılabilir kopya yaz
+                merge <çıkış> <giriş...> [--append]  Kayıtları zamana göre birleştir (--append dosya sırasını korur)
+                split <giriş> <önek> --packets <n> | --seconds <n>  Kaydı birkaç dosyaya böl
+                shift <giriş> <çıkış> --by <saniye>  Tüm zaman damgalarını kaydır (eksi = geriye)
+                convert <giriş> <çıkış>              pcap ve pcapng arasında dönüştür (çıkış uzantısına göre)
                 capture <arayüz> --out <dosya> [--filter bpf] [--seconds n] [--count n]
                                                      Paketleri pcapng dosyasına yakala (Ctrl+C ile durur)
                 subnet <adres/önek> [--json]         Alt ağ hesaplayıcı
@@ -241,6 +253,64 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
             ? $"{report.Packets} packets written to {outPath}: {report.IpAddresses} IP and {report.MacAddresses} MAC addresses replaced, {report.Skipped} packets left out."
             : $"{report.Packets} paket {outPath} dosyasına yazıldı: {report.IpAddresses} IP ve {report.MacAddresses} MAC adresi değiştirildi, {report.Skipped} paket dışarıda bırakıldı.");
         if (keepPayload) output.WriteLine(english ? "Application data was kept: the file may still hold names and other private content." : "Uygulama verisi bırakıldı: dosyada hâlâ adlar ve başka özel içerik olabilir.");
+        return Ok;
+    }
+
+    private static async Task<List<RawPacket>> LoadAsync(string path, CancellationToken ct)
+    {
+        await using var source = FilePacketSource.Open(path);
+        var list = new List<RawPacket>();
+        await foreach (var raw in source.ReadAsync(ct)) list.Add(raw);
+        return list;
+    }
+
+    private static void Save(string path, IReadOnlyList<RawPacket> packets)
+    {
+        using var file = File.Create(path);
+        CaptureExporter.Write(file, packets.Select(p => new ExportItem(p, p.Comment)).ToArray(), CaptureEditor.FormatFor(path, packets));
+    }
+
+    private async Task<int> MergeAsync(string outPath, string[] inputs, bool append, CancellationToken ct)
+    {
+        var lists = new List<IReadOnlyList<RawPacket>>();
+        foreach (var input in inputs) lists.Add(await LoadAsync(input, ct));
+        var merged = append ? CaptureEditor.Concatenate(lists) : CaptureEditor.Merge(lists);
+        Save(outPath, merged);
+        output.WriteLine(english ? $"{merged.Count} packets from {inputs.Length} files written to {outPath}" : $"{inputs.Length} dosyadan {merged.Count} paket {outPath} dosyasına yazıldı");
+        return Ok;
+    }
+
+    private async Task<int> SplitAsync(string input, string prefix, string? packets, string? seconds, CancellationToken ct)
+    {
+        var all = await LoadAsync(input, ct);
+        List<List<RawPacket>> parts;
+        if (int.TryParse(packets, out var n) && n > 0) parts = CaptureEditor.SplitByCount(all, n);
+        else if (double.TryParse(seconds, NumberStyles.Float, CultureInfo.InvariantCulture, out var s) && s > 0) parts = CaptureEditor.SplitByDuration(all, s);
+        else { error.WriteLine(english ? "Give --packets <n> or --seconds <n>." : "--packets <n> ya da --seconds <n> ver."); return Usage; }
+        var extension = input.EndsWith(".pcap", StringComparison.OrdinalIgnoreCase) ? ".pcap" : ".pcapng";
+        for (var i = 0; i < parts.Count; i++) Save($"{prefix}-{i + 1:D3}{extension}", parts[i]);
+        output.WriteLine(english ? $"{all.Count} packets split into {parts.Count} files ({prefix}-001{extension} ...)" : $"{all.Count} paket {parts.Count} dosyaya bölündü ({prefix}-001{extension} ...)");
+        return Ok;
+    }
+
+    private async Task<int> ShiftAsync(string input, string outPath, string? by, CancellationToken ct)
+    {
+        if (!double.TryParse(by, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds))
+        {
+            error.WriteLine(english ? "Give the shift in seconds with --by <seconds> (negative moves back)." : "Kaydırmayı --by <saniye> ile ver (eksi değer geriye alır).");
+            return Usage;
+        }
+        var shifted = CaptureEditor.Shift(await LoadAsync(input, ct), TimeSpan.FromSeconds(seconds));
+        Save(outPath, shifted);
+        output.WriteLine(english ? $"{shifted.Count} packets shifted by {seconds} s and written to {outPath}" : $"{shifted.Count} paket {seconds} sn kaydırıldı ve {outPath} dosyasına yazıldı");
+        return Ok;
+    }
+
+    private async Task<int> ConvertAsync(string input, string outPath, CancellationToken ct)
+    {
+        var all = await LoadAsync(input, ct);
+        Save(outPath, all);
+        output.WriteLine(english ? $"{all.Count} packets written to {outPath}" : $"{all.Count} paket {outPath} dosyasına yazıldı");
         return Ok;
     }
 
