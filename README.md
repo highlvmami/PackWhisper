@@ -29,8 +29,7 @@ her alanın ne işe yaradığını da sade bir Türkçeyle görürsün. Paket i�
 telemetri yoktur, her şey kendi bilgisayarında kalır.
 
 > [!NOTE]
-> Proje 14 aşamada geliştiriliyor, şu an 13. aşama tamamlandı.
-> Sıradaki aşama, komut satırı, eklentiler ve son cilalar. Ayrıntılar [yol haritasında](#yol-haritası).
+> Proje 14 aşamada geliştirildi, 14. aşama tamamlandı. Sürüm 0.14.0 hazırlanıyor. Ayrıntılar [yol haritasında](#yol-haritası).
 
 ## Özellikler
 
@@ -144,8 +143,8 @@ dotnet run --project src/PackWhisper.Desktop
 **Testler:**
 
 ```powershell
-dotnet test                   # 420 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
-cd frontend; npm test         # 134 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
+dotnet test                   # 437 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
+cd frontend; npm test         # 137 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
 ```
 
 Test dosyaları (`tests/fixtures`) belgeleme için ayrılmış adres aralıklarını kullanır ve betikle üretilir (`python scripts/fixtures/make_fixtures.py`); kişisel veri içermez.
@@ -160,7 +159,7 @@ flowchart LR
   subgraph Sources["IPacketSource"]
     Live["Canlı (Npcap)"]
     File["pcap / pcapng"]
-    Demo["Demo (Aşama 14)"]
+    Demo["Demo kayıtları"]
   end
   Sources --> Raw["RawPacket"]
   Raw --> Pipe["Çözücü zinciri<br/>(eklentiler)"]
@@ -208,14 +207,14 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma:
 | 11 | Ağ araçları | J1–J6 | Tamam |
 | 12 | Öğrenme | E2–E5 | Tamam |
 | 13 | Paylaşım ve ek özellikler | M3, M4 ve ek maddeler | Tamam |
-| 14 | CLI, eklentiler ve cila | O2, O1, O4, I1, I2, P4, P18–P22 | Sırada |
+| 14 | CLI, eklentiler ve cila | O2, O1, O4, I1, I2, P4, P18–P22 | Tamam |
 
 <details>
 <summary><b>P grubu: profesyonel cila</b></summary>
 
 | ID | Özellik |
 |---|---|
-| P4 | winget paketi (`winget install PackWhisper`) |
+| P4 | winget manifesti hazır, gönderim sessiz kurulum desteğini bekliyor (docs/WINGET.md) (tamam) |
 | P5 | Wireshark tarzı filtre: `ip.addr == 1.2.3.4`, `tcp.flags.syn == 1`, `&&`, `\|\|` (tamam) |
 | P6 | Akışı takip et: bir TCP/UDP konuşmasının tamamı metin veya hex olarak (tamam) |
 | P7 | İstatistikler menüsü: Konuşmalar, Uç noktalar, Protokol hiyerarşisi, Paket boyutları (tamam) |
@@ -229,11 +228,11 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma:
 | P15 | Paneller: boyutlandırma, gizleme, düzenin hatırlanması (tamam) |
 | P16 | Başlangıç ekranı ve son açılan dosyalar (tamam) |
 | P17 | Erişilebilirlik ve yüksek DPI (tamam) |
-| P18 | Performans ölçümü (5.000 / 20.000 paket/sn, 1 GB dosya) |
-| P19 | Kod kapsamı, CodeQL, Dependabot |
-| P20 | Kullanıcı kılavuzu sitesi |
-| P21 | CONTRIBUTING, SECURITY.md, şablonlar |
-| P22 | İngilizce README |
+| P18 | Performans ölçümü: 5.000 paket/sn hedefi aşıldı (yaklaşık 19.000), 135 MB dosya ölçüldü, 1 GB dosya denenmedi (docs/PERFORMANCE.md) |
+| P19 | Kod kapsamı, CodeQL, Dependabot (tamam) |
+| P20 | Kullanıcı kılavuzu sitesi (tamam) |
+| P21 | CONTRIBUTING, SECURITY.md, şablonlar (tamam) |
+| P22 | İngilizce README (tamam) |
 </details>
 
 Her sürümün değişiklikleri: [docs/changelog](docs/changelog).
