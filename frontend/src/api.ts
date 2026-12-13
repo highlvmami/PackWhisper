@@ -73,6 +73,7 @@ export const api = {
   compare: (a: A.CaptureSummary, b: A.CaptureSummary) => request<A.Comparison>('POST', '/api/analysis/compare', { a, b }),
   expert: (severity?: string) => request<A.ExpertReport>('GET', `/api/analysis/expert${severity ? `?severity=${severity}` : ''}`),
   stats: <T>(kind: string) => request<T>('GET', `/api/analysis/stats/${kind}`),
+  voip: () => request<A.RtpStream[]>('GET', '/api/analysis/voip'),
   files: () => request<A.ExtractedFile[]>('GET', '/api/analysis/files'),
   followStream: (connection: string, decrypt = false) => request<A.FollowedStream>('GET', `/api/analysis/stream?connection=${encodeURIComponent(connection)}${decrypt ? '&decrypt=true' : ''}`),
   tlsKeys: () => request<{ secrets: number }>('GET', '/api/analysis/tls/keys'),

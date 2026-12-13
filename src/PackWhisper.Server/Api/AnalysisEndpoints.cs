@@ -89,6 +89,15 @@ public static class AnalysisEndpoints
             return Results.File(data, "application/octet-stream", FileExtractor.SafeName(file.Name, "download"));
         });
 
+        // RTP streams (voice/video over UDP): statistics, and G.711 audio as WAV when the user saves it.
+        a.MapGet("/voip", (SessionManager s, GeoService geo) => Results.Ok(RtpAnalysis.Streams(Input(s, geo))));
+        a.MapGet("/voip/audio", (SessionManager s, GeoService geo, string id, HttpContext http) =>
+        {
+            if (RtpAnalysis.ToWav(Input(s, geo), id) is not { } wav) return Results.NotFound(new ApiError("errors.notFound"));
+            http.Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return Results.File(wav, "audio/wav", "call.wav");
+        });
+
         // P6: payload goes to the screen only (H3); nothing is written anywhere.
         a.MapGet("/stream", (SessionManager s, GeoService geo, TlsKeyLog keys, string connection, bool? decrypt) =>
         {

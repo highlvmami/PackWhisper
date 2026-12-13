@@ -479,6 +479,39 @@ public class InsightsTests
         Assert.Contains(plain.Chunks, c => !c.FromClient && Encoding.ASCII.GetString(c.Data).EndsWith("hi"));
     }
 
+    [Fact]
+    public void Rtp_stream_reports_codec_loss_jitter_and_exports_wav()
+    {
+        var s = new Script();
+        for (var n = 0; n < 12; n++)
+        {
+            if (n == 5) continue; // one packet lost
+            var rtp = new byte[12 + 160];
+            rtp[0] = 0x80; rtp[1] = 0; // version 2, PCMU
+            rtp[2] = (byte)(n >> 8); rtp[3] = (byte)n;
+            var ts = (uint)(n * 160);
+            rtp[4] = (byte)(ts >> 24); rtp[5] = (byte)(ts >> 16); rtp[6] = (byte)(ts >> 8); rtp[7] = (byte)ts;
+            rtp[8] = 0xAB; rtp[11] = 0x01;
+            for (var k = 12; k < rtp.Length; k++) rtp[k] = 0xFF; // PCMU silence
+            s.Send(Ipv4Udp(Client, Server, 16384, 20000, rtp), n * 20.0);
+        }
+        // DNS must not be mistaken for RTP.
+        s.Send(Ipv4Udp(Client, "8.8.8.8", 53000, 53, ProtocolPayloads.DnsQuery(1, "a.example")), 300);
+
+        var input = s.Input();
+        var stream = Assert.Single(RtpAnalysis.Streams(input));
+        Assert.Equal("G.711 PCMU", stream.Codec);
+        Assert.Equal(11, stream.Packets);
+        Assert.Equal(1, stream.Lost);
+        Assert.InRange(stream.LostPercent, 8, 9.5);
+        Assert.True(stream.CanExportAudio);
+
+        var wav = RtpAnalysis.ToWav(input, stream.Id)!;
+        Assert.Equal("RIFF", Encoding.ASCII.GetString(wav, 0, 4));
+        Assert.Equal(44 + 11 * 160 * 2, wav.Length);
+        Assert.Equal(0, BitConverter.ToInt16(wav, 44)); // PCMU 0xFF is silence
+    }
+
 }
 
 public class InsightsScanTests

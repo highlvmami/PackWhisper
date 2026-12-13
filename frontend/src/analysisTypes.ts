@@ -74,3 +74,22 @@ export interface ExtractedFile {
   host: string;
   path: string;
 }
+
+/** A voice or video stream over RTP. */
+export interface RtpStream {
+  id: string;
+  source: string;
+  destination: string;
+  sourcePort: number;
+  destinationPort: number;
+  ssrc: number;
+  payloadType: number;
+  codec: string;
+  packets: number;
+  lost: number;
+  lostPercent: number;
+  jitterMs: number;
+  durationSeconds: number;
+  canExportAudio: boolean;
+  firstPacket: number;
+}

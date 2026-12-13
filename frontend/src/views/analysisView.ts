@@ -10,10 +10,10 @@ import { saveBlob } from '../exportImage';
 import { average, sparkline, type HealthRecord } from '../healthHistory';
 import { sortRows, toCsv, toJson, type Row } from '../tableExport';
 
-export type Section = 'health' | 'overview' | 'apps' | 'alerts' | 'dns' | 'site' | 'quality' | 'trackers' | 'compare' | 'expert' | 'files' | 'stats';
+export type Section = 'health' | 'overview' | 'apps' | 'alerts' | 'dns' | 'site' | 'quality' | 'trackers' | 'compare' | 'expert' | 'files' | 'voip' | 'stats';
 export type StatsKind = 'hierarchy' | 'conversations' | 'endpoints' | 'lengths' | 'dns' | 'http';
 
-export const SECTIONS: readonly Section[] = ['health', 'overview', 'apps', 'alerts', 'dns', 'site', 'quality', 'trackers', 'compare', 'expert', 'files', 'stats'];
+export const SECTIONS: readonly Section[] = ['health', 'overview', 'apps', 'alerts', 'dns', 'site', 'quality', 'trackers', 'compare', 'expert', 'files', 'voip', 'stats'];
 export const STATS_KINDS: readonly StatsKind[] = ['hierarchy', 'conversations', 'endpoints', 'lengths', 'dns', 'http'];
 
 export interface AnalysisDeps {
@@ -112,8 +112,21 @@ export class AnalysisView {
       case 'compare': return this.compare();
       case 'expert': return this.expert(await api.expert(this.expertSeverity || undefined));
       case 'files': return this.files(await api.files());
+      case 'voip': return this.voip(await api.voip());
       case 'stats': return this.stats();
     }
+  }
+
+  private voip(list: A.RtpStream[]): string {
+    const rows = list.map((r) => `<tr>
+      <td>${escapeHtml(r.source)}:${r.sourcePort} → ${escapeHtml(r.destination)}:${r.destinationPort}</td><td>${escapeHtml(r.codec)}</td>
+      <td class="num">${formatNumber(r.packets)}</td><td class="num">${r.lost} (${r.lostPercent.toFixed(1)} %)</td>
+      <td class="num">${r.jitterMs.toFixed(1)} ms</td><td class="num">${formatDuration(r.durationSeconds)}</td>
+      <td><button type="button" class="ghost" data-packet="${r.firstPacket}">${escapeHtml(t('an.voip.first'))}</button>
+      ${r.canExportAudio ? `<a class="button ghost" href="/api/analysis/voip/audio?id=${encodeURIComponent(r.id)}" download="call.wav">${escapeHtml(t('an.voip.audio'))}</a>` : ''}</td></tr>`).join('');
+    return AnalysisView.intro('an.voip.intro')
+      + (list.length === 0 ? `<div class="empty">${escapeHtml(t('an.voip.none'))}</div>`
+        : `<table class="an-table"><thead><tr><th>${escapeHtml(t('an.voip.stream'))}</th><th>${escapeHtml(t('an.voip.codec'))}</th><th class="num">${escapeHtml(t('an.stats.packets'))}</th><th class="num">${escapeHtml(t('an.voip.lost'))}</th><th class="num">${escapeHtml(t('an.voip.jitter'))}</th><th class="num">${escapeHtml(t('an.stats.duration'))}</th><th></th></tr></thead><tbody>${rows}</tbody></table>`);
   }
 
   private files(list: A.ExtractedFile[]): string {

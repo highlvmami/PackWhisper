@@ -1057,7 +1057,8 @@
       "expert": "Uzman bilgisi",
       "stats": "İstatistikler",
       "health": "Ağ sağlığı geçmişi",
-      "files": "Dosyalar"
+      "files": "Dosyalar",
+      "voip": "Sesli arama (RTP)"
     },
     "refresh": "Yenile",
     "noData": "Henüz veri yok. Bir yakalama başlat ya da dosya aç.",
@@ -1302,6 +1303,16 @@
       "save": "Kaydet",
       "show": "Bağlantıya git",
       "partial": "Eksik"
+    },
+    "voip": {
+      "intro": "UDP üzerinde akan ses ve görüntü akışları. Kayıp, sıra numarası boşluklarından; titreşim (jitter) RFC 3550 yöntemiyle hesaplanır. G.711 sesi WAV olarak kaydedilebilir. Şifreli (SRTP) akışlar çözülmez.",
+      "none": "Bu yakalamada RTP akışı bulunamadı.",
+      "stream": "Akış",
+      "codec": "Kodek",
+      "lost": "Kayıp",
+      "jitter": "Titreşim",
+      "first": "İlk paket",
+      "audio": "Sesi kaydet"
     }
   },
   "findings": {
