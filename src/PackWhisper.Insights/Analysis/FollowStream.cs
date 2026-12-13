@@ -16,7 +16,9 @@ public static class FollowStream
 {
     public const int MaxBytes = 2 * 1024 * 1024;
 
-    public static FollowedStream? Build(AnalysisInput input, string connectionKey)
+    public static FollowedStream? Build(AnalysisInput input, string connectionKey) => Build(input, connectionKey, MaxBytes);
+
+    public static FollowedStream? Build(AnalysisInput input, string connectionKey, int maxBytes)
     {
         var connection = input.Connections.FirstOrDefault(c => c.Key == connectionKey);
         if (connection is null) return null;
@@ -53,9 +55,9 @@ public static class FollowStream
                 if (next[d] is not { } cur || unchecked((int)(after - cur)) > 0) next[d] = after;
             }
 
-            if (clientBytes + serverBytes + payload.Length > MaxBytes)
+            if (clientBytes + serverBytes + payload.Length > maxBytes)
             {
-                payload = payload[..Math.Max(0, MaxBytes - (int)(clientBytes + serverBytes))];
+                payload = payload[..Math.Max(0, maxBytes - (int)(clientBytes + serverBytes))];
                 truncated = true;
             }
             if (payload.Length == 0) break;

@@ -298,6 +298,46 @@ public class InsightsTests
         Assert.Contains("US", summary.Countries.Keys);
         Assert.DoesNotContain("abc", System.Text.Json.JsonSerializer.Serialize(summary));
     }
+    [Fact]
+    public void File_extractor_finds_a_chunked_gzip_download_and_names_it()
+    {
+        var s = new Script();
+        s.Handshake(50001, 80, 0);
+        var request = Text("GET /files/report.txt HTTP/1.1\r\nHost: files.example.test\r\n\r\n");
+        s.C(50001, 80, 1001, 5001, Psh | Ack, 30, request);
+        var plain = Encoding.ASCII.GetBytes("hello from the server, hello from the server");
+        byte[] gz;
+        using (var ms = new MemoryStream())
+        {
+            using (var g = new System.IO.Compression.GZipStream(ms, System.IO.Compression.CompressionMode.Compress, true)) g.Write(plain);
+            gz = ms.ToArray();
+        }
+        var head = Text("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nTransfer-Encoding: chunked\r\n\r\n");
+        var chunked = head.Concat(Text(gz.Length.ToString("x") + "\r\n")).Concat(gz).Concat(Text("\r\n0\r\n\r\n")).ToArray();
+        s.S(50001, 80, 5001, 1001 + (uint)request.Length, Psh | Ack, 60, chunked);
+
+        var files = FileExtractor.Find(s.Input());
+        var file = Assert.Single(files);
+        Assert.Equal("report.txt", file.Name);
+        Assert.Equal("text/plain", file.ContentType);
+        Assert.Equal(plain.Length, file.Size);
+        Assert.True(file.Complete);
+        Assert.Equal("files.example.test", file.Host);
+        Assert.Null(file.Data);
+
+        var full = FileExtractor.Get(s.Input(), file.Connection, file.Index)!;
+        Assert.Equal(plain, full.Data);
+    }
+
+    [Theory]
+    [InlineData("../../Windows/system32/evil.dll", "evil.dll")]
+    [InlineData("C:\\temp\\a.txt", "a.txt")]
+    [InlineData("CON.txt", "fallback")]
+    [InlineData("", "fallback")]
+    [InlineData("a<b>.txt", "ab.txt")]
+    public void File_names_are_made_safe(string input, string expected) =>
+        Assert.Equal(expected, FileExtractor.SafeName(input, "fallback"));
+
 }
 
 public class InsightsScanTests
@@ -321,4 +361,5 @@ public class InsightsScanTests
         Assert.DoesNotContain(SuspiciousTraffic.Analyze(input), f => f.Key == "findings.unusualPort");
         Assert.Contains(SuspiciousTraffic.Analyze(input, new SuspiciousThresholds(FailedConnections: 5)), f => f.Key == "findings.failedToHost" || f.Key == "findings.failedConnections");
     }
+
 }

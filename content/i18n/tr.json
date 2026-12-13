@@ -1054,7 +1054,8 @@
       "compare": "Karşılaştır",
       "expert": "Uzman bilgisi",
       "stats": "İstatistikler",
-      "health": "Ağ sağlığı geçmişi"
+      "health": "Ağ sağlığı geçmişi",
+      "files": "Dosyalar"
     },
     "refresh": "Yenile",
     "noData": "Henüz veri yok. Bir yakalama başlat ya da dosya aç.",
@@ -1287,6 +1288,18 @@
       "when": "Zaman",
       "clear": "Geçmişi temizle",
       "privacy": "Sadece bu sayılar saklanır; adres, ad veya paket verisi saklanmaz. Yakalama kapalıyken hiçbir şey toplanmaz."
+    },
+    "files": {
+      "intro": "Şifrelenmemiş HTTP yanıtlarında bulunan dosyalar. HTTPS içeriği şifreli olduğu için görünmez. Dosya yakalamadan yeniden kurulur ve ancak sen Kaydet'e basınca diske yazılır.",
+      "warning": "İndirdiğin dosya zararlı olabilir. Adı ve içeriği ağdan geldiği gibidir. Açmadan önce kaynağına güven.",
+      "none": "Bu yakalamada çıkarılabilecek bir HTTP dosyası yok.",
+      "name": "Ad",
+      "type": "Tür",
+      "size": "Boyut",
+      "host": "Sunucu",
+      "save": "Kaydet",
+      "show": "Bağlantıya git",
+      "partial": "Eksik"
     }
   },
   "findings": {

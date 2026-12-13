@@ -79,6 +79,16 @@ public static class AnalysisEndpoints
         // P8
         a.MapGet("/expert", (SessionManager s, GeoService geo, string? severity) => Results.Ok(ExpertInfo.Build(Input(s, geo), severity)));
 
+        // Files in plain HTTP responses. The list carries no file contents; the user saves one with an explicit click.
+        a.MapGet("/files", (SessionManager s, GeoService geo) => Results.Ok(FileExtractor.Find(Input(s, geo))));
+        a.MapGet("/files/download", (SessionManager s, GeoService geo, string connection, int index, HttpContext http) =>
+        {
+            if (FileExtractor.Get(Input(s, geo), connection, index) is not { Data: { } data } file) return Results.NotFound(new ApiError("errors.notFound"));
+            // Never let the browser guess a type or run the file: always a download, always opaque bytes.
+            http.Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return Results.File(data, "application/octet-stream", FileExtractor.SafeName(file.Name, "download"));
+        });
+
         // P6: payload goes to the screen only (H3); nothing is written anywhere.
         a.MapGet("/stream", (SessionManager s, GeoService geo, string connection) =>
             FollowStream.Build(Input(s, geo), connection) is { } f ? Results.Ok(f) : Results.NotFound(new ApiError("errors.notFound")));

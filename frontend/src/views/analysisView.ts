@@ -10,10 +10,10 @@ import { saveBlob } from '../exportImage';
 import { average, sparkline, type HealthRecord } from '../healthHistory';
 import { sortRows, toCsv, toJson, type Row } from '../tableExport';
 
-export type Section = 'health' | 'overview' | 'apps' | 'alerts' | 'dns' | 'site' | 'quality' | 'trackers' | 'compare' | 'expert' | 'stats';
+export type Section = 'health' | 'overview' | 'apps' | 'alerts' | 'dns' | 'site' | 'quality' | 'trackers' | 'compare' | 'expert' | 'files' | 'stats';
 export type StatsKind = 'hierarchy' | 'conversations' | 'endpoints' | 'lengths' | 'dns' | 'http';
 
-export const SECTIONS: readonly Section[] = ['health', 'overview', 'apps', 'alerts', 'dns', 'site', 'quality', 'trackers', 'compare', 'expert', 'stats'];
+export const SECTIONS: readonly Section[] = ['health', 'overview', 'apps', 'alerts', 'dns', 'site', 'quality', 'trackers', 'compare', 'expert', 'files', 'stats'];
 export const STATS_KINDS: readonly StatsKind[] = ['hierarchy', 'conversations', 'endpoints', 'lengths', 'dns', 'http'];
 
 export interface AnalysisDeps {
@@ -111,8 +111,21 @@ export class AnalysisView {
       case 'trackers': return this.trackers(await api.trackers());
       case 'compare': return this.compare();
       case 'expert': return this.expert(await api.expert(this.expertSeverity || undefined));
+      case 'files': return this.files(await api.files());
       case 'stats': return this.stats();
     }
+  }
+
+  private files(list: A.ExtractedFile[]): string {
+    const rows = list.map((f) => `<tr>
+      <td>${escapeHtml(f.name)}</td><td>${escapeHtml(f.contentType || '-')}</td><td class="num">${escapeHtml(formatBytes(f.size))}</td>
+      <td>${escapeHtml(f.host)}</td><td class="mono small" title="${escapeHtml(f.sha256)}">${escapeHtml(f.sha256.slice(0, 12))}…</td>
+      <td>${f.complete ? '' : `<span class="badge warn">${escapeHtml(t('an.files.partial'))}</span> `}<a class="button ghost" href="/api/analysis/files/download?connection=${encodeURIComponent(f.connection)}&index=${f.index}" download="${escapeHtml(f.name)}">${escapeHtml(t('an.files.save'))}</a>
+      <button type="button" class="ghost" data-connection="${escapeHtml(f.connection)}">${escapeHtml(t('an.files.show'))}</button></td></tr>`).join('');
+    return AnalysisView.intro('an.files.intro')
+      + `<p class="warn-note">${escapeHtml(t('an.files.warning'))}</p>`
+      + (list.length === 0 ? `<div class="empty">${escapeHtml(t('an.files.none'))}</div>`
+        : `<table class="an-table"><thead><tr><th>${escapeHtml(t('an.files.name'))}</th><th>${escapeHtml(t('an.files.type'))}</th><th class="num">${escapeHtml(t('an.files.size'))}</th><th>${escapeHtml(t('an.files.host'))}</th><th>SHA-256</th><th></th></tr></thead><tbody>${rows}</tbody></table>`);
   }
 
   // ---------- helpers ----------

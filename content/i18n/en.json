@@ -1054,7 +1054,8 @@
       "compare": "Compare",
       "expert": "Expert info",
       "stats": "Statistics",
-      "health": "Network health history"
+      "health": "Network health history",
+      "files": "Files"
     },
     "refresh": "Refresh",
     "noData": "No data yet. Start a capture or open a file.",
@@ -1287,6 +1288,18 @@
       "when": "Time",
       "clear": "Clear history",
       "privacy": "Only these numbers are kept: no addresses, names or packet data. Nothing is collected while no capture is open."
+    },
+    "files": {
+      "intro": "Files found in unencrypted HTTP responses. HTTPS content is encrypted and not visible. A file is rebuilt from the capture and written to disk only when you press Save.",
+      "warning": "A downloaded file may be harmful. Its name and content are exactly what came over the network. Only open it if you trust where it came from.",
+      "none": "No HTTP files can be extracted from this capture.",
+      "name": "Name",
+      "type": "Type",
+      "size": "Size",
+      "host": "Server",
+      "save": "Save",
+      "show": "Go to connection",
+      "partial": "Incomplete"
     }
   },
   "findings": {

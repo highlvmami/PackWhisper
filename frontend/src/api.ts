@@ -73,6 +73,7 @@ export const api = {
   compare: (a: A.CaptureSummary, b: A.CaptureSummary) => request<A.Comparison>('POST', '/api/analysis/compare', { a, b }),
   expert: (severity?: string) => request<A.ExpertReport>('GET', `/api/analysis/expert${severity ? `?severity=${severity}` : ''}`),
   stats: <T>(kind: string) => request<T>('GET', `/api/analysis/stats/${kind}`),
+  files: () => request<A.ExtractedFile[]>('GET', '/api/analysis/files'),
   followStream: (connection: string) => request<A.FollowedStream>('GET', `/api/analysis/stream?connection=${encodeURIComponent(connection)}`),
   // Stage 9: laboratory (simulations only; nothing here touches captured data).
   simPresets: () => request<L.Preset[]>('GET', '/api/sim/presets'),
