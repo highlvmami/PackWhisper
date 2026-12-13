@@ -170,3 +170,39 @@ public class CaptureEditorTests
 
     private static DateTimeOffset UnixTime(int s) => DateTimeOffset.UnixEpoch.AddSeconds(s);
 }
+
+public class RingFileWriterTests
+{
+    private static RawPacket P(int second) =>
+        new(DateTimeOffset.UnixEpoch.AddSeconds(second), PackWhisper.Core.Packets.LinkType.Ethernet, [1, 2, 3, 4], 4);
+
+    [Fact]
+    public void Keeps_only_the_newest_files()
+    {
+        var dir = Directory.CreateTempSubdirectory("pwring").FullName;
+        try
+        {
+            var ring = new PackWhisper.Capture.Files.RingFileWriter(Path.Combine(dir, "cap"), ".pcapng", keepFiles: 2, packetsPerFile: 3, secondsPerFile: double.PositiveInfinity);
+            for (var i = 0; i < 10; i++) ring.Add(P(i));
+            ring.Flush();
+            Assert.Equal(10, ring.TotalPackets);
+            var files = Directory.GetFiles(dir).Select(f => Path.GetFileName(f)!).OrderBy(x => x).ToArray();
+            Assert.Equal(["cap-003.pcapng", "cap-004.pcapng"], files);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Starts_a_new_file_after_the_given_seconds()
+    {
+        var dir = Directory.CreateTempSubdirectory("pwring").FullName;
+        try
+        {
+            var ring = new PackWhisper.Capture.Files.RingFileWriter(Path.Combine(dir, "t"), ".pcapng", keepFiles: 10, packetsPerFile: 1000, secondsPerFile: 5);
+            foreach (var s in new[] { 0, 1, 6, 7, 20 }) ring.Add(P(s));
+            ring.Flush();
+            Assert.Equal(3, Directory.GetFiles(dir).Length);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+}

@@ -50,7 +50,7 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
                 case "split" when rest.Length >= 3: return await SplitAsync(rest[1], rest[2], Option("--packets"), Option("--seconds"), ct);
                 case "shift" when rest.Length >= 3: return await ShiftAsync(rest[1], rest[2], Option("--by"), ct);
                 case "convert" when rest.Length >= 3: return await ConvertAsync(rest[1], rest[2], ct);
-                case "capture" when rest.Length >= 2: return await CaptureAsync(rest[1], Option("--out"), Option("--filter"), Option("--seconds"), Option("--count"), ct);
+                case "capture" when rest.Length >= 2: return await CaptureAsync(rest[1], Option("--out"), Option("--filter"), Option("--seconds"), Option("--count"), Option("--ring-files"), Option("--ring-packets"), Option("--ring-seconds"), ct);
                 case "subnet" when rest.Length >= 2: return Subnet(rest[1], flags.Contains("--json"));
                 default:
                     if (flags.Contains("--version")) { output.WriteLine($"{AppInfo.ProductName} {AppInfo.DisplayVersion}"); return Ok; }
@@ -94,7 +94,8 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
                 split <in> <prefix> --packets <n> | --seconds <n>  Cut a capture into several files
                 shift <in> <out> --by <seconds>      Move all timestamps (negative = earlier)
                 convert <in> <out>                   Convert between pcap and pcapng (by the output extension)
-                capture <interface> --out <file> [--filter bpf] [--seconds n] [--count n]
+                capture <interface[,interface...]> --out <file> [--filter bpf] [--seconds n] [--count n]
+                        [--ring-files n] [--ring-packets n] [--ring-seconds n]   keep only the newest n files
                                                      Capture packets to a pcapng file (stops with Ctrl+C)
                 subnet <address/prefix> [--json]     Subnet calculator
 
@@ -116,7 +117,8 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
                 split <giriş> <önek> --packets <n> | --seconds <n>  Kaydı birkaç dosyaya böl
                 shift <giriş> <çıkış> --by <saniye>  Tüm zaman damgalarını kaydır (eksi = geriye)
                 convert <giriş> <çıkış>              pcap ve pcapng arasında dönüştür (çıkış uzantısına göre)
-                capture <arayüz> --out <dosya> [--filter bpf] [--seconds n] [--count n]
+                capture <arayüz[,arayüz...]> --out <dosya> [--filter bpf] [--seconds n] [--count n]
+                        [--ring-files n] [--ring-packets n] [--ring-seconds n]   yalnızca en yeni n dosyayı tut
                                                      Paketleri pcapng dosyasına yakala (Ctrl+C ile durur)
                 subnet <adres/önek> [--json]         Alt ağ hesaplayıcı
 
@@ -314,27 +316,59 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
         return Ok;
     }
 
-    private async Task<int> CaptureAsync(string interfaceId, string? outPath, string? filter, string? seconds, string? count, CancellationToken ct)
+    private async Task<int> CaptureAsync(string interfaceIds, string? outPath, string? filter, string? seconds, string? count,
+        string? ringFiles, string? ringPackets, string? ringSeconds, CancellationToken ct)
     {
         if (outPath is null) { error.WriteLine(english ? "Give a file with --out <file>." : "--out <dosya> ile bir dosya ver."); return Usage; }
         var limit = long.TryParse(count, out var c) ? c : long.MaxValue;
         var duration = double.TryParse(seconds, NumberStyles.Float, CultureInfo.InvariantCulture, out var s) ? TimeSpan.FromSeconds(s) : Timeout.InfiniteTimeSpan;
+        var ring = int.TryParse(ringFiles, out var rf) && rf > 0 ? rf : 0;
+        var perFilePackets = int.TryParse(ringPackets, out var rp) && rp > 0 ? rp : 100_000;
+        var perFileSeconds = double.TryParse(ringSeconds, NumberStyles.Float, CultureInfo.InvariantCulture, out var rs) && rs > 0 ? rs : double.PositiveInfinity;
+
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(duration);
-        await using var source = new LiveCaptureService().CreateSource(interfaceId, new LiveCaptureOptions { Filter = filter });
-        var items = new List<ExportItem>();
+        var ids = interfaceIds.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var live = new LiveCaptureService();
+        var sources = ids.Select(id => live.CreateSource(id, new LiveCaptureOptions { Filter = filter })).ToList();
+        var channel = System.Threading.Channels.Channel.CreateUnbounded<RawPacket>();
+        var readers = sources.Select(src => Task.Run(async () =>
+        {
+            try { await foreach (var raw in src.ReadAsync(cts.Token)) await channel.Writer.WriteAsync(raw with { InterfaceId = raw.InterfaceId ?? src.DisplayName }); }
+            catch (OperationCanceledException) { /* time is up or Ctrl+C */ }
+        })).ToArray();
+        _ = Task.WhenAll(readers).ContinueWith(_ => channel.Writer.TryComplete());
+
+        var extension = Path.GetExtension(outPath);
+        var ringWriter = ring > 0 ? new RingFileWriter(outPath[..^extension.Length], extension, ring, perFilePackets, perFileSeconds, string.Join(", ", sources.Select(x => x.DisplayName))) : null;
+        var segment = new List<ExportItem>();
+        long total = 0;
+
         try
         {
-            await foreach (var raw in source.ReadAsync(cts.Token))
+            await foreach (var raw in channel.Reader.ReadAllAsync(CancellationToken.None))
             {
-                items.Add(new ExportItem(raw));
-                if (items.Count >= limit) break;
+                if (ringWriter is not null) ringWriter.Add(raw); else segment.Add(new ExportItem(raw));
+                total++;
+                if (total >= limit) { cts.Cancel(); break; }
             }
         }
-        catch (OperationCanceledException) { /* the time is up or Ctrl+C: write what we have */ }
+        finally
+        {
+            cts.Cancel();
+            await Task.WhenAll(readers);
+            foreach (var src in sources) await src.DisposeAsync();
+        }
 
-        await using (var file = File.Create(outPath)) CaptureExporter.Write(file, items.ToArray(), ExportFormat.PcapNg, source.DisplayName);
-        output.WriteLine(english ? $"{items.Count} packets saved to {outPath}" : $"{items.Count} paket {outPath} dosyasına kaydedildi");
+        if (ringWriter is not null)
+        {
+            ringWriter.Flush();
+            output.WriteLine(english ? $"{total} packets saved, the newest {ringWriter.Files.Count} files are kept ({outPath[..^extension.Length]}-NNN{extension})" : $"{total} paket kaydedildi, en yeni {ringWriter.Files.Count} dosya tutuldu ({outPath[..^extension.Length]}-NNN{extension})");
+            return Ok;
+        }
+
+        await using (var file = File.Create(outPath)) CaptureExporter.Write(file, segment.ToArray(), ExportFormat.PcapNg, string.Join(", ", sources.Select(x => x.DisplayName)));
+        output.WriteLine(english ? $"{total} packets saved to {outPath}" : $"{total} paket {outPath} dosyasına kaydedildi");
         return Ok;
     }
 
