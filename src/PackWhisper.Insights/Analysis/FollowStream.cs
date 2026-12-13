@@ -6,7 +6,7 @@ namespace PackWhisper.Insights.Analysis;
 /// <param name="Data">The new bytes of this direction. Only sent to the screen, never stored (H3).</param>
 public sealed record StreamChunk(bool FromClient, byte[] Data, long Packet, double Time);
 
-public sealed record FollowedStream(string Connection, IReadOnlyList<StreamChunk> Chunks, long ClientBytes, long ServerBytes, bool Truncated, int Retransmitted);
+public sealed record FollowedStream(string Connection, IReadOnlyList<StreamChunk> Chunks, long ClientBytes, long ServerBytes, bool Truncated, int Retransmitted, bool Decrypted = false);
 
 /// <summary>
 /// P6 — "Follow stream": the payload of one connection in order, client and server in different colours.

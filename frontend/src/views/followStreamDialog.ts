@@ -13,7 +13,8 @@ type Show = 'both' | 'client' | 'server';
 export async function openFollowStream(dialog: HTMLDialogElement, connection: string, title: string): Promise<void> {
   let stream: FollowedStream;
   try {
-    stream = await api.followStream(connection);
+    const keys = await api.tlsKeys().catch(() => ({ secrets: 0 }));
+    stream = await api.followStream(connection, keys.secrets > 0);
   } catch {
     dialog.innerHTML = `<form method="dialog"><h2>${escapeHtml(t('stream.title'))}</h2><p>${escapeHtml(t('stream.failed'))}</p><menu><button>${escapeHtml(t('stream.close'))}</button></menu></form>`;
     dialog.showModal();
@@ -32,6 +33,7 @@ export async function openFollowStream(dialog: HTMLDialogElement, connection: st
     dialog.innerHTML = `<form method="dialog" class="stream-dialog">
       <h2>${escapeHtml(t('stream.title'))}</h2>
       <p class="muted">${escapeHtml(title)} · <span class="stream-legend client">${escapeHtml(t('stream.client'))} ${formatBytes(stream.clientBytes)}</span> · <span class="stream-legend server">${escapeHtml(t('stream.server'))} ${formatBytes(stream.serverBytes)}</span>
+        ${stream.decrypted ? ` · <strong>${escapeHtml(t('stream.decrypted'))}</strong>` : ''}
         ${stream.retransmitted ? ` · ${escapeHtml(t('stream.retransmitted', { count: stream.retransmitted }))}` : ''}</p>
       <div class="an-tools">
         <label>${escapeHtml(t('stream.show'))} <select data-show>${(['both', 'client', 'server'] as const).map((s) => `<option value="${s}" ${s === show ? 'selected' : ''}>${escapeHtml(t(`stream.show_${s}`))}</option>`).join('')}</select></label>

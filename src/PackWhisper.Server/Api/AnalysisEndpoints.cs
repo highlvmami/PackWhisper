@@ -80,18 +80,35 @@ public static class AnalysisEndpoints
         a.MapGet("/expert", (SessionManager s, GeoService geo, string? severity) => Results.Ok(ExpertInfo.Build(Input(s, geo), severity)));
 
         // Files in plain HTTP responses. The list carries no file contents; the user saves one with an explicit click.
-        a.MapGet("/files", (SessionManager s, GeoService geo) => Results.Ok(FileExtractor.Find(Input(s, geo))));
-        a.MapGet("/files/download", (SessionManager s, GeoService geo, string connection, int index, HttpContext http) =>
+        a.MapGet("/files", (SessionManager s, GeoService geo, TlsKeyLog keys) => Results.Ok(FileExtractor.Find(Input(s, geo), keys: keys.Count > 0 ? keys : null)));
+        a.MapGet("/files/download", (SessionManager s, GeoService geo, TlsKeyLog keys, string connection, int index, HttpContext http) =>
         {
-            if (FileExtractor.Get(Input(s, geo), connection, index) is not { Data: { } data } file) return Results.NotFound(new ApiError("errors.notFound"));
+            if (FileExtractor.Get(Input(s, geo), connection, index, keys.Count > 0 ? keys : null) is not { Data: { } data } file) return Results.NotFound(new ApiError("errors.notFound"));
             // Never let the browser guess a type or run the file: always a download, always opaque bytes.
             http.Response.Headers["X-Content-Type-Options"] = "nosniff";
             return Results.File(data, "application/octet-stream", FileExtractor.SafeName(file.Name, "download"));
         });
 
         // P6: payload goes to the screen only (H3); nothing is written anywhere.
-        a.MapGet("/stream", (SessionManager s, GeoService geo, string connection) =>
-            FollowStream.Build(Input(s, geo), connection) is { } f ? Results.Ok(f) : Results.NotFound(new ApiError("errors.notFound")));
+        a.MapGet("/stream", (SessionManager s, GeoService geo, TlsKeyLog keys, string connection, bool? decrypt) =>
+        {
+            var input = Input(s, geo);
+            var stream = decrypt == true ? TlsDecryptor.Decrypt(input, connection, keys) : null;
+            stream ??= FollowStream.Build(input, connection);
+            return stream is { } f ? Results.Ok(f) : Results.NotFound(new ApiError("errors.notFound"));
+        });
+
+        // TLS key log (SSLKEYLOGFILE format): kept in memory for this run only, never written to disk.
+        a.MapGet("/tls/keys", (TlsKeyLog keys) => Results.Ok(new { secrets = keys.Count }));
+        a.MapPost("/tls/keys", async (HttpContext http, TlsKeyLog keys) =>
+        {
+            var size = http.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();
+            if (size is { IsReadOnly: false }) size.MaxRequestBodySize = 16 * 1024 * 1024;
+            using var reader = new StreamReader(http.Request.Body);
+            keys.Add(await reader.ReadToEndAsync());
+            return Results.Ok(new { secrets = keys.Count });
+        });
+        a.MapDelete("/tls/keys", (TlsKeyLog keys) => { keys.Clear(); return Results.Ok(new { secrets = 0 }); });
     }
 
     public sealed record CompareRequest(CaptureSummary? A, CaptureSummary? B);

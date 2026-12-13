@@ -100,6 +100,7 @@ public sealed class PackWhisperServer : IAsyncDisposable
         builder.Services.AddSingleton<LiveCaptureService>();
         builder.Services.AddSingleton<SessionManager>();
         builder.Services.AddSingleton<Api.GeoService>();
+        builder.Services.AddSingleton<PackWhisper.Insights.Analysis.TlsKeyLog>();
         builder.Services.AddSingleton<Api.ToolsService>();
         builder.Services.AddSingleton<Api.LearningService>();
         builder.Services.AddSingleton<Api.TrackerService>();

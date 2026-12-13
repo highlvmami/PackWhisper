@@ -18,12 +18,14 @@ public static class FileExtractor
     public const int MaxStreamBytes = 64 * 1024 * 1024;
     public const int MaxFileBytes = 64 * 1024 * 1024;
 
-    public static IReadOnlyList<ExtractedFile> Find(AnalysisInput input, bool includeData = false, string? onlyConnection = null)
+    public static IReadOnlyList<ExtractedFile> Find(AnalysisInput input, bool includeData = false, string? onlyConnection = null, TlsKeyLog? keys = null)
     {
         var result = new List<ExtractedFile>();
         foreach (var connection in input.Connections.Where(c => c.Transport == "tcp" && (onlyConnection is null || c.Key == onlyConnection)))
         {
-            if (FollowStream.Build(input, connection.Key, MaxStreamBytes) is not { } stream) continue;
+            var stream = keys is not null ? TlsDecryptor.Decrypt(input, connection.Key, keys) : null;
+            if (stream is null && FollowStream.Build(input, connection.Key, MaxStreamBytes) is { } plainStream) stream = plainStream;
+            if (stream is null) continue;
             var client = Concat(stream.Chunks.Where(c => c.FromClient));
             var server = Concat(stream.Chunks.Where(c => !c.FromClient));
             if (server.Length < 12 || !StartsWithHttp(server)) continue;
@@ -48,8 +50,8 @@ public static class FileExtractor
         return result;
     }
 
-    public static ExtractedFile? Get(AnalysisInput input, string connection, int index) =>
-        Find(input, includeData: true, onlyConnection: connection).FirstOrDefault(f => f.Index == index);
+    public static ExtractedFile? Get(AnalysisInput input, string connection, int index, TlsKeyLog? keys = null) =>
+        Find(input, includeData: true, onlyConnection: connection, keys: keys).FirstOrDefault(f => f.Index == index);
 
     /// <summary>A name that is safe to use as a file name: no folders, no control characters, no reserved device names.</summary>
     public static string SafeName(string name, string fallback)

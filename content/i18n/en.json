@@ -859,7 +859,8 @@
     "diff": "Compare packets (two picks)",
     "profiles": "Network profile templates…",
     "demos": "Open demo captures…",
-    "tour": "Start the tour"
+    "tour": "Start the tour",
+    "tlsKeys": "Load TLS key log…"
   },
   "palette": {
     "title": "Command palette",
@@ -1336,7 +1337,8 @@
     "privacy": "The content is only shown on screen and kept in memory; unless you press save it is written nowhere.",
     "copy": "Copy",
     "save": "Save as text",
-    "close": "Close"
+    "close": "Close",
+    "decrypted": "Decrypted (TLS)"
   },
   "lab": {
     "title": "Laboratory",
@@ -2178,5 +2180,8 @@
       "title": "You are ready",
       "text": "Open the demo captures from the Help menu to try things out. Happy exploring."
     }
+  },
+  "tls": {
+    "loaded": "{count} secrets loaded. Follow stream and Files now show the inside of encrypted connections. The secrets are kept in memory only."
   }
 }

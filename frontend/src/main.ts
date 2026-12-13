@@ -426,6 +426,7 @@ function registerCommands(): void {
   commands.add(...tabCommands);
   commands.add(
     { id: 'open', label: 'cmd.open', keys: 'Ctrl+O', icon: 'open', run: () => void chooseFile(), enabled: () => state.upload === null, keywords: 'dosya file pcap yükle' },
+    { id: 'tlsKeys', label: 'cmd.tlsKeys', icon: 'open', run: () => void loadTlsKeys(), keywords: 'tls ssl anahtar key log sslkeylogfile şifre çöz decrypt' },
     { id: 'report', label: 'cmd.report', icon: 'export', run: () => void makeReport(), enabled: () => !ui.save.disabled, keywords: 'rapor report pdf yazdır print' },
     { id: 'save', label: 'cmd.save', keys: 'Ctrl+S', icon: 'save', run: () => openSave(), enabled: () => !ui.save.disabled, keywords: 'export dışa aktar pcapng oturum' },
     { id: 'settings', label: 'cmd.settings', icon: 'settings', run: () => ui.settings.click(), keywords: 'ayarlar preferences' },
@@ -484,6 +485,24 @@ async function chooseFile(): Promise<void> {
       if (picked?.path) await openPathFile(picked.path);
     } catch (error) { showError(error); }
   } else ui.file.click();
+}
+
+/** Reads a key log file the user picks and sends it to the local server, which keeps it in memory only. */
+async function loadTlsKeys(): Promise<void> {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.log,.txt,.keys,*/*';
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const result = await api.loadTlsKeys(await file.text());
+      showMessage(t('tls.loaded', { count: formatNumber(result.secrets) }));
+    } catch (error) {
+      showError(error);
+    }
+  };
+  input.click();
 }
 
 async function showDemos(): Promise<void> {
@@ -660,7 +679,7 @@ const menuBar = new MenuBar(ui.menubar, [
   { id: 'capture', label: 'menu.capture', entries: () => [cmd('start'), cmd('pause'), cmd('stop'), SEP, cmd('refresh')] },
   {
     id: 'analyze', label: 'menu.analyze',
-    entries: () => [cmd('tab.arrows'), cmd('tab.onion'), cmd('followStream'), SEP, ...SECTIONS.filter((s) => s !== 'stats').map((s) => cmd(`analysis.${s}`)), SEP, cmd('expert')],
+    entries: () => [cmd('tab.arrows'), cmd('tab.onion'), cmd('followStream'), cmd('tlsKeys'), SEP, ...SECTIONS.filter((s) => s !== 'stats').map((s) => cmd(`analysis.${s}`)), SEP, cmd('expert')],
   },
   { id: 'stats', label: 'menu.stats', entries: () => STATS_KINDS.map((k) => cmd(`stats.${k}`)) },
   { id: 'help', label: 'menu.help', entries: () => [cmd('tour'), cmd('demos'), SEP, cmd('shortcuts'), cmd('palette'), SEP, cmd('whatsNew')] },

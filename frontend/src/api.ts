@@ -19,14 +19,14 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+async function request<T>(method: string, url: string, body?: unknown, plainText?: string): Promise<T> {
   let response: Response;
   try {
     response = await fetch(url, {
       method,
       credentials: 'same-origin',
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: plainText !== undefined ? { 'Content-Type': 'text/plain' } : body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: plainText !== undefined ? plainText : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, { code: 'errors.network' });
@@ -74,7 +74,10 @@ export const api = {
   expert: (severity?: string) => request<A.ExpertReport>('GET', `/api/analysis/expert${severity ? `?severity=${severity}` : ''}`),
   stats: <T>(kind: string) => request<T>('GET', `/api/analysis/stats/${kind}`),
   files: () => request<A.ExtractedFile[]>('GET', '/api/analysis/files'),
-  followStream: (connection: string) => request<A.FollowedStream>('GET', `/api/analysis/stream?connection=${encodeURIComponent(connection)}`),
+  followStream: (connection: string, decrypt = false) => request<A.FollowedStream>('GET', `/api/analysis/stream?connection=${encodeURIComponent(connection)}${decrypt ? '&decrypt=true' : ''}`),
+  tlsKeys: () => request<{ secrets: number }>('GET', '/api/analysis/tls/keys'),
+  loadTlsKeys: (text: string) => request<{ secrets: number }>('POST', '/api/analysis/tls/keys', undefined, text),
+  clearTlsKeys: () => request<{ secrets: number }>('DELETE', '/api/analysis/tls/keys'),
   // Stage 9: laboratory (simulations only; nothing here touches captured data).
   simPresets: () => request<L.Preset[]>('GET', '/api/sim/presets'),
   simTcpRun: (params: L.TcpParams, algorithm: L.TcpAlgorithm) => request<L.TcpResult>('POST', '/api/sim/tcp/run', { params, algorithm }),

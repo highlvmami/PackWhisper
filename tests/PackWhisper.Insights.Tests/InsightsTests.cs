@@ -338,6 +338,147 @@ public class InsightsTests
     public void File_names_are_made_safe(string input, string expected) =>
         Assert.Equal(expected, FileExtractor.SafeName(input, "fallback"));
 
+    // ---------- TLS decryption with a key log ----------
+
+    private static byte[] Hkdf13(byte[] secret, string label, int length)
+    {
+        var full = Encoding.ASCII.GetBytes("tls13 " + label);
+        var info = new byte[] { (byte)(length >> 8), (byte)length, (byte)full.Length }.Concat(full).Concat(new byte[] { 0 }).ToArray();
+        return System.Security.Cryptography.HKDF.Expand(System.Security.Cryptography.HashAlgorithmName.SHA256, secret, length, info);
+    }
+
+    private static byte[] Record(byte type, byte[] body) => new byte[] { type, 3, 3, (byte)(body.Length >> 8), (byte)body.Length }.Concat(body).ToArray();
+
+    private static byte[] Hello(byte kind, byte[] random, int cipher)
+    {
+        // handshake type, 3-byte length, version, random, session id length 0 (+ cipher suite for ServerHello)
+        var body = new List<byte> { 3, 3 };
+        body.AddRange(random);
+        body.Add(0);
+        if (kind == 2) { body.Add((byte)(cipher >> 8)); body.Add((byte)cipher); body.Add(0); }
+        else { body.AddRange([0, 2, 0x13, 0x01, 1, 0]); }
+        var hs = new List<byte> { kind, 0, (byte)(body.Count >> 8), (byte)body.Count };
+        hs.AddRange(body);
+        return Record(22, hs.ToArray());
+    }
+
+    private static byte[] Seal13(byte[] secret, int seq, byte innerType, byte[] content)
+    {
+        var key = Hkdf13(secret, "key", 16);
+        var nonce = Hkdf13(secret, "iv", 12);
+        for (var i = 0; i < 8; i++) nonce[11 - i] ^= (byte)((ulong)seq >> (8 * i));
+        var plain = content.Concat(new[] { innerType }).ToArray();
+        var length = plain.Length + 16;
+        var header = new byte[] { 23, 3, 3, (byte)(length >> 8), (byte)length };
+        var cipher = new byte[plain.Length];
+        var tag = new byte[16];
+        using var g = new System.Security.Cryptography.AesGcm(key, 16);
+        g.Encrypt(nonce, plain, cipher, tag, header);
+        return header.Concat(cipher).Concat(tag).ToArray();
+    }
+
+    [Fact]
+    public void Tls13_application_data_is_decrypted_with_the_key_log()
+    {
+        var clientRandom = Enumerable.Range(1, 32).Select(i => (byte)i).ToArray();
+        var serverRandom = Enumerable.Range(100, 32).Select(i => (byte)i).ToArray();
+        var clientSecret = Enumerable.Range(0, 32).Select(i => (byte)(i * 3)).ToArray();
+        var serverSecret = Enumerable.Range(0, 32).Select(i => (byte)(i * 5 + 1)).ToArray();
+
+        var s = new Script();
+        s.Handshake(50002, 443, 0);
+        var ch = Hello(1, clientRandom, 0);
+        s.C(50002, 443, 1001, 5001, Psh | Ack, 30, ch);
+        var sh = Hello(2, serverRandom, 0x1301);
+        // A handshake-keyed record the decryptor must skip without losing count.
+        var skipped = Seal13(Enumerable.Repeat((byte)9, 32).ToArray(), 0, 22, Text("handshake stuff"));
+        var request = Text("GET /secret.txt HTTP/1.1\r\nHost: tls.example.test\r\n\r\n");
+        var response = Text("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 11\r\n\r\nsecret body");
+        var serverBytes = sh.Concat(skipped).Concat(Seal13(serverSecret, 0, 23, response)).ToArray();
+        var requestRecord = Seal13(clientSecret, 0, 23, request);
+        s.S(50002, 443, 5001, 1001 + (uint)ch.Length, Psh | Ack, 60, serverBytes);
+        s.C(50002, 443, 1001 + (uint)ch.Length, 5001 + (uint)serverBytes.Length, Psh | Ack, 90, requestRecord);
+
+        var keys = new TlsKeyLog();
+        var cr = Convert.ToHexString(clientRandom).ToLowerInvariant();
+        keys.Add($"# comment\nCLIENT_TRAFFIC_SECRET_0 {cr} {Convert.ToHexString(clientSecret).ToLowerInvariant()}\nSERVER_TRAFFIC_SECRET_0 {cr} {Convert.ToHexString(serverSecret).ToLowerInvariant()}\nnonsense line\n");
+        Assert.Equal(2, keys.Count);
+
+        var input = s.Input();
+        var key = input.Connections.Single().Key;
+        var plain = TlsDecryptor.Decrypt(input, key, keys)!;
+        Assert.Contains(plain.Chunks, c => c.FromClient && Encoding.ASCII.GetString(c.Data).StartsWith("GET /secret.txt"));
+        Assert.Contains(plain.Chunks, c => !c.FromClient && Encoding.ASCII.GetString(c.Data).EndsWith("secret body"));
+
+        // The same capture without the secrets stays unreadable.
+        Assert.Null(TlsDecryptor.Decrypt(input, key, new TlsKeyLog()));
+
+        // HTTP files inside TLS are found too.
+        var file = Assert.Single(FileExtractor.Find(input, keys: keys));
+        Assert.Equal("secret.txt", file.Name);
+        Assert.Equal(11, file.Size);
+    }
+
+    [Fact]
+    public void Key_log_ignores_bad_lines()
+    {
+        var keys = new TlsKeyLog();
+        keys.Add("CLIENT_RANDOM zz 00\nCLIENT_RANDOM " + new string('a', 64) + " " + new string('b', 10) + "\n");
+        Assert.Equal(0, keys.Count);
+    }
+
+    private static byte[] Prf12(byte[] secret, string label, byte[] seed, int length)
+    {
+        var ls = Encoding.ASCII.GetBytes(label).Concat(seed).ToArray();
+        var output = new List<byte>();
+        var a = ls;
+        while (output.Count < length)
+        {
+            a = System.Security.Cryptography.HMACSHA256.HashData(secret, a);
+            output.AddRange(System.Security.Cryptography.HMACSHA256.HashData(secret, a.Concat(ls).ToArray()));
+        }
+        return output.Take(length).ToArray();
+    }
+
+    [Fact]
+    public void Tls12_gcm_application_data_is_decrypted_with_client_random_secrets()
+    {
+        var clientRandom = Enumerable.Range(1, 32).Select(i => (byte)i).ToArray();
+        var serverRandom = Enumerable.Range(50, 32).Select(i => (byte)i).ToArray();
+        var master = Enumerable.Range(0, 48).Select(i => (byte)(i * 7)).ToArray();
+        var block = Prf12(master, "key expansion", serverRandom.Concat(clientRandom).ToArray(), 40);
+        byte[] clientKey = block[..16], serverKey = block[16..32], clientIv = block[32..36], serverIv = block[36..40];
+
+        byte[] Seal(byte[] key, byte[] iv, ulong seq, byte type, byte[] plain)
+        {
+            var explicitNonce = BitConverter.GetBytes(seq).Reverse().ToArray();
+            var aad = explicitNonce.Concat(new byte[] { type, 3, 3, (byte)(plain.Length >> 8), (byte)plain.Length }).ToArray();
+            var cipher = new byte[plain.Length];
+            var tag = new byte[16];
+            using var g = new System.Security.Cryptography.AesGcm(key, 16);
+            g.Encrypt(iv.Concat(explicitNonce).ToArray(), plain, cipher, tag, aad);
+            return Record(type, explicitNonce.Concat(cipher).Concat(tag).ToArray());
+        }
+
+        var s = new Script();
+        s.Handshake(50003, 443, 0);
+        var ch = Hello(1, clientRandom, 0);
+        s.C(50003, 443, 1001, 5001, Psh | Ack, 30, ch);
+        var sh = Hello(2, serverRandom, 0xC02F);
+        var ccs = new byte[] { 20, 3, 3, 0, 1, 1 };
+        var serverBytes = sh.Concat(ccs).Concat(Seal(serverKey, serverIv, 0, 22, Text("finished-data!!!"))).Concat(Seal(serverKey, serverIv, 1, 23, Text("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi"))).ToArray();
+        s.S(50003, 443, 5001, 1001 + (uint)ch.Length, Psh | Ack, 60, serverBytes);
+        var clientBytes = ccs.Concat(Seal(clientKey, clientIv, 0, 22, Text("finished-data!!!"))).Concat(Seal(clientKey, clientIv, 1, 23, Text("GET /x HTTP/1.1\r\nHost: a\r\n\r\n"))).ToArray();
+        s.C(50003, 443, 1001 + (uint)ch.Length, 5001 + (uint)serverBytes.Length, Psh | Ack, 90, clientBytes);
+
+        var keys = new TlsKeyLog();
+        keys.Add($"CLIENT_RANDOM {Convert.ToHexString(clientRandom).ToLowerInvariant()} {Convert.ToHexString(master).ToLowerInvariant()}");
+        var input = s.Input();
+        var plain = TlsDecryptor.Decrypt(input, input.Connections.Single().Key, keys)!;
+        Assert.Contains(plain.Chunks, c => c.FromClient && Encoding.ASCII.GetString(c.Data).StartsWith("GET /x"));
+        Assert.Contains(plain.Chunks, c => !c.FromClient && Encoding.ASCII.GetString(c.Data).EndsWith("hi"));
+    }
+
 }
 
 public class InsightsScanTests

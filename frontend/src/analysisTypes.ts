@@ -58,7 +58,8 @@ export interface DnsStats { queries: number; responses: number; errors: number; 
 export interface HttpStats { requests: number; responses: number; methods: NamedCount[]; statusCodes: NamedCount[]; hosts: NamedCount[] }
 
 export interface StreamChunk { fromClient: boolean; data: string; packet: number; time: number }
-export interface FollowedStream { connection: string; chunks: StreamChunk[]; clientBytes: number; serverBytes: number; truncated: boolean; retransmitted: number }
+export interface FollowedStream { connection: string; chunks: StreamChunk[]; clientBytes: number; serverBytes: number; truncated: boolean; retransmitted: number; decrypted?: boolean
+}
 
 /** A file found in a plain HTTP response; its contents are only fetched when the user saves it. */
 export interface ExtractedFile {

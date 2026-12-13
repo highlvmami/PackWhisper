@@ -859,7 +859,8 @@
     "diff": "Paketi karşılaştır (iki seçim)",
     "profiles": "Ağ profili şablonları…",
     "demos": "Demo kayıtlarını aç…",
-    "tour": "Gezintiyi başlat"
+    "tour": "Gezintiyi başlat",
+    "tlsKeys": "TLS anahtar günlüğünü yükle…"
   },
   "palette": {
     "title": "Komut paleti",
@@ -1336,7 +1337,8 @@
     "privacy": "İçerik yalnızca ekranda gösterilir ve bellekte tutulur; kaydet düğmesine basmazsan hiçbir yere yazılmaz.",
     "copy": "Kopyala",
     "save": "Metin olarak kaydet",
-    "close": "Kapat"
+    "close": "Kapat",
+    "decrypted": "Çözüldü (TLS)"
   },
   "lab": {
     "title": "Laboratuvar",
@@ -2178,5 +2180,8 @@
       "title": "Hazırsın",
       "text": "Denemek için Yardım menüsünden demo kayıtlarını açabilirsin. İyi incelemeler."
     }
+  },
+  "tls": {
+    "loaded": "{count} anahtar yüklendi. Akışı takip et ve Dosyalar artık şifreli bağlantıların içini gösterir. Anahtarlar yalnızca bellekte tutulur."
   }
 }
