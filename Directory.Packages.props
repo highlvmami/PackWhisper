@@ -6,7 +6,7 @@
     <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <PackageVersion Include="Serilog.AspNetCore" Version="8.0.3" />
     <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
-    <PackageVersion Include="Microsoft.Data.Sqlite" Version="8.0.34" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <!-- setup wizard on .NET Framework 4.8 (small download, no runtime inside) -->
     <PackageVersion Include="System.Text.Json" Version="8.0.5" />
     <PackageVersion Include="PolySharp" Version="1.15.0" />
