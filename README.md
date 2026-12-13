@@ -29,7 +29,7 @@ her alanın ne işe yaradığını da sade bir Türkçeyle görürsün. Paket i�
 telemetri yoktur, her şey kendi bilgisayarında kalır.
 
 > [!NOTE]
-> Proje 14 aşamada geliştirildi, 14. aşama tamamlandı. Sürüm 0.14.0 hazırlanıyor. Ayrıntılar [yol haritasında](#yol-haritası).
+> Proje 14 aşamada geliştirildi ve ek özelliklerle 15. aşamaya taşındı. Son sürüm 0.14.0, 0.15.0 hazırlanıyor. Ayrıntılar [yol haritasında](#yol-haritası).
 
 ## Özellikler
 
@@ -143,13 +143,13 @@ dotnet run --project src/PackWhisper.Desktop
 **Testler:**
 
 ```powershell
-dotnet test                   # 437 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
-cd frontend; npm test         # 137 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
+dotnet test                   # 459 test: çözücüler, bağlantı takibi, halka tampon, dışa aktarma, oturum dosyası, ayarlar, sunucu, güncelleme
+cd frontend; npm test         # 141 test: filtre, ok diyagramı, soğan↔hex, oynatma, kısayollar, yer işaretleri, komutlar, renk kuralları, sütunlar
 ```
 
 Test dosyaları (`tests/fixtures`) belgeleme için ayrılmış adres aralıklarını kullanır ve betikle üretilir (`python scripts/fixtures/make_fixtures.py`); kişisel veri içermez.
 
-**Komut satırı:** `dotnet run --project src/PackWhisper.Cli -- help` tüm komutları listeler (read, summary, stats, anonymize, capture, interfaces, subnet). Örnek: `... -- summary tests/fixtures/tcp-http-ipv4.pcap --json`
+**Komut satırı:** `dotnet run --project src/PackWhisper.Cli -- help` tüm komutları listeler (read, summary, stats, anonymize, merge, split, shift, convert, capture, interfaces, subnet). `read -` standart girişten pcap akışı okur (uzak makineden `ssh host "tcpdump -U -w - -i eth0" | pwhisper read -`), `capture` birden çok arayüzü ve halka dosyaları (`--ring-files`) destekler. Örnek: `... -- summary tests/fixtures/tcp-http-ipv4.pcap --json`
 
 <details>
 <summary><b>Mimari</b></summary>
@@ -208,6 +208,7 @@ Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Sürüm çıkarma:
 | 12 | Öğrenme | E2–E5 | Tamam |
 | 13 | Paylaşım ve ek özellikler | M3, M4 ve ek maddeler | Tamam |
 | 14 | CLI, eklentiler ve cila | O2, O1, O4, I1, I2, P4, P18–P22 | Tamam |
+| 15 | Ek özellikler | Dosya çıkarma, TLS çözme, RTP, yeni protokoller, kayıt düzenleme, yolculuk animasyonu | Tamam |
 
 <details>
 <summary><b>P grubu: profesyonel cila</b></summary>
@@ -240,7 +241,9 @@ Her sürümün değişiklikleri: [docs/changelog](docs/changelog).
 <details>
 <summary><b>Bilinen sınırlamalar</b></summary>
 
-- TLS ve QUIC içerikleri şifrelidir; yalnızca el sıkışma bilgileri gösterilir. HTTP/2 ve HTTP/3 çerçeveleri çözülmez.
+- TLS içeriği yalnızca SSLKEYLOGFILE anahtar günlüğü yüklenirse çözülür (TLS 1.3 ve TLS 1.2 AES-GCM); QUIC içeriği çözülmez. HTTP/2 ve HTTP/3 çerçeveleri çözülmez.
+- Dosya çıkarma yalnızca HTTP/1.x yanıtlarında çalışır (anahtar günlüğüyle HTTPS dahil); FTP ve SMB dosyaları çıkarılmaz.
+- RTP çözümleme yalnızca G.711 sesini WAV'a çevirir; SRTP, SIP ve Wi-Fi monitör modu desteklenmez.
 - Yakalama bir bağlantının ortasından başladıysa göreli numaralar ilk görülen bayttan sayılır ve bazı HTTP/TLS mesajları kaçabilir.
 - Duraklatma canlı yakalamada paketleri atar (sayısı durum çubuğunda görünür); dosya okumada hiçbir şey kaybolmaz.
 - Halka tampon dolunca en eski paketler ve onlara ait olaylar bellekten atılır; bağlantı özetleri kalır, dışa aktarma yalnızca bellekteki paketleri kapsar.

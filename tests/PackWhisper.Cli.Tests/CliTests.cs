@@ -191,6 +191,19 @@ public class CliExportTests
     }
 }
 
+public class CliStdinTests
+{
+    [Fact]
+    public async Task Read_dash_reads_a_capture_stream_from_standard_input()
+    {
+        var bytes = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "fixtures", "tcp-http-ipv4.pcap"));
+        var o = new StringWriter();
+        var code = await new CliApp(o, new StringWriter(), true, () => new MemoryStream(bytes)).RunAsync(["read", "-"]);
+        Assert.Equal(0, code);
+        Assert.Contains("HTTP", o.ToString());
+    }
+}
+
 public class RingFileWriterTests
 {
     private static RawPacket P(int second) =>

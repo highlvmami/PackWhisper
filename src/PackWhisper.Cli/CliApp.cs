@@ -16,8 +16,12 @@ using PackWhisper.Tools.Net;
 namespace PackWhisper.Cli;
 
 /// <summary>The `pwhisper` commands (O2). Everything writes to the given streams so it can be tested.</summary>
-public sealed class CliApp(TextWriter output, TextWriter error, bool english)
+public sealed class CliApp(TextWriter output, TextWriter error, bool english, Func<Stream>? standardInput = null)
 {
+    /// <summary>A capture file, or "-" for a capture stream on standard input (for example from ssh and tcpdump on another machine).</summary>
+    private FilePacketSource OpenCapture(string path) =>
+        path == "-" ? new FilePacketSource((standardInput ?? Console.OpenStandardInput)(), "stdin") : FilePacketSource.Open(path);
+
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
     private static readonly DissectionPipeline Pipeline = new(BuiltInDissectors.Create());
 
@@ -86,7 +90,7 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
                 version                              Show the version
                 npcap                                Check the Npcap installation
                 interfaces [--json]                  List capture interfaces
-                read <file> [--filter text] [--json | --csv] [--fields key,key]          Print the packets of a pcap/pcapng file
+                read <file | -> [--filter text] [--json | --csv] [--fields key,key]          Print the packets of a pcap/pcapng file
                 summary <file> [--json]              Totals, speed and quality of a capture
                 stats <kind> <file> [--json|--csv]   kind: hierarchy, conversations, endpoints, lengths, dns, http
                 anonymize <in> <out> [--keep-payload]  Write a shareable copy with pseudonymised addresses
@@ -98,6 +102,7 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
                         [--ring-files n] [--ring-packets n] [--ring-seconds n]   keep only the newest n files
                                                      Capture packets to a pcapng file (stops with Ctrl+C)
                 subnet <address/prefix> [--json]     Subnet calculator
+                  A file name of - reads a pcap stream from standard input, for remote capture: ssh host "tcpdump -U -w - -i eth0" | pwhisper read -
 
               Exit codes: 0 ok, 1 usage, 2 Npcap missing, 3 file problem, 4 other failure.
               """
@@ -144,7 +149,7 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
 
     private async Task<int> ReadAsync(string path, string? filter, string format, string? fields, CancellationToken ct)
     {
-        await using var source = FilePacketSource.Open(path);
+        await using var source = OpenCapture(path);
         long n = 0;
         DateTimeOffset? first = null;
         var wanted = fields?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
@@ -204,9 +209,9 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
         return true;
     }
 
-    private static async Task<AnalysisInput> AnalyzeAsync(string path, CancellationToken ct)
+    private async Task<AnalysisInput> AnalyzeAsync(string path, CancellationToken ct)
     {
-        await using var session = new CaptureSession(FilePacketSource.Open(path), Pipeline, id => new NetEventEngine(id, new LocalAddressPolicy(), []), RingBufferLimits.Unlimited);
+        await using var session = new CaptureSession(OpenCapture(path), Pipeline, id => new NetEventEngine(id, new LocalAddressPolicy(), []), RingBufferLimits.Unlimited);
         session.Start();
         await session.Completion.WaitAsync(ct);
         return new AnalysisInput
@@ -277,7 +282,7 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
 
     private async Task<int> AnonymizeAsync(string input, string outPath, bool keepPayload, CancellationToken ct)
     {
-        await using var source = FilePacketSource.Open(input);
+        await using var source = OpenCapture(input);
         var packets = new List<RawPacket>();
         await foreach (var raw in source.ReadAsync(ct)) packets.Add(raw);
         var (items, report, _) = PacketAnonymizer.Run(packets, new AnonymizeOptions(RemovePayload: !keepPayload));
@@ -289,9 +294,9 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english)
         return Ok;
     }
 
-    private static async Task<List<RawPacket>> LoadAsync(string path, CancellationToken ct)
+    private async Task<List<RawPacket>> LoadAsync(string path, CancellationToken ct)
     {
-        await using var source = FilePacketSource.Open(path);
+        await using var source = OpenCapture(path);
         var list = new List<RawPacket>();
         await foreach (var raw in source.ReadAsync(ct)) list.Add(raw);
         return list;

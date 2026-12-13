@@ -17,8 +17,9 @@ PackWhisper captures your computer's real network traffic and explains it the wa
 - **Understand.** An explanation panel for the selected packet, field or connection, a glossary, and step-by-step lessons with quizzes. There are no points or badges.
 - **Analyse.** Wireshark-style display filters, follow stream, expert information, conversation and endpoint tables, protocol hierarchy, packet comparison, marks and time references, alerts during live capture, and a network health history.
 - **Experiment.** A lab with deterministic simulations (TCP, packet loss, routing, NAT, switching, DNS caching, HTTP versions) and tools (ping, DNS lookup, traceroute, subnet calculator, local network discovery with your consent, vendor lookup).
+- **Go deeper.** Decrypt TLS with an SSLKEYLOGFILE key log, extract files from HTTP and HTTPS, analyse RTP calls (loss, jitter, G.711 audio export), and watch a packet being wrapped and unwrapped layer by layer.
 - **Share safely.** Anonymised export with consistent pseudonyms and zeroed payloads, and a printable report.
-- **Work like a pro.** Menus, a command palette (Ctrl+K), dockable panels, colouring rules, a column editor, profiles with export and import, plugins, and a command line tool called `pwhisper`.
+- **Work like a pro.** Menus, a command palette (Ctrl+K), dockable panels, colouring rules, a column editor, profiles with export and import, plugins, and a command line tool called `pwhisper` that can also merge, split and time-shift captures, record into ring files from several interfaces, and read a capture stream from another machine over ssh.
 
 The interface is available in Turkish and English. A [user guide](https://highlvmami.github.io/PackWhisper/en/) covers every part.
 
