@@ -18,6 +18,9 @@ public static class BuiltInDissectors
         new IcmpDissector(),
         new DnsDissector(),
         new DhcpDissector(),
+        new Dhcpv6Dissector(),
+        new SsdpDissector(),
+        new Smb2Dissector(),
         new QuicDissector(),
         new TlsDissector(),
         new HttpDissector(),
@@ -30,5 +33,5 @@ public static class BuiltInDissectors
         new HttpStreamAnalyzer(),
     ];
 
-    internal const string Version = "1.1.0";
+    internal const string Version = "1.2.0";
 }

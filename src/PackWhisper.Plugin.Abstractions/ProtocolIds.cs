@@ -27,6 +27,9 @@ public static class ProtocolIds
     public const string UdpPayload = "udp.payload";
     public const string Dns = "dns";
     public const string Dhcp = "dhcp";
+    public const string Dhcpv6 = "dhcpv6";
+    public const string Ssdp = "ssdp";
+    public const string Smb = "smb";
     public const string Tls = "tls";
     public const string Quic = "quic";
     public const string Http = "http";
