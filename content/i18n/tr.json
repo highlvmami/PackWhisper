@@ -860,7 +860,8 @@
     "profiles": "Ağ profili şablonları…",
     "demos": "Demo kayıtlarını aç…",
     "tour": "Gezintiyi başlat",
-    "tlsKeys": "TLS anahtar günlüğünü yükle…"
+    "tlsKeys": "TLS anahtar günlüğünü yükle…",
+    "journey": "Paketin yolculuğunu göster"
   },
   "palette": {
     "title": "Komut paleti",
@@ -2183,5 +2184,17 @@
   },
   "tls": {
     "loaded": "{count} anahtar yüklendi. Akışı takip et ve Dosyalar artık şifreli bağlantıların içini gösterir. Anahtarlar yalnızca bellekte tutulur."
+  },
+  "journey": {
+    "title": "Paketin yolculuğu",
+    "help": "Gönderen tarafta veri katman katman sarılır, kabloda gider, alan tarafta aynı sırayla açılır. Oynat'a bas ya da adım adım ilerle.",
+    "sender": "Gönderen bilgisayar",
+    "wire": "Kablo / Wi-Fi",
+    "receiver": "Alan bilgisayar",
+    "adds": "{name} başlığı eklenir",
+    "removes": "{name} başlığı çıkarılır",
+    "onWire": "Paket ağ üzerinde gider",
+    "play": "Oynat",
+    "pause": "Duraklat"
   }
 }

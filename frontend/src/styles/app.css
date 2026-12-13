@@ -646,3 +646,16 @@ abbr.term { text-decoration: underline dotted var(--accent); text-underline-offs
 .tour-actions { display: flex; align-items: center; gap: 6px; }
 .tour-actions .spacer { flex: 1; }
 @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }
+
+/* Packet journey */
+.journey-dialog { min-width: min(720px, 94vw); }
+.journey-stage { margin: 12px 0; padding: 12px; border: 1px solid var(--border, #3a4252); border-radius: 8px; }
+.journey-where { margin-bottom: 10px; }
+.journey-row { display: flex; gap: 2px; min-height: 64px; }
+.journey-box { display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; border-radius: 4px; padding: 4px 6px; min-width: 52px; transition: flex 0.4s ease, opacity 0.4s ease; overflow: hidden; }
+.journey-box.fresh { outline: 2px solid #fff; animation: journey-pop 0.5s ease; }
+.journey-box small { opacity: 0.85; }
+.journey-wire { height: 6px; margin-top: 10px; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--accent, #4aa3ff) 0 16px, transparent 16px 32px); animation: journey-flow 1s linear infinite; }
+@keyframes journey-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes journey-flow { from { background-position: 0 0; } to { background-position: 32px 0; } }
+@media (prefers-reduced-motion: reduce) { .journey-box, .journey-wire { animation: none; transition: none; } }

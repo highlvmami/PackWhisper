@@ -860,7 +860,8 @@
     "profiles": "Network profile templates…",
     "demos": "Open demo captures…",
     "tour": "Start the tour",
-    "tlsKeys": "Load TLS key log…"
+    "tlsKeys": "Load TLS key log…",
+    "journey": "Show the journey of this packet"
   },
   "palette": {
     "title": "Command palette",
@@ -2183,5 +2184,17 @@
   },
   "tls": {
     "loaded": "{count} secrets loaded. Follow stream and Files now show the inside of encrypted connections. The secrets are kept in memory only."
+  },
+  "journey": {
+    "title": "Journey of a packet",
+    "help": "On the sending computer the data is wrapped layer by layer, travels over the wire, and is unwrapped in the same order on the receiving computer. Press Play or step through.",
+    "sender": "Sending computer",
+    "wire": "Wire / Wi-Fi",
+    "receiver": "Receiving computer",
+    "adds": "The {name} header is added",
+    "removes": "The {name} header is removed",
+    "onWire": "The packet travels over the network",
+    "play": "Play",
+    "pause": "Pause"
   }
 }

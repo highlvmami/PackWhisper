@@ -44,6 +44,7 @@ import { openColoringDialog } from './views/coloringDialog';
 import { renderStartScreen } from './views/startScreen';
 import { openDemoDialog } from './views/demoDialog';
 import { startTour, tourSeen } from './tour';
+import { openJourneyDialog } from './views/journeyDialog';
 import { compileRules, DEFAULT_RULES, safeColor } from './coloring';
 import { allFields, fieldId } from './onion';
 import { DEFAULT_COLUMNS, type ColumnSetting } from './columns';
@@ -463,6 +464,7 @@ function registerCommands(): void {
     { id: 'exportSvg', label: 'charts.exportSvg', icon: 'export', run: () => void exportVisual('svg'), enabled: () => currentVisual() !== null },
     { id: 'exportGif', label: 'charts.exportGif', icon: 'export', run: () => void exportArrowGif(), enabled: () => state.tab === 'arrows' && state.selectedConnection !== null && arrows.times().length > 1 },
     { id: 'performance', label: 'perf.toggle', icon: 'timeline', keywords: 'performans performance yavaş slow animasyon', run: () => void setPerformanceMode(perfReduced ? 'off' : 'on'), checked: () => perfReduced },
+    { id: 'journey', label: 'cmd.journey', icon: 'arrows', run: () => { if (state.packet) openJourneyDialog(ui.tools, state.packet); }, enabled: () => state.packet !== null, keywords: 'yolculuk animasyon journey animation encapsulation katman' },
     { id: 'followStream', label: 'cmd.followStream', keys: 'Ctrl+Alt+Shift+S', icon: 'arrows', run: () => void followStream(), enabled: () => followTarget() !== null, keywords: 'stream akış takip follow tcp' },
     ...SECTIONS.filter((s) => s !== 'stats').map((section): Command => ({
       id: `analysis.${section}`, label: `an.sections.${section}`, icon: 'chart', run: () => openAnalysis(section), keywords: `analiz analysis ${section}`,
@@ -679,7 +681,7 @@ const menuBar = new MenuBar(ui.menubar, [
   { id: 'capture', label: 'menu.capture', entries: () => [cmd('start'), cmd('pause'), cmd('stop'), SEP, cmd('refresh')] },
   {
     id: 'analyze', label: 'menu.analyze',
-    entries: () => [cmd('tab.arrows'), cmd('tab.onion'), cmd('followStream'), cmd('tlsKeys'), SEP, ...SECTIONS.filter((s) => s !== 'stats').map((s) => cmd(`analysis.${s}`)), SEP, cmd('expert')],
+    entries: () => [cmd('tab.arrows'), cmd('tab.onion'), cmd('journey'), cmd('followStream'), cmd('tlsKeys'), SEP, ...SECTIONS.filter((s) => s !== 'stats').map((s) => cmd(`analysis.${s}`)), SEP, cmd('expert')],
   },
   { id: 'stats', label: 'menu.stats', entries: () => STATS_KINDS.map((k) => cmd(`stats.${k}`)) },
   { id: 'help', label: 'menu.help', entries: () => [cmd('tour'), cmd('demos'), SEP, cmd('shortcuts'), cmd('palette'), SEP, cmd('whatsNew')] },
