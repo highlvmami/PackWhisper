@@ -42,6 +42,8 @@ import { openCommandPalette } from './views/commandPalette';
 import { openColumnDialog } from './views/columnDialog';
 import { openColoringDialog } from './views/coloringDialog';
 import { renderStartScreen } from './views/startScreen';
+import { openDemoDialog } from './views/demoDialog';
+import { startTour, tourSeen } from './tour';
 import { compileRules, DEFAULT_RULES, safeColor } from './coloring';
 import { allFields, fieldId } from './onion';
 import { DEFAULT_COLUMNS, type ColumnSetting } from './columns';
@@ -367,6 +369,7 @@ function renderStart(): void {
     openFile: () => void chooseFile(),
     openRecent: (f: RecentFile) => { if (f.path) void openPathFile(f.path); },
     clearRecent: () => void clearRecent(),
+    openDemo: () => void showDemos(),
     canCapture: () => !ui.start.disabled,
   });
 }
@@ -467,6 +470,8 @@ function registerCommands(): void {
       id: `stats.${kind}`, label: `an.stats.kind.${kind}`, icon: 'chart', run: () => openAnalysis('stats', kind), keywords: `istatistik statistics ${kind}`,
     })),
     { id: 'expert', label: 'menu.expert', icon: 'info', run: () => openAnalysis('expert'), keywords: 'uzman expert info sorun problem' },
+    { id: 'demos', label: 'cmd.demos', icon: 'file', run: () => void showDemos(), keywords: 'demo örnek sample' },
+    { id: 'tour', label: 'cmd.tour', icon: 'info', run: () => startTour(), keywords: 'tur gezi rehber guided tour intro' },
     { id: 'whatsNew', label: 'cmd.whatsNew', icon: 'info', run: () => state.update && renderUpdateDialog(ui.updateDialog, state.update), enabled: () => state.update !== null },
   );
 }
@@ -479,6 +484,32 @@ async function chooseFile(): Promise<void> {
       if (picked?.path) await openPathFile(picked.path);
     } catch (error) { showError(error); }
   } else ui.file.click();
+}
+
+async function showDemos(): Promise<void> {
+  const ids = await api.demos().catch(() => [] as string[]);
+  openDemoDialog(ui.tools, ids, (id) => void openDemoFile(id), () => startTour());
+}
+
+async function openDemoFile(id: string): Promise<void> {
+  resetForNewSession();
+  state.upload = { name: id, abort: () => undefined, fraction: 0 };
+  renderUpload();
+  renderControls();
+  try {
+    const status = await api.openDemo(id);
+    state.session = status;
+    setAppMode('live');
+    showMessage(t('file.done', { name: t(`demo.items.${id}.name`), count: formatNumber(status.packets) }));
+    store.upsertConnections(await api.connections());
+  } catch (error) {
+    showError(error);
+  } finally {
+    state.upload = null;
+    renderUpload();
+    renderControls();
+    renderStatus();
+  }
 }
 
 async function openPathFile(path: string): Promise<void> {
@@ -632,7 +663,7 @@ const menuBar = new MenuBar(ui.menubar, [
     entries: () => [cmd('tab.arrows'), cmd('tab.onion'), cmd('followStream'), SEP, ...SECTIONS.filter((s) => s !== 'stats').map((s) => cmd(`analysis.${s}`)), SEP, cmd('expert')],
   },
   { id: 'stats', label: 'menu.stats', entries: () => STATS_KINDS.map((k) => cmd(`stats.${k}`)) },
-  { id: 'help', label: 'menu.help', entries: () => [cmd('shortcuts'), cmd('palette'), SEP, cmd('whatsNew')] },
+  { id: 'help', label: 'menu.help', entries: () => [cmd('tour'), cmd('demos'), SEP, cmd('shortcuts'), cmd('palette'), SEP, cmd('whatsNew')] },
 ]);
 
 function recentSubmenuEntries(): MenuEntry[] {
@@ -751,6 +782,7 @@ document.addEventListener('click', (e) => {
 
 ui.modes.addEventListener('click', (e) => {
   const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-mode]');
+  if (button?.dataset.mode === 'demo') { void showDemos(); return; }
   if (button && !button.disabled) setAppMode(button.dataset.mode as typeof appMode);
 });
 
@@ -758,7 +790,7 @@ ui.modes.addEventListener('click', (e) => {
 
 function renderStatic(): void {
   ui.modes.innerHTML = MODES.map((m) => {
-    const enabled = m === 'live' || m === 'file' || m === 'lab' || m === 'tools' || m === 'learn';
+    const enabled = true;
     return `<button type="button" data-mode="${m}" class="mode ${m === appMode || (m === 'live' && appMode === 'file') ? 'active' : ''}" ${enabled ? '' : 'disabled'}
       title="${escapeHtml(enabled ? t(`modes.${m}`) : t('modes.comingSoon'))}">${escapeHtml(t(`modes.${m}`))}</button>`;
   }).join('');
@@ -1520,6 +1552,9 @@ async function boot(): Promise<void> {
     const startup = await api.startupFile();
     if (startup?.path) void openPathFile(startup.path);
   } catch { /* none */ }
+
+  // I1: the tour opens once on the very first start.
+  if (!tourSeen()) setTimeout(() => startTour(), 800);
 
   void connectLive({
     onPackets: (batch) => {

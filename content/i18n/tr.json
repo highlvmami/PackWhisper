@@ -857,7 +857,9 @@
     "timeRef": "Zaman referansı yap / kaldır",
     "alerts": "Yakalama alarmları…",
     "diff": "Paketi karşılaştır (iki seçim)",
-    "profiles": "Ağ profili şablonları…"
+    "profiles": "Ağ profili şablonları…",
+    "demos": "Demo kayıtlarını aç…",
+    "tour": "Gezintiyi başlat"
   },
   "palette": {
     "title": "Komut paleti",
@@ -916,7 +918,8 @@
     "recent": "Son açılanlar",
     "noRecent": "Henüz dosya açılmadı.",
     "clear": "Temizle",
-    "noPath": "Yol kayıtlı değil (tarayıcıdan yüklendi)"
+    "noPath": "Yol kayıtlı değil (tarayıcıdan yüklendi)",
+    "demo": "Demo kayıtları"
   },
   "ctx": {
     "applyFilter": "Filtre olarak uygula",
@@ -2094,6 +2097,73 @@
       "analysis": "Hazır: Analiz (büyük bellek)",
       "presentation": "Hazır: Sunum (açık tema, büyük yazı)",
       "light": "Hazır: Hafif (az bellek)"
+    }
+  },
+  "demo": {
+    "title": "Demo kayıtları",
+    "help": "Npcap olmadan denemek için hazır yakalama dosyaları. Açınca normal bir dosya gibi incelenir.",
+    "open": "Aç",
+    "none": "Demo dosyası bulunamadı. Kurulumda \"Demo kayıtları\" bileşenini seçmiş olmalısın.",
+    "tour": "Gezintiyi başlat",
+    "items": {
+      "web-visit": {
+        "name": "Bir web sitesine bağlanma",
+        "what": "DNS sorgusu, TCP el sıkışması, HTTP isteği ve bağlantının kapanması."
+      },
+      "protocol-mix": {
+        "name": "Karışık protokoller",
+        "what": "DHCP, ARP, DNS, ICMP ve TLS gibi birkaç protokolden örnekler."
+      },
+      "lossy-download": {
+        "name": "Paket kaybı olan indirme",
+        "what": "Bir paket kaybolur, ardışık onaylar gelir ve paket yeniden gönderilir."
+      },
+      "ipv6-handshake": {
+        "name": "IPv6 üzerinden TCP el sıkışması",
+        "what": "IPv6 başlığı ve üç yönlü el sıkışma, pcapng biçiminde."
+      }
+    }
+  },
+  "tour": {
+    "skip": "Atla",
+    "back": "Geri",
+    "next": "İleri",
+    "finish": "Bitir",
+    "welcome": {
+      "title": "PackWhisper'a hoş geldin",
+      "text": "Kısa bir gezintiyle ana bölümleri göstereyim. Esc ile istediğin zaman kapatabilirsin. Gezintiyi Yardım menüsünden tekrar açabilirsin."
+    },
+    "modes": {
+      "title": "Çalışma kipleri",
+      "text": "Canlı ve dosya incelemesi, laboratuvar, ağ araçları ve öğrenme bölümü buradan seçilir. Demo düğmesi hazır kayıtları açar."
+    },
+    "capture": {
+      "title": "Yakalama",
+      "text": "Arayüzü seç ve Başlat'a bas. Yakalama filtresi yazarak sadece ilgilendiğin trafiği alabilirsin. Dosya açmak için Ctrl+O."
+    },
+    "connections": {
+      "title": "Bağlantılar",
+      "text": "Paketler bağlantılara göre gruplanır. Birini seçince listede sadece onun paketleri görünür."
+    },
+    "list": {
+      "title": "Paket listesi",
+      "text": "Her satır bir paket. Üstteki kutuya Wireshark tarzı bir süzgeç yazabilirsin, örneğin tcp.port == 443."
+    },
+    "tabs": {
+      "title": "Görünümler",
+      "text": "Aynı trafiği oklar, katmanlar, grafikler, harita ve analizler olarak da görebilirsin."
+    },
+    "explain": {
+      "title": "Açıklama paneli",
+      "text": "Seçtiğin paketin ne anlama geldiğini sade bir dille anlatır. Altı çizili terimlere tıklarsan sözlüğe gider."
+    },
+    "menu": {
+      "title": "Menüler",
+      "text": "Tüm komutlar menülerde. Ctrl+K ile komut paletini açıp komut adını yazarak da çalıştırabilirsin."
+    },
+    "done": {
+      "title": "Hazırsın",
+      "text": "Denemek için Yardım menüsünden demo kayıtlarını açabilirsin. İyi incelemeler."
     }
   }
 }

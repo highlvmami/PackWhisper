@@ -61,3 +61,22 @@ public class ProfileTests
         Assert.Equal(ThemeMode.Light, ProfileEndpoints.BuiltInSettings("presentation").Theme);
     }
 }
+
+public class DemoTests
+{
+    [Fact]
+    public void Demo_ids_are_limited_to_files_in_the_demo_folder()
+    {
+        var root = Directory.CreateTempSubdirectory("pwdemo").FullName;
+        var dir = Path.Combine(root, "content", "demo-pcaps");
+        Directory.CreateDirectory(dir);
+        File.WriteAllBytes(Path.Combine(dir, "a.pcap"), [1]);
+        File.WriteAllBytes(Path.Combine(dir, "notes.txt"), [1]);
+
+        Assert.Equal(["a"], DemoEndpoints.List(root));
+        Assert.NotNull(DemoEndpoints.Resolve(root, "a"));
+        Assert.Null(DemoEndpoints.Resolve(root, "notes"));
+        Assert.Null(DemoEndpoints.Resolve(root, "../../etc/passwd"));
+        Assert.Empty(DemoEndpoints.List(Path.Combine(root, "missing")));
+    }
+}

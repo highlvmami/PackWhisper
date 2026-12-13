@@ -857,7 +857,9 @@
     "timeRef": "Set / clear time reference",
     "alerts": "Capture alerts…",
     "diff": "Compare packets (two picks)",
-    "profiles": "Network profile templates…"
+    "profiles": "Network profile templates…",
+    "demos": "Open demo captures…",
+    "tour": "Start the tour"
   },
   "palette": {
     "title": "Command palette",
@@ -916,7 +918,8 @@
     "recent": "Recent files",
     "noRecent": "No files opened yet.",
     "clear": "Clear",
-    "noPath": "Path not stored (uploaded from the browser)"
+    "noPath": "Path not stored (uploaded from the browser)",
+    "demo": "Demo captures"
   },
   "ctx": {
     "applyFilter": "Apply as filter",
@@ -2094,6 +2097,73 @@
       "analysis": "Built-in: Analysis (large memory)",
       "presentation": "Built-in: Presentation (light theme, large text)",
       "light": "Built-in: Light (low memory)"
+    }
+  },
+  "demo": {
+    "title": "Demo captures",
+    "help": "Ready-made capture files to try the app without Npcap. They open like any other file.",
+    "open": "Open",
+    "none": "No demo files found. Make sure the \"Demo captures\" component was installed.",
+    "tour": "Start the tour",
+    "items": {
+      "web-visit": {
+        "name": "Visiting a web site",
+        "what": "A DNS query, the TCP handshake, an HTTP request and the connection closing."
+      },
+      "protocol-mix": {
+        "name": "Mixed protocols",
+        "what": "Samples of several protocols such as DHCP, ARP, DNS, ICMP and TLS."
+      },
+      "lossy-download": {
+        "name": "Download with packet loss",
+        "what": "One packet is lost, duplicate acknowledgements arrive and the packet is sent again."
+      },
+      "ipv6-handshake": {
+        "name": "TCP handshake over IPv6",
+        "what": "The IPv6 header and the three-way handshake, in pcapng format."
+      }
+    }
+  },
+  "tour": {
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "welcome": {
+      "title": "Welcome to PackWhisper",
+      "text": "A short tour of the main parts. Press Esc to close it at any time. You can start it again from the Help menu."
+    },
+    "modes": {
+      "title": "Work modes",
+      "text": "Live and file inspection, the lab, network tools and the learning section are chosen here. The Demo button opens ready-made captures."
+    },
+    "capture": {
+      "title": "Capturing",
+      "text": "Pick an interface and press Start. A capture filter keeps only the traffic you care about. Press Ctrl+O to open a file."
+    },
+    "connections": {
+      "title": "Connections",
+      "text": "Packets are grouped by connection. Select one to see only its packets in the list."
+    },
+    "list": {
+      "title": "Packet list",
+      "text": "Each row is one packet. Type a Wireshark-style filter in the box above, for example tcp.port == 443."
+    },
+    "tabs": {
+      "title": "Views",
+      "text": "See the same traffic as arrows, layers, charts, a map and analyses."
+    },
+    "explain": {
+      "title": "Explanation panel",
+      "text": "Explains the selected packet in plain language. Click an underlined term to jump to the glossary."
+    },
+    "menu": {
+      "title": "Menus",
+      "text": "Every command is in the menus. Press Ctrl+K to open the command palette and type a command name."
+    },
+    "done": {
+      "title": "You are ready",
+      "text": "Open the demo captures from the Help menu to try things out. Happy exploring."
     }
   }
 }
