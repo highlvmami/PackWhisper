@@ -507,7 +507,12 @@ public sealed class WizardWindow : Window
             {
                 status.Foreground = Ui.Accent;
                 status.Text = T("npcap.finding");
+                // Older .NET Framework defaults can lack TLS 1.2, and npcap.com may refuse clients without a browser-style agent.
+                System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
                 using var http = ManifestClient.CreateHttpClient(TimeSpan.FromMinutes(5));
+                http.DefaultRequestHeaders.UserAgent.Clear();
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) PackWhisper-Setup");
+                http.DefaultRequestHeaders.Accept.ParseAdd("text/html,application/octet-stream,*/*");
                 var page = await http.GetStringAsync(NpcapDownload.HomePage);
                 var latest = NpcapDownload.FindLatest(page);
                 if (latest is null || !NpcapDownload.IsAllowedUrl(latest.Value.Url)) throw new InvalidOperationException("no installer link");
@@ -540,9 +545,9 @@ public sealed class WizardWindow : Window
             }
             catch (Exception ex)
             {
-                _ctx.Log.Write("Npcap download failed: " + ex.Message);
+                _ctx.Log.Write("Npcap download failed: " + ex);
                 status.Foreground = Ui.Error;
-                status.Text = T("npcap.downloadFailed");
+                status.Text = T("npcap.downloadFailed", ("reason", ex.Message));
             }
             finally
             {

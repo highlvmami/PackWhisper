@@ -450,7 +450,7 @@
       "finding": "Güncel Npcap sürümü aranıyor...",
       "downloading": "Npcap indiriliyor: {done} / {total} MB",
       "running": "Npcap kurulumu açıldı. Bitirince bu pencereye dön.",
-      "downloadFailed": "Npcap indirilemedi. İnternet bağlantını kontrol et ya da resmi sayfadan indir."
+      "downloadFailed": "Npcap indirilemedi. İnternet bağlantını kontrol et ya da resmi sayfadan indir. Ayrıntı: {reason}"
     },
     "summary": {
       "heading": "Kuruluma hazır",

@@ -450,7 +450,7 @@
       "finding": "Looking for the current Npcap version...",
       "downloading": "Downloading Npcap: {done} / {total} MB",
       "running": "The Npcap installer is open. Come back to this window when it is done.",
-      "downloadFailed": "Npcap could not be downloaded. Check your connection or download it from the official page."
+      "downloadFailed": "Npcap could not be downloaded. Check your connection or download it from the official page. Details: {reason}"
     },
     "summary": {
       "heading": "Ready to install",
