@@ -436,7 +436,7 @@
     },
     "npcap": {
       "heading": "Npcap",
-      "explain": "Live capture on Windows needs the Npcap driver. Its license does not allow us to bundle or install it for you; install it yourself from the official page. Opening files, lessons and simulations work without Npcap.",
+      "explain": "Live capture needs the Npcap driver on Windows. Because of its licence we cannot bundle Npcap into PackWhisper or install it silently. The download button fetches the current Npcap installer from the official site and starts it; you accept its licence and options in Npcap's own window. Opening files, the lessons and the simulations work without Npcap.",
       "ready": "Npcap is installed and ready (version {version}).",
       "notInstalled": "Npcap is not installed.",
       "tooOld": "Npcap is too old ({version}); at least {min} is required.",
@@ -445,7 +445,12 @@
       "open": "Open the official Npcap download page",
       "recheck": "Check again",
       "skip": "Skip for now",
-      "hint": "Selecting \"WinPcap API-compatible Mode\" in the Npcap installer is recommended."
+      "hint": "Selecting \"WinPcap API-compatible Mode\" in the Npcap installer is recommended.",
+      "download": "Download and install Npcap",
+      "finding": "Looking for the current Npcap version...",
+      "downloading": "Downloading Npcap: {done} / {total} MB",
+      "running": "The Npcap installer is open. Come back to this window when it is done.",
+      "downloadFailed": "Npcap could not be downloaded. Check your connection or download it from the official page."
     },
     "summary": {
       "heading": "Ready to install",

@@ -436,7 +436,7 @@
     },
     "npcap": {
       "heading": "Npcap",
-      "explain": "Canlı trafik yakalamak için Windows'ta Npcap sürücüsü gerekir. Lisansı gereği Npcap'i biz kuramayız ve paketle birlikte dağıtamayız; resmi sayfasından kendin kurman gerekir. Dosya açma, dersler ve simülasyonlar Npcap olmadan da çalışır.",
+      "explain": "Canlı trafik yakalamak için Windows'ta Npcap sürücüsü gerekir. Lisansı gereği Npcap'i PackWhisper'ın içine gömemeyiz ve sessizce kuramayız. İndir düğmesi güncel Npcap kurulum dosyasını resmi siteden getirir ve açar; lisansı ve seçenekleri Npcap'in kendi penceresinde sen onaylarsın. Dosya açma, dersler ve simülasyonlar Npcap olmadan da çalışır.",
       "ready": "Npcap kurulu ve kullanıma hazır (sürüm {version}).",
       "notInstalled": "Npcap kurulu değil.",
       "tooOld": "Npcap sürümü eski ({version}); en az {min} gerekli.",
@@ -445,7 +445,12 @@
       "open": "Resmi Npcap indirme sayfasını aç",
       "recheck": "Tekrar kontrol et",
       "skip": "Şimdilik atla",
-      "hint": "Npcap kurulumunda \"WinPcap API-compatible Mode\" seçeneğini işaretlemen önerilir."
+      "hint": "Npcap kurulumunda \"WinPcap API-compatible Mode\" seçeneğini işaretlemen önerilir.",
+      "download": "Npcap'i indir ve kur",
+      "finding": "Güncel Npcap sürümü aranıyor...",
+      "downloading": "Npcap indiriliyor: {done} / {total} MB",
+      "running": "Npcap kurulumu açıldı. Bitirince bu pencereye dön.",
+      "downloadFailed": "Npcap indirilemedi. İnternet bağlantını kontrol et ya da resmi sayfadan indir."
     },
     "summary": {
       "heading": "Kuruluma hazır",

@@ -492,12 +492,74 @@ public sealed class WizardWindow : Window
         }
 
         Check();
+        Button? downloadButton = null;
+        var busy = false;
+
+        // Downloads the current installer from npcap.com and starts it like any other setup program, so Npcap
+        // shows its own licence and options. Nothing is installed silently.
+        async void DownloadAndRun()
+        {
+            if (busy) return;
+            busy = true;
+            if (downloadButton is not null) downloadButton.IsEnabled = false;
+            string? file = null;
+            try
+            {
+                status.Foreground = Ui.Accent;
+                status.Text = T("npcap.finding");
+                using var http = ManifestClient.CreateHttpClient(TimeSpan.FromMinutes(5));
+                var page = await http.GetStringAsync(NpcapDownload.HomePage);
+                var latest = NpcapDownload.FindLatest(page);
+                if (latest is null || !NpcapDownload.IsAllowedUrl(latest.Value.Url)) throw new InvalidOperationException("no installer link");
+
+                var dir = Path.Combine(Path.GetTempPath(), "PackWhisper-setup");
+                Directory.CreateDirectory(dir);
+                file = Path.Combine(dir, "npcap-" + latest.Value.Version + ".exe");
+                _ctx.Log.Write("Downloading " + latest.Value.Url);
+                using (var response = await http.GetAsync(latest.Value.Url, HttpCompletionOption.ResponseHeadersRead))
+                {
+                    response.EnsureSuccessStatusCode();
+                    var total = response.Content.Headers.ContentLength ?? 0;
+                    using var input = await response.Content.ReadAsStreamAsync();
+                    using var output = File.Create(file);
+                    var buffer = new byte[81920];
+                    long done = 0;
+                    int read;
+                    while ((read = await input.ReadAsync(buffer, 0, buffer.Length)) > 0)
+                    {
+                        await output.WriteAsync(buffer, 0, read);
+                        done += read;
+                        status.Text = T("npcap.downloading", ("done", (done / 1024 / 1024.0).ToString("0.0")), ("total", total > 0 ? (total / 1024 / 1024.0).ToString("0.0") : "?"));
+                    }
+                }
+
+                status.Text = T("npcap.running");
+                var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file) { UseShellExecute = true });
+                if (process is not null) await System.Threading.Tasks.Task.Run(() => process.WaitForExit());
+                Check();
+            }
+            catch (Exception ex)
+            {
+                _ctx.Log.Write("Npcap download failed: " + ex.Message);
+                status.Foreground = Ui.Error;
+                status.Text = T("npcap.downloadFailed");
+            }
+            finally
+            {
+                busy = false;
+                if (downloadButton is not null) downloadButton.IsEnabled = true;
+                try { if (file is not null && File.Exists(file)) File.Delete(file); } catch (IOException) { /* still in use: the temp folder cleanup removes it */ }
+            }
+        }
+
+        downloadButton = Ui.Button(T("npcap.download"), DownloadAndRun, primary: true);
         var content = Ui.Stack(
             Ui.Heading(T("npcap.heading")),
             Ui.Text(T("npcap.explain")),
             status,
             Ui.Row(
-                Ui.Button(T("npcap.open"), () => WindowsIntegration.OpenUrl(NpcapStatus.DownloadPage), primary: true),
+                downloadButton,
+                Ui.Button(T("npcap.open"), () => WindowsIntegration.OpenUrl(NpcapStatus.DownloadPage)),
                 Ui.Button(T("npcap.recheck"), Check),
                 Ui.Button(T("npcap.skip"), () =>
                 {
