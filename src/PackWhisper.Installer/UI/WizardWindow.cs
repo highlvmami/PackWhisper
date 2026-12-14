@@ -218,13 +218,15 @@ public sealed class WizardWindow : Window
         {
             status.Text = T("welcome.selfUpdate", ("version", _ctx.Manifest.Installer.Version));
             status.Foreground = Ui.Accent;
-            actions.Children.Add(Ui.Button(T("maintenance.update"), async () =>
+            async void StartSelfUpdate()
             {
                 status.Text = T("welcome.selfUpdating");
+                status.Foreground = Ui.Accent;
                 actions.Children.Clear();
+                SetNextEnabled(false);
                 try
                 {
-                    if (await _ctx.SelfUpdateAsync(_args, CancellationToken.None)) Close();
+                    if (await _ctx.SelfUpdateAsync(_args, CancellationToken.None)) { Close(); return; }
                 }
                 catch (Exception ex)
                 {
@@ -232,7 +234,15 @@ public sealed class WizardWindow : Window
                     status.Text = T("welcome.manifestError", ("error", ex.Message));
                     status.Foreground = Ui.Error;
                 }
-            }, primary: true));
+
+                // Could not replace itself: keep working with this version and let the user retry.
+                actions.Children.Add(Ui.Button(T("maintenance.update"), StartSelfUpdate, primary: true));
+                SetNextEnabled(true);
+            }
+
+            // The newer setup program is fetched at once, so an old Setup.exe never installs with outdated wizard pages.
+            StartSelfUpdate();
+            return;
         }
         else
         {
