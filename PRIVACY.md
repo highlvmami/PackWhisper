@@ -41,3 +41,5 @@ Konum: `%LocalAppData%\PackWhisper` (taşınabilir sürümde uygulama klasörün
 ## Yerel sunucu
 Arayüz, yalnızca `127.0.0.1` adresinde çalışan küçük bir sunucudan gelir. Dışarıdan erişilemez;
 her açılışta yeni bir rastgele erişim anahtarı üretilir ve bu anahtarı bilmeyen istekler reddedilir.
+
+English version: [PRIVACY.en.md](PRIVACY.en.md).

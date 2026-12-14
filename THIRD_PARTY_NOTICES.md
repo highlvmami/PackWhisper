@@ -1,4 +1,6 @@
-# Üçüncü taraf bileşenler / Third-party notices
+# Üçüncü taraf bileşenler
+
+İngilizce sürümü: [THIRD_PARTY_NOTICES.en.md](THIRD_PARTY_NOTICES.en.md).
 
 Her bağımlılık bir ihtiyaç için eklendi. Yeni bağımlılık eklerken bu tabloya nedenini ve lisansını yaz.
 

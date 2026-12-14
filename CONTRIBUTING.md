@@ -1,6 +1,6 @@
-# Katkıda bulunma / Contributing
+# Katkıda bulunma
 
-PackWhisper'a katkı vermek istediğin için teşekkürler. Bu belge Türkçe başlar, İngilizce özeti en altta.
+PackWhisper'a katkı vermek istediğin için teşekkürler. İngilizce sürümü en altta bağlantılı.
 
 ## Başlamadan önce
 
@@ -39,6 +39,4 @@ Pull request açmadan önce iki test takımı da geçmeli. CI aynı komutları W
 
 Katkın projenin [MIT lisansı](LICENSE) altında yayımlanır.
 
-## In English
-
-Open an issue first for anything big. Keep code, comments and commit messages in English and keep both `tr.json` and `en.json` in sync. Never write packet payloads anywhere, keep the server on `127.0.0.1`, add no offensive features, and add tests. Run `dotnet test` and `npm test` before opening a pull request. Report security problems privately as described in [SECURITY.md](SECURITY.md).
+English version: [CONTRIBUTING.en.md](CONTRIBUTING.en.md).

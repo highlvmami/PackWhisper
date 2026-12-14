@@ -1,21 +1,22 @@
 ---
 name: Hata bildirimi / Bug report
-about: Bir şey beklediğin gibi çalışmıyor
+about: Bir şey beklediğin gibi çalışmıyor / Something does not work as expected
 labels: bug
 ---
 
-**Ne oldu?**
+**Ne oldu? / What happened?**
 
-**Nasıl yeniden üretilir?**
+**Nasıl yeniden üretilir? / How can it be reproduced?**
 1.
 2.
 
-**Beklenen davranış**
+**Beklenen davranış / Expected behaviour**
 
-**Sürüm ve sistem**
-- PackWhisper sürümü (Yardım menüsü veya `pwhisper version`):
-- Windows sürümü:
-- Npcap sürümü (canlı yakalamaysa):
+**Sürüm ve sistem / Version and system**
+- PackWhisper sürümü / version (Help menu or `pwhisper version`):
+- Windows sürümü / version:
+- Npcap sürümü / version (for live capture):
 
-**Kayıt dosyası**
+**Kayıt dosyası / Capture file**
 Sorun bir pcap ile ilgiliyse, paylaşmadan önce `pwhisper anonymize` ile anonimleştir. Kişisel veri içeren dosya yükleme.
+If the problem involves a pcap, anonymise it with `pwhisper anonymize` before sharing. Do not upload files that contain personal data.

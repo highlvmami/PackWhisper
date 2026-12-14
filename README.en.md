@@ -58,14 +58,14 @@ dotnet run --project src/PackWhisper.Cli -- stats conversations tests/fixtures/t
 - Promiscuous mode is off, so only this computer's own traffic is visible.
 - There is no telemetry. The network is used only to check for and download updates, which you can turn off.
 
-See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
+See [PRIVACY.en.md](PRIVACY.en.md) and [SECURITY.en.md](SECURITY.en.md).
 
 ## Contributing
 
-I would be glad to build PackWhisper together with others. Reporting a bug, adding a protocol dissector, fixing a translation or making an explanation simpler all help, and a small fix is as welcome as a new feature. If you have an idea, open an issue first and we can talk it through. Start with [CONTRIBUTING.md](CONTRIBUTING.md); security problems go through [SECURITY.md](SECURITY.md). Architecture notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the plugin guide in [docs/PLUGINS.md](docs/PLUGINS.md) and the release process in [docs/RELEASE.md](docs/RELEASE.md).
+I would be glad to build PackWhisper together with others. Reporting a bug, adding a protocol dissector, fixing a translation or making an explanation simpler all help, and a small fix is as welcome as a new feature. If you have an idea, open an issue first and we can talk it through. Start with [CONTRIBUTING.en.md](CONTRIBUTING.en.md); security problems go through [SECURITY.en.md](SECURITY.en.md). Architecture notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the plugin guide in [docs/PLUGINS.md](docs/PLUGINS.md) and the release process in [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Licences
 
 PackWhisper is released under the [MIT License](LICENSE).
 
-Third-party libraries and their licences are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Npcap is not distributed with the app, in line with the Npcap licence.
+Third-party libraries and their licences are listed in [THIRD_PARTY_NOTICES.en.md](THIRD_PARTY_NOTICES.en.md). Npcap is not distributed with the app, in line with the Npcap licence.

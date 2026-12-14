@@ -1,4 +1,4 @@
-# Güvenlik politikası / Security policy
+# Güvenlik politikası
 
 ## Desteklenen sürümler
 
@@ -22,6 +22,4 @@ Beklentiler: bildirimini birkaç gün içinde gördüğümüzü yazarız, düzel
 
 Kapsam dışı: Npcap'in kendi açıkları (onları Npcap projesine bildir) ve kullanıcının kendi bilgisayarında zaten sahip olduğu yetkiyle yapılabilenler.
 
-## English
-
-Please do not open a public issue for a vulnerability. Use the repository's Security tab ("Report a vulnerability") to send a private report with the version, steps to reproduce and the impact. Only the latest release receives fixes. In scope: the local server leaving 127.0.0.1, token or Host/Origin bypass, payloads written to disk, crashes or code execution from malformed captures, unverified updates. Plugins are user-installed DLLs that run with full trust.
+English version: [SECURITY.en.md](SECURITY.en.md).

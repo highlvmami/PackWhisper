@@ -1,16 +1,16 @@
-## Ne değişti
+## Ne değişti / What changed
 
-<!-- Kısaca anlat. What changed, in a few sentences. -->
+<!-- Kısaca anlat. Describe the change in a few sentences. -->
 
-## Nasıl denedim
+## Nasıl denedim / How I tested it
 
-- [ ] `dotnet test` geçti
-- [ ] `npm test` geçti (frontend klasöründe)
-- [ ] Arayüz değiştiyse ekran görüntüsü ekledim
-- [ ] `tr.json` ve `en.json` birlikte güncellendi
+- [ ] `dotnet test` geçti / passed
+- [ ] `npm test` geçti (frontend klasöründe) / passed (in the frontend folder)
+- [ ] Arayüz değiştiyse ekran görüntüsü ekledim / I added a screenshot if the interface changed
+- [ ] `tr.json` ve `en.json` birlikte güncellendi / both were updated together
 
-## Kontrol listesi
+## Kontrol listesi / Checklist
 
-- [ ] Paket içeriği hiçbir yere yazılmıyor
-- [ ] Yerel sunucu hâlâ yalnızca 127.0.0.1 üzerinde
-- [ ] Gerekirse docs/changelog güncellendi
+- [ ] Paket içeriği hiçbir yere yazılmıyor / Packet contents are not written anywhere
+- [ ] Yerel sunucu hâlâ yalnızca 127.0.0.1 üzerinde / The local server is still on 127.0.0.1 only
+- [ ] Gerekirse docs/changelog güncellendi / The docs and changelog are updated if needed
