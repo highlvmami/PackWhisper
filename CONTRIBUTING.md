@@ -37,7 +37,7 @@ Pull request açmadan önce iki test takımı da geçmeli. CI aynı komutları W
 3. Testleri çalıştır, arayüz değiştiyse ekran görüntüsü ekle.
 4. Şablondaki kutuları doldur.
 
-Katkın projenin lisansı altında yayımlanır (lisans belirlendiğinde LICENSE dosyasında yazacak).
+Katkın projenin [MIT lisansı](LICENSE) altında yayımlanır.
 
 ## In English
 

@@ -67,4 +67,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Architecture notes are in [docs/ARCHITEC
 
 ## Licences
 
+PackWhisper is released under the [MIT License](LICENSE).
+
 Third-party libraries and their licences are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Npcap is not distributed with the app, in line with the Npcap licence.

@@ -265,6 +265,8 @@ Ayrıntılar: [PRIVACY.md](PRIVACY.md)
 
 ## Lisanslar
 
+PackWhisper [MIT lisansı](LICENSE) ile yayımlanır.
+
 Kullanılan kütüphaneler ve lisansları: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 Npcap, [Npcap lisansı](https://npcap.com/oem/redist.html) gereği uygulamayla birlikte dağıtılmaz; kullanıcı resmi siteden kendisi kurar.
 
