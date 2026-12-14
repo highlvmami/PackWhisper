@@ -5,6 +5,8 @@
 <p align="center">
   <a href="https://github.com/highlvmami/PackWhisper/releases/latest/download/PackWhisper-Setup.exe"><b>Download the setup wizard (Windows, about 0.7 MB)</b></a>
   &nbsp;·&nbsp;
+  <a href="https://highlvmami.github.io/PackWhisper/en/">Guide</a>
+  &nbsp;·&nbsp;
   <a href="README.md">Türkçe</a>
 </p>
 
@@ -12,20 +14,17 @@ PackWhisper captures your computer's real network traffic and explains it the wa
 
 ## What it does
 
-- **Capture and open.** Live capture through Npcap, or open pcap and pcapng files. Demo captures let you try it without Npcap. Capture filters (BPF) show what they mean as you type.
-- **Visualise.** Connections as arrow diagrams, packets as nested layers linked to a hex view, throughput and latency charts, a world map with traceroute, and a relationship graph.
-- **Understand.** An explanation panel for the selected packet, field or connection, a glossary, and step-by-step lessons with quizzes. There are no points or badges.
-- **Analyse.** Wireshark-style display filters, follow stream, expert information, conversation and endpoint tables, protocol hierarchy, packet comparison, marks and time references, alerts during live capture, and a network health history.
-- **Experiment.** A lab with deterministic simulations (TCP, packet loss, routing, NAT, switching, DNS caching, HTTP versions) and tools (ping, DNS lookup, traceroute, subnet calculator, local network discovery with your consent, vendor lookup).
-- **Go deeper.** Decrypt TLS with an SSLKEYLOGFILE key log, extract files from HTTP and HTTPS, analyse RTP calls (loss, jitter, G.711 audio export), and watch a packet being wrapped and unwrapped layer by layer.
-- **Share safely.** Anonymised export with consistent pseudonyms and zeroed payloads, and a printable report.
-- **Work like a pro.** Menus, a command palette (Ctrl+K), dockable panels, colouring rules, a column editor, profiles with export and import, plugins, and a command line tool called `pwhisper` that can also merge, split and time-shift captures, record into ring files from several interfaces, and read a capture stream from another machine over ssh.
+Capture live traffic with Npcap or open `.pcap` and `.pcapng` files; without Npcap, files, the demo captures, the lab and the tools still work. Every connection is drawn as an arrow diagram, every packet is split into its layers and bytes, and a side panel explains whatever you select. Throughput, latency, protocol shares and the countries you talk to are shown as charts and a map.
 
-The interface is available in Turkish and English. A [user guide](https://highlvmami.github.io/PackWhisper/en/) covers every part.
+For analysis there are Wireshark-style filters, follow stream, expert information, conversation tables, capture comparison, alerts and a network health history. With an SSLKEYLOGFILE you can decrypt TLS, you can extract files from HTTP responses, and you can inspect RTP calls.
+
+The lab simulates TCP, packet loss, routing, NAT, switching, DNS caching and HTTP versions step by step. The tools include ping, DNS lookup, traceroute, a subnet calculator and local network discovery (only with your consent). The learning section has lessons, quizzes and a glossary, with no points or badges.
+
+To share a capture you can anonymise it and export it, or create a report. The `pwhisper` command line tool does the same jobs without a window. The interface is available in Turkish and English, and plugins and profiles are supported.
 
 ## Install
 
-Download and run the [setup wizard](https://github.com/highlvmami/PackWhisper/releases/latest/download/PackWhisper-Setup.exe). It is small because it downloads the app during setup. Live capture needs [Npcap](https://npcap.com/#download); PackWhisper never installs it silently or bundles it, and everything else works without it.
+Download and run the [setup wizard](https://github.com/highlvmami/PackWhisper/releases/latest/download/PackWhisper-Setup.exe). It is small because it downloads the app during setup. Live capture needs [Npcap](https://npcap.com/#download) 1.70 or newer; PackWhisper never installs it silently or bundles it, and everything else works without it. Windows 10 or 11 (x64) is required. Releases are not code signed yet, so SmartScreen may ask you to choose "More info" and "Run anyway".
 
 ## Build from source
 
