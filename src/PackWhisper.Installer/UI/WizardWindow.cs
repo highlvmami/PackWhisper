@@ -523,8 +523,21 @@ public sealed class WizardWindow : Window
                 http.DefaultRequestHeaders.UserAgent.Clear();
                 http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) PackWhisper-Setup");
                 http.DefaultRequestHeaders.Accept.ParseAdd("text/html,application/octet-stream,*/*");
-                var page = await http.GetStringAsync(NpcapDownload.HomePage);
-                var latest = NpcapDownload.FindLatest(page);
+                (Version Version, string Url)? latest = null;
+                foreach (var pageUrl in NpcapDownload.Pages)
+                {
+                    try
+                    {
+                        latest = NpcapDownload.FindLatest(await http.GetStringAsync(pageUrl));
+                    }
+                    catch (Exception ex) when (ex is System.Net.Http.HttpRequestException || ex is TaskCanceledException)
+                    {
+                        _ctx.Log.Write($"Npcap page {pageUrl} failed: {ex.Message}");
+                    }
+
+                    if (latest is not null) break;
+                }
+
                 if (latest is null || !NpcapDownload.IsAllowedUrl(latest.Value.Url)) throw new InvalidOperationException("no installer link");
 
                 var dir = Path.Combine(Path.GetTempPath(), "PackWhisper-setup");

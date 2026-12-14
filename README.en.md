@@ -62,7 +62,7 @@ See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Architecture notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the plugin guide in [docs/PLUGINS.md](docs/PLUGINS.md) and the release process in [docs/RELEASE.md](docs/RELEASE.md).
+I would be glad to build PackWhisper together with others. Reporting a bug, adding a protocol dissector, fixing a translation or making an explanation simpler all help, and a small fix is as welcome as a new feature. If you have an idea, open an issue first and we can talk it through. Start with [CONTRIBUTING.md](CONTRIBUTING.md); security problems go through [SECURITY.md](SECURITY.md). Architecture notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the plugin guide in [docs/PLUGINS.md](docs/PLUGINS.md) and the release process in [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Licences
 

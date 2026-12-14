@@ -11,7 +11,10 @@ public static class NpcapDownload
 {
     public const string HomePage = "https://npcap.com/";
 
-    private static readonly Regex Link = new(@"(?:https://npcap\.com)?/dist/npcap-(\d+(?:\.\d+)+)\.exe", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    /// <summary>Pages tried in order: the home page, then the plain file listing of the download folder.</summary>
+    public static readonly string[] Pages = { HomePage, "https://npcap.com/dist/" };
+
+    private static readonly Regex Link = new(@"(?<![\w.-])npcap-(\d+(?:\.\d+)+)\.exe", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>The highest "npcap-x.y.exe" link on the page. SDK and OEM files do not match the pattern.</summary>
     public static (Version Version, string Url)? FindLatest(string html)

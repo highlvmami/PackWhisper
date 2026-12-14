@@ -65,6 +65,10 @@ Testler için `dotnet test` ve `cd frontend; npm test` komutları kullanılır. 
 
 Mimari, eklenti geliştirme, sürüm çıkarma ve performans notları [docs](docs) klasöründedir: [ARCHITECTURE](docs/ARCHITECTURE.md), [PLUGINS](docs/PLUGINS.md), [RELEASE](docs/RELEASE.md), [PERFORMANCE](docs/PERFORMANCE.md), [SIMULATIONS](docs/SIMULATIONS.md). Aşama listesi ve bilinen sınırlamalar [docs/ROADMAP.md](docs/ROADMAP.md) dosyasındadır. Katkı vermek için [CONTRIBUTING.md](CONTRIBUTING.md), güvenlik bildirimi için [SECURITY.md](SECURITY.md) dosyalarına bak.
 
+## Katkıda bulunmak
+
+PackWhisper'ı birlikte geliştirmeyi çok isterim. Hata bildirmek, bir protokol çözümleyicisi eklemek, çeviriyi düzeltmek ya da anlatımı sadeleştirmek için yardım etmen yeterli. Küçük bir düzeltme de, yeni bir özellik de değerli. Bir fikrin varsa önce bir issue açıp konuşabiliriz. Nasıl başlayacağın [CONTRIBUTING.md](CONTRIBUTING.md) dosyasında, güvenlik açıkları için [SECURITY.md](SECURITY.md) kullanılır.
+
 ## Gizlilik ve güvenlik
 
 Paket içerikleri veritabanına ya da loglara yazılmaz, yalnızca oturum boyunca bellekte tutulur; tek istisna senin kaydettiğin dosyalardır. Yerel sunucu yalnızca `127.0.0.1` üzerinde dinler, her açılışta rastgele bir belirteç kullanır ve Host ile Origin denetimi yapar. Promiscuous mod kapalıdır, yalnızca bu bilgisayarın kendi trafiği görülür. Telemetri yoktur; ağ yalnızca sürüm kontrolü ve güncelleme indirmek için kullanılır ve bu ayarlardan kapatılabilir. Ayrıntılar [PRIVACY.md](PRIVACY.md) dosyasındadır.

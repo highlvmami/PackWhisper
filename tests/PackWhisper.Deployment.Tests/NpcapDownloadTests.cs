@@ -17,6 +17,17 @@ public class NpcapDownloadTests
         Assert.True(NpcapDownload.IsAllowedUrl(latest.Url));
     }
 
+    [Theory]
+    [InlineData("<a href=\"dist/npcap-1.85.exe\">x</a>")]
+    [InlineData("<a href='../dist/npcap-1.85.exe'>x</a>")]
+    [InlineData("<a href=\"http://www.npcap.com/dist/npcap-1.85.exe\">x</a>")]
+    [InlineData("<a href=\"npcap-1.85.exe\">listing</a> dist/npcap-1.85.exe")]
+    public void Accepts_relative_and_other_link_forms(string html)
+    {
+        var latest = NpcapDownload.FindLatest(html)!.Value;
+        Assert.Equal("https://npcap.com/dist/npcap-1.85.exe", latest.Url);
+    }
+
     [Fact]
     public void Finds_nothing_when_the_page_has_no_installer()
     {
