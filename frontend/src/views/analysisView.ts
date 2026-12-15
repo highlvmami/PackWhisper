@@ -8,12 +8,13 @@ import type * as A from '../analysisTypes';
 import { countryName } from './mapView';
 import { saveBlob } from '../exportImage';
 import { average, sparkline, type HealthRecord } from '../healthHistory';
+import { dnsReportHtml, latencyHtml, storyHtml, tcpHtml, timelineHtml, tlsHtml } from './analysisStage16';
 import { sortRows, toCsv, toJson, type Row } from '../tableExport';
 
-export type Section = 'health' | 'overview' | 'apps' | 'alerts' | 'dns' | 'site' | 'quality' | 'trackers' | 'compare' | 'expert' | 'files' | 'voip' | 'stats';
+export type Section = 'health' | 'overview' | 'apps' | 'alerts' | 'dns' | 'site' | 'quality' | 'trackers' | 'compare' | 'expert' | 'files' | 'voip' | 'stats' | 'story' | 'timeline' | 'latency' | 'tcp' | 'tls' | 'dnsreport';
 export type StatsKind = 'hierarchy' | 'conversations' | 'endpoints' | 'lengths' | 'dns' | 'http';
 
-export const SECTIONS: readonly Section[] = ['health', 'overview', 'apps', 'alerts', 'dns', 'site', 'quality', 'trackers', 'compare', 'expert', 'files', 'voip', 'stats'];
+export const SECTIONS: readonly Section[] = ['story', 'health', 'overview', 'apps', 'alerts', 'dns', 'site', 'quality', 'trackers', 'compare', 'expert', 'files', 'voip', 'stats', 'timeline', 'latency', 'tcp', 'tls', 'dnsreport'];
 export const STATS_KINDS: readonly StatsKind[] = ['hierarchy', 'conversations', 'endpoints', 'lengths', 'dns', 'http'];
 
 export interface AnalysisDeps {
@@ -28,7 +29,7 @@ export interface AnalysisDeps {
 const PHASE_COLORS: Record<string, string> = { dns: 'var(--c-dns)', tcp: 'var(--c-handshake)', tls: 'var(--c-tls)', ttfb: 'var(--c-retrans)', transfer: 'var(--c-ack)' };
 
 export class AnalysisView {
-  private section: Section = 'overview';
+  private section: Section = 'story';
   private statsKind: StatsKind = 'hierarchy';
   private statsSort: { key: string; desc: boolean } | null = null;
   private statsRows: Row[] = [];
@@ -101,6 +102,12 @@ export class AnalysisView {
 
   private async build(): Promise<string> {
     switch (this.section) {
+      case 'story': return storyHtml(await api.story());
+      case 'timeline': return timelineHtml(await api.timeline());
+      case 'latency': return latencyHtml(await api.latency());
+      case 'tcp': return tcpHtml(await api.tcpDiagnosis());
+      case 'tls': return tlsHtml(await api.tlsReport());
+      case 'dnsreport': return dnsReportHtml(await api.dnsReport());
       case 'health': return this.health(await api.healthHistory());
       case 'overview': return this.overview(await api.talk());
       case 'apps': return this.apps(await api.appUsage(await this.rangeFrom()));

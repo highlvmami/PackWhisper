@@ -93,3 +93,19 @@ export interface RtpStream {
   canExportAudio: boolean;
   firstPacket: number;
 }
+
+// Stage 16 (items 12-17)
+export interface StoryItem { key: string; severity: 'ok' | 'note' | 'warning' | 'error'; values: Record<string, string>; filter?: string | null }
+export interface StoryResult { verdict: string; items: StoryItem[] }
+export interface TimelineBucket { packets: number; bytes: number; dns: number; newConnections: number; tls: number; http: number; problems: number }
+export interface TimelineMark { time: number; kind: string; summary: string; packet: number; problem: boolean }
+export interface TimelineResult { startMs: number; endMs: number; bucketMs: number; buckets: TimelineBucket[]; marks: TimelineMark[] }
+export interface LatencyRow { group: string; metric: string; count: number; minMs: number; p50Ms: number; p90Ms: number; p99Ms: number; maxMs: number; histogram: number[] }
+export interface AppLatencyResult { boundsMs: number[]; rows: LatencyRow[]; groupedBy: string }
+export interface TcpFinding { severity: string; key: string; detail: string; packets: number[] }
+export interface TcpDiagnosisRow { connection: string; host: string; remote: string; dataSegments: number; rttMinMs: number | null; rttMedianMs: number | null; rttMaxMs: number | null; mss: number | null; findings: TcpFinding[] }
+export interface TlsCertificateView { subject: string; issuer: string; notBefore: string; notAfter: string; daysLeft: number; keyAlgorithm: string; keySize: number; signatureAlgorithm: string; selfSigned: boolean; names: string[]; chainLength: number }
+export interface TlsConnectionRow { connection: string; host: string; remote: string; version: string | null; cipher: string | null; alpn: string[]; certificate: TlsCertificateView | null; findings: { severity: string; key: string }[] }
+export interface TlsReportResult { rows: TlsConnectionRow[]; versions: { name: string; count: number }[]; ciphers: { name: string; count: number }[]; connectionsWithFindings: number }
+export interface DnsNameRow { name: string; queries: number; failures: number; unanswered: number; averageMs: number | null; maxMs: number | null }
+export interface DnsReportResult { queries: number; answered: number; failures: number; unanswered: number; medianMs: number | null; p90Ms: number | null; names: DnsNameRow[]; problems: DnsNameRow[]; slowest: DnsHistoryEntry[]; encrypted: { kind: string; host: string; connection: string; bytes: number }[] }

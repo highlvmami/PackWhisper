@@ -1063,7 +1063,13 @@
       "stats": "Statistics",
       "health": "Network health history",
       "files": "Files",
-      "voip": "Calls (RTP)"
+      "voip": "Calls (RTP)",
+      "story": "What happened",
+      "timeline": "Timeline",
+      "latency": "Latency",
+      "tcp": "TCP diagnosis",
+      "tls": "TLS report",
+      "dnsreport": "DNS report"
     },
     "refresh": "Refresh",
     "noData": "No data yet. Start a capture or open a file.",
@@ -1318,6 +1324,114 @@
       "jitter": "Jitter",
       "first": "First packet",
       "audio": "Save audio"
+    },
+    "story": {
+      "intro": "A short summary of this capture in plain sentences. Everything here is information; most findings have a harmless explanation.",
+      "show": "Show these packets",
+      "verdict": {
+        "healthy": "Nothing unusual found.",
+        "attention": "A few things are worth a look.",
+        "problems": "Some connections had problems.",
+        "empty": "Nothing captured yet."
+      },
+      "item": {
+        "overview": "{packets} packets, {bytes}, over {seconds} s and {connections} connections.",
+        "topTalker": "Most traffic went to {host}: {bytes} ({share}% of all bytes).",
+        "topProtocol": "The most common protocol was {protocol} ({share}% of packets).",
+        "retransmissions": "{count} segments were sent again ({rate}% of data segments). That usually means packets were lost on the way.",
+        "noAnswer": "{count} connection attempts got no answer from the other side.",
+        "resets": "{count} connections were ended abruptly with a reset.",
+        "zeroWindow": "{count} connections had a receiver that could not accept more data for a moment (zero window).",
+        "smallMss": "{count} connections use a smaller segment size than Ethernet's usual 1460 bytes, which can mean a tunnel or VPN on the path.",
+        "rtt": "The typical round trip time was {median} ms, 90% of samples were under {p90} ms.",
+        "dnsFailures": "{count} DNS lookups failed, for example {name}.",
+        "dnsUnanswered": "{count} DNS lookups got no answer.",
+        "encryptedDns": "Encrypted DNS ({kind}) is used with {host}.",
+        "tlsProblems": "{count} TLS connections have something worth checking (see the TLS report).",
+        "tlsFine": "{count} TLS connections look fine.",
+        "plaintext": "{count} connections send data without encryption."
+      }
+    },
+    "timeline": {
+      "intro": "Traffic over time. Red bars contain problems such as retransmissions or resets; the list shows the notable events.",
+      "bucket": "{packets} packets, {bytes}, {problems} problems",
+      "time": "Time",
+      "kind": "Event",
+      "what": "Description"
+    },
+    "latency": {
+      "intro": "How long things took, per application or site. p50 is the typical value, p90 and p99 show the slower ones.",
+      "group": "Application or site",
+      "metricHead": "Measure",
+      "count": "Samples",
+      "histogram": "Spread",
+      "bounds": "Histogram bins end at: {bounds}.",
+      "metric": {
+        "rtt": "TCP round trip",
+        "handshake": "TCP handshake",
+        "dns": "DNS answer",
+        "http": "HTTP response"
+      }
+    },
+    "tcp": {
+      "intro": "Plain-language findings for each TCP connection. A finding is a hint, not a verdict.",
+      "clean": "No problems found in the TCP connections.",
+      "connection": "Connection",
+      "segments": "Data segments",
+      "findings": "Findings",
+      "finding": {
+        "loss": "Packet loss",
+        "dupAcks": "Duplicate acknowledgements",
+        "reordering": "Packets arrived out of order",
+        "zeroWindow": "Receiver full (zero window)",
+        "resetByClient": "Reset by the client",
+        "resetByServer": "Reset by the server",
+        "noAnswer": "No answer",
+        "synRetry": "Connection attempt repeated",
+        "smallMss": "Small segment size",
+        "highRtt": "Slow round trip",
+        "jitter": "Uneven round trip"
+      }
+    },
+    "tls": {
+      "intro": "What each TLS connection negotiated and which certificate the server showed. Only the handshake is read; no content.",
+      "versions": "Versions",
+      "ciphers": "Cipher suites",
+      "server": "Server",
+      "version": "Version",
+      "cipher": "Cipher suite",
+      "cert": "Certificate",
+      "findings": "Findings",
+      "issuer": "Issuer",
+      "daysLeft": "{days} days left",
+      "noCert": "not seen (resumed session or TLS 1.3 encrypted)",
+      "finding": {
+        "oldVersion": "Old TLS version",
+        "weakCipher": "Weak cipher",
+        "noForwardSecrecy": "No forward secrecy",
+        "cbcCipher": "CBC cipher",
+        "expired": "Certificate expired",
+        "expiresSoon": "Certificate expires soon",
+        "notYetValid": "Certificate not valid yet",
+        "selfSigned": "Self-signed certificate",
+        "shortKey": "Short key",
+        "weakSignature": "Weak signature",
+        "nameMismatch": "Name does not match"
+      }
+    },
+    "dnsr": {
+      "intro": "DNS at a glance: names that failed, slow answers and encrypted DNS.",
+      "summary": "{queries} lookups, {answered} answered, {failures} failed, {unanswered} without answer. Median {median}, 90% under {p90}.",
+      "problems": "Names with problems",
+      "slowest": "Slowest answers",
+      "encrypted": "Encrypted DNS",
+      "name": "Name",
+      "queries": "Lookups",
+      "failures": "Failed",
+      "unanswered": "No answer",
+      "avg": "Average",
+      "type": "Type",
+      "time": "Time"
     }
   },
   "findings": {

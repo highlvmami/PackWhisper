@@ -1063,7 +1063,13 @@
       "stats": "İstatistikler",
       "health": "Ağ sağlığı geçmişi",
       "files": "Dosyalar",
-      "voip": "Sesli arama (RTP)"
+      "voip": "Sesli arama (RTP)",
+      "story": "Ne oldu",
+      "timeline": "Zaman çizelgesi",
+      "latency": "Gecikme",
+      "tcp": "TCP tanısı",
+      "tls": "TLS raporu",
+      "dnsreport": "DNS raporu"
     },
     "refresh": "Yenile",
     "noData": "Henüz veri yok. Bir yakalama başlat ya da dosya aç.",
@@ -1318,6 +1324,114 @@
       "jitter": "Titreşim",
       "first": "İlk paket",
       "audio": "Sesi kaydet"
+    },
+    "story": {
+      "intro": "Bu yakalamanın sade cümlelerle özeti. Buradakilerin hepsi bilgidir; çoğunun zararsız bir açıklaması vardır.",
+      "show": "Bu paketleri göster",
+      "verdict": {
+        "healthy": "Olağan dışı bir şey bulunmadı.",
+        "attention": "Birkaç şeye göz atmaya değer.",
+        "problems": "Bazı bağlantılarda sorun var.",
+        "empty": "Henüz bir şey yakalanmadı."
+      },
+      "item": {
+        "overview": "{seconds} sn içinde {connections} bağlantıda {packets} paket, {bytes}.",
+        "topTalker": "Trafiğin çoğu {host} ile oldu: {bytes} (tüm baytların %{share}'i).",
+        "topProtocol": "En sık görülen protokol {protocol} (paketlerin %{share}'i).",
+        "retransmissions": "{count} segment yeniden gönderildi (veri segmentlerinin %{rate}'i). Bu genellikle paketlerin yolda kaybolduğu anlamına gelir.",
+        "noAnswer": "{count} bağlantı denemesine karşı taraf yanıt vermedi.",
+        "resets": "{count} bağlantı reset ile aniden kapatıldı.",
+        "zeroWindow": "{count} bağlantıda alıcı bir an için daha fazla veri kabul edemedi (sıfır pencere).",
+        "smallMss": "{count} bağlantı, Ethernet'in olağan 1460 baytlık segment boyutundan küçük kullanıyor; yolda bir tünel veya VPN olabilir.",
+        "rtt": "Tipik gidiş-dönüş süresi {median} ms, örneklerin %90'ı {p90} ms altında.",
+        "dnsFailures": "{count} DNS sorgusu başarısız oldu, örneğin {name}.",
+        "dnsUnanswered": "{count} DNS sorgusu yanıtsız kaldı.",
+        "encryptedDns": "{host} ile şifreli DNS ({kind}) kullanılıyor.",
+        "tlsProblems": "{count} TLS bağlantısında göz atmaya değer bir şey var (TLS raporuna bakın).",
+        "tlsFine": "{count} TLS bağlantısı sorunsuz görünüyor.",
+        "plaintext": "{count} bağlantı veriyi şifresiz gönderiyor."
+      }
+    },
+    "timeline": {
+      "intro": "Zamana göre trafik. Kırmızı çubuklarda yeniden gönderim veya reset gibi sorunlar var; liste önemli olayları gösterir.",
+      "bucket": "{packets} paket, {bytes}, {problems} sorun",
+      "time": "Zaman",
+      "kind": "Olay",
+      "what": "Açıklama"
+    },
+    "latency": {
+      "intro": "Uygulama veya site başına işlerin ne kadar sürdüğü. p50 tipik değerdir, p90 ve p99 daha yavaş olanları gösterir.",
+      "group": "Uygulama veya site",
+      "metricHead": "Ölçü",
+      "count": "Örnek",
+      "histogram": "Dağılım",
+      "bounds": "Histogram aralıkları şu değerlerde biter: {bounds}.",
+      "metric": {
+        "rtt": "TCP gidiş-dönüş",
+        "handshake": "TCP el sıkışma",
+        "dns": "DNS yanıtı",
+        "http": "HTTP yanıtı"
+      }
+    },
+    "tcp": {
+      "intro": "Her TCP bağlantısı için sade dille bulgular. Bulgu bir ipucudur, hüküm değildir.",
+      "clean": "TCP bağlantılarında sorun bulunmadı.",
+      "connection": "Bağlantı",
+      "segments": "Veri segmenti",
+      "findings": "Bulgular",
+      "finding": {
+        "loss": "Paket kaybı",
+        "dupAcks": "Tekrarlanan onaylar",
+        "reordering": "Paketler sırasız geldi",
+        "zeroWindow": "Alıcı dolu (sıfır pencere)",
+        "resetByClient": "İstemci reset gönderdi",
+        "resetByServer": "Sunucu reset gönderdi",
+        "noAnswer": "Yanıt yok",
+        "synRetry": "Bağlantı denemesi tekrarlandı",
+        "smallMss": "Küçük segment boyutu",
+        "highRtt": "Yavaş gidiş-dönüş",
+        "jitter": "Düzensiz gidiş-dönüş"
+      }
+    },
+    "tls": {
+      "intro": "Her TLS bağlantısında neyin kararlaştırıldığı ve sunucunun hangi sertifikayı gösterdiği. Yalnızca el sıkışma okunur, içerik okunmaz.",
+      "versions": "Sürümler",
+      "ciphers": "Şifre takımları",
+      "server": "Sunucu",
+      "version": "Sürüm",
+      "cipher": "Şifre takımı",
+      "cert": "Sertifika",
+      "findings": "Bulgular",
+      "issuer": "Veren",
+      "daysLeft": "{days} gün kaldı",
+      "noCert": "görülmedi (devam eden oturum veya şifreli TLS 1.3)",
+      "finding": {
+        "oldVersion": "Eski TLS sürümü",
+        "weakCipher": "Zayıf şifre",
+        "noForwardSecrecy": "İleri gizlilik yok",
+        "cbcCipher": "CBC şifresi",
+        "expired": "Sertifika süresi dolmuş",
+        "expiresSoon": "Sertifikanın süresi yakında doluyor",
+        "notYetValid": "Sertifika henüz geçerli değil",
+        "selfSigned": "Kendinden imzalı sertifika",
+        "shortKey": "Kısa anahtar",
+        "weakSignature": "Zayıf imza",
+        "nameMismatch": "Ad eşleşmiyor"
+      }
+    },
+    "dnsr": {
+      "intro": "DNS'e kısa bakış: başarısız adlar, yavaş yanıtlar ve şifreli DNS.",
+      "summary": "{queries} sorgu, {answered} yanıtlandı, {failures} başarısız, {unanswered} yanıtsız. Ortanca {median}, %90'ı {p90} altında.",
+      "problems": "Sorunlu adlar",
+      "slowest": "En yavaş yanıtlar",
+      "encrypted": "Şifreli DNS",
+      "name": "Ad",
+      "queries": "Sorgu",
+      "failures": "Başarısız",
+      "unanswered": "Yanıtsız",
+      "avg": "Ortalama",
+      "type": "Tür",
+      "time": "Süre"
     }
   },
   "findings": {
