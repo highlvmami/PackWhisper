@@ -1243,7 +1243,8 @@
       "added": "new",
       "removed": "gone",
       "changed": "changed",
-      "same": "same"
+      "same": "same",
+      "inReport": "When A and B are set on this page, the report also contains their comparison."
     },
     "expert": {
       "intro": "Everything the analysis found, grouped by severity like Wireshark's Expert Info. Click a packet to see it in the list.",
@@ -2367,7 +2368,8 @@
       "countries": "Countries",
       "findings": "Things worth a look",
       "plaintext": "Unencrypted requests",
-      "expert": "Expert info"
+      "expert": "Expert info",
+      "comparison": "Two captures compared"
     },
     "findingsNote": "Each item can also have a harmless cause; it is a hint worth checking, not a verdict.",
     "col": {
@@ -2389,7 +2391,12 @@
       "request": "Request",
       "group": "Group"
     },
-    "footer": "This report was generated locally by PackWhisper. It contains addresses and names; review it before sharing."
+    "footer": "This report was generated locally by PackWhisper. It contains addresses and names; review it before sharing.",
+    "compare": {
+      "what": "Measure",
+      "change": "Change",
+      "note": "Captures A and B are shown side by side, for example with a VPN off and on. Only summary values are compared."
+    }
   },
   "alerts": {
     "title": "Capture alerts",

@@ -1398,7 +1398,7 @@ function setTimeReference(): void {
 async function makeReport(): Promise<void> {
   try {
     showMessage(t('report.preparing'));
-    await printReport(state.session?.sourceName ?? t('report.untitled'));
+    await printReport(state.session?.sourceName ?? t('report.untitled'), analyses.comparisonSlots);
   } catch (error) {
     showError(error);
   }

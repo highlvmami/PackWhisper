@@ -4,6 +4,7 @@ import { api } from './api';
 import { escapeHtml, formatBytes, formatDuration, formatNumber } from './format';
 import { language, t } from './i18n';
 import type * as A from './analysisTypes';
+import { changeLabel } from './analysisFormat';
 
 export interface ReportData {
   label: string;
@@ -16,9 +17,11 @@ export interface ReportData {
   conversations: A.ConversationRow[];
   talk: A.AppTalk[];
   expert: A.ExpertCount[];
+  /** Two captures side by side (for example VPN off and on). Null when none were chosen. */
+  comparison?: A.Comparison | null;
 }
 
-export async function collectReport(label: string): Promise<ReportData> {
+export async function collectReport(label: string, pair?: { a: A.CaptureSummary; b: A.CaptureSummary } | null): Promise<ReportData> {
   const [summary, quality, findings, plaintext, hierarchy, conversations, talk, expert] = await Promise.all([
     api.summary(label),
     api.quality(null).catch(() => null),
@@ -29,7 +32,8 @@ export async function collectReport(label: string): Promise<ReportData> {
     api.talk().catch(() => []),
     api.expert().then((r) => r.counts).catch(() => []),
   ]);
-  return { label, generated: new Date(), summary, quality, findings, plaintext, hierarchy, conversations, talk, expert };
+  const comparison = pair ? await api.compare(pair.a, pair.b).catch(() => null) : null;
+  return { label, generated: new Date(), summary, quality, findings, plaintext, hierarchy, conversations, talk, expert, comparison };
 }
 
 function table(head: string[], rows: string[][]): string {
@@ -39,6 +43,28 @@ function table(head: string[], rows: string[][]): string {
 
 export function flattenHierarchy(nodes: readonly A.HierarchyNode[], depth = 0): { name: string; packets: number; bytes: number }[] {
   return nodes.flatMap((n) => [{ name: `${'  '.repeat(depth)}${n.protocol}`, packets: n.packets, bytes: n.bytes }, ...flattenHierarchy(n.children, depth + 1)]);
+}
+
+/** Pure: the "two captures side by side" section of the report. */
+export function comparisonHtml(c: A.Comparison): string {
+  const dash = (v: number | null, unit: string) => (v === null ? '-' : `${formatNumber(v, 1)} ${unit}`);
+  const head = [t('report.compare.what'), `A: ${c.a.label || t('an.compare.unnamed')}`, `B: ${c.b.label || t('an.compare.unnamed')}`];
+  const metrics: string[][] = [
+    [t('an.compare.duration'), formatDuration(c.a.durationSeconds), formatDuration(c.b.durationSeconds)],
+    [t('an.compare.packets'), formatNumber(c.a.packets), formatNumber(c.b.packets)],
+    [t('an.compare.connections'), formatNumber(c.a.connections), formatNumber(c.b.connections)],
+    [t('an.compare.bytes'), formatBytes(c.a.bytes), formatBytes(c.b.bytes)],
+    [t('an.compare.rtt'), dash(c.a.avgRttMs, 'ms'), dash(c.b.avgRttMs, 'ms')],
+    [t('an.compare.retrans'), dash(c.a.retransmissionPercent, '%'), dash(c.b.retransmissionPercent, '%')],
+    [t('an.compare.quality'), c.a.quality === null ? '-' : String(c.a.quality), c.b.quality === null ? '-' : String(c.b.quality)],
+  ];
+  const changes = (title: string, rows: A.CompareRow[], fmt: (n: number) => string): string => {
+    const shown = rows.filter((r) => r.change !== 'same').slice(0, 10);
+    return shown.length === 0 ? '' : `<h3>${escapeHtml(title)}</h3>${table([t('report.col.name'), 'A', 'B', t('report.compare.change')],
+      shown.map((r) => [r.key || t('an.unknownApp'), fmt(r.a), fmt(r.b), `${changeLabel(r.a, r.b)} (${t(`an.compare.${r.change}`)})`]))}`;
+  };
+  return `<p class="note">${escapeHtml(t('report.compare.note'))}</p>${table(head, metrics)}
+    ${changes(t('an.compare.apps'), c.apps, formatBytes)}${changes(t('an.compare.domains'), c.domains, formatBytes)}${changes(t('an.compare.protocols'), c.protocols, (n) => formatNumber(n))}`;
 }
 
 /** Pure: turns collected data into a complete HTML document (A4, print stylesheet). */
@@ -66,6 +92,7 @@ export function buildReportHtml(d: ReportData): string {
     <p class="sub">${escapeHtml(d.label)}</p>
     <h2>${escapeHtml(t('report.sections.summary'))}</h2>
     <dl>${facts.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('')}</dl>
+    ${d.comparison ? `<h2>${escapeHtml(t('report.sections.comparison'))}</h2>${comparisonHtml(d.comparison)}` : ''}
     <h2>${escapeHtml(t('report.sections.protocols'))}</h2>
     ${table([t('report.col.protocol'), t('report.col.packets'), t('report.col.bytes')], proto.map((p) => [p.name, formatNumber(p.packets), formatBytes(p.bytes)]))}
     <h2>${escapeHtml(t('report.sections.apps'))}</h2>
@@ -89,6 +116,7 @@ export function buildReportHtml(d: ReportData): string {
     @page { size: A4; margin: 16mm; }
     body { font: 11pt/1.45 "Segoe UI", system-ui, sans-serif; color: #111; }
     h1 { font-size: 22pt; margin: 0 0 2pt; } .sub { color: #555; margin: 0 0 14pt; }
+    h3 { font-size: 11pt; margin: 10pt 0 4pt; break-after: avoid; }
     h2 { font-size: 13pt; margin: 16pt 0 6pt; border-bottom: 1px solid #bbb; padding-bottom: 2pt; break-after: avoid; }
     dl { display: grid; grid-template-columns: 38% 1fr; gap: 2pt 10pt; margin: 0; } dt { color: #555; } dd { margin: 0; }
     table { width: 100%; border-collapse: collapse; font-size: 9.5pt; break-inside: auto; } tr { break-inside: avoid; }
@@ -98,8 +126,8 @@ export function buildReportHtml(d: ReportData): string {
 }
 
 /** Opens the print dialog with the report; the user picks "Save as PDF". */
-export async function printReport(label: string): Promise<void> {
-  const html = buildReportHtml(await collectReport(label));
+export async function printReport(label: string, pair?: { a: A.CaptureSummary; b: A.CaptureSummary } | null): Promise<void> {
+  const html = buildReportHtml(await collectReport(label, pair));
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
   frame.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0;';

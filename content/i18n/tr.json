@@ -1243,7 +1243,8 @@
       "added": "yeni",
       "removed": "kalktı",
       "changed": "değişti",
-      "same": "aynı"
+      "same": "aynı",
+      "inReport": "Karşılaştırma sayfasında A ve B seçiliyse rapor bu iki kaydın karşılaştırmasını da içerir."
     },
     "expert": {
       "intro": "Analizin bulduğu her şey, Wireshark'taki Expert Info gibi önem derecesine göre gruplanır. Pakete tıklayarak listede görebilirsin.",
@@ -2367,7 +2368,8 @@
       "countries": "Ülkeler",
       "findings": "Dikkat çeken durumlar",
       "plaintext": "Şifresiz istekler",
-      "expert": "Uzman bilgisi"
+      "expert": "Uzman bilgisi",
+      "comparison": "İki kaydın karşılaştırması"
     },
     "findingsNote": "Her madde zararsız bir nedenle de oluşabilir; kesin bir sonuç değil, bakmaya değer bir ipucudur.",
     "col": {
@@ -2389,7 +2391,12 @@
       "request": "İstek",
       "group": "Grup"
     },
-    "footer": "Bu rapor PackWhisper ile yerel olarak üretildi. Adresler ve alan adları içerir; paylaşmadan önce gözden geçir."
+    "footer": "Bu rapor PackWhisper ile yerel olarak üretildi. Adresler ve alan adları içerir; paylaşmadan önce gözden geçir.",
+    "compare": {
+      "what": "Ölçü",
+      "change": "Değişim",
+      "note": "Aşağıda A ve B kayıtları yan yana verilmiştir; örneğin VPN kapalıyken ve açıkken. Yalnızca özet değerler karşılaştırılır."
+    }
   },
   "alerts": {
     "title": "Yakalama alarmları",

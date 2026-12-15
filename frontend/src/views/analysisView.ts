@@ -49,6 +49,11 @@ export class AnalysisView {
   private qualityScope: 'all' | 'connection' = 'all';
   private expertSeverity = '';
   private summaries: { a: A.CaptureSummary | null; b: A.CaptureSummary | null } = { a: null, b: null };
+
+  /** The two captures chosen on the Compare page; the report adds a comparison section when both are set. */
+  get comparisonSlots(): { a: A.CaptureSummary; b: A.CaptureSummary } | null {
+    return this.summaries.a && this.summaries.b ? { a: this.summaries.a, b: this.summaries.b } : null;
+  }
   private expanded = new Set<string>();
   private ioFilters: string[] = ['', 'tcp.retransmission'];
   private ioUnit: 'packets' | 'bytes' = 'packets';
@@ -367,7 +372,7 @@ export class AnalysisView {
         ${metric(t('an.compare.quality'), c.a.quality === null ? '–' : String(c.a.quality), c.b.quality === null ? '–' : String(c.b.quality))}</tbody></table>
         ${rowsFor(t('an.compare.apps'), c.apps, formatBytes)}${rowsFor(t('an.compare.countries'), c.countries, formatBytes, true)}${rowsFor(t('an.compare.domains'), c.domains, formatBytes)}${rowsFor(t('an.compare.protocols'), c.protocols, (n) => formatNumber(n))}`;
     }
-    return AnalysisView.intro('an.compare.intro') + `<div class="an-two">${slot('a', a)}${slot('b', b)}</div>` + result;
+    return AnalysisView.intro('an.compare.intro') + `<div class="an-two">${slot('a', a)}${slot('b', b)}</div>` + (a && b ? `<p class="muted">${escapeHtml(t('an.compare.inReport'))}</p>` : '') + result;
   }
 
   // ---------- P8 ----------
