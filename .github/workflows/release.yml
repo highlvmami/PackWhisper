@@ -23,7 +23,7 @@ jobs:
       SIGNING_CERT: ${{ secrets.SIGNING_CERT_BASE64 }}
       SIGNING_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
 
