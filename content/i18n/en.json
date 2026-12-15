@@ -2223,7 +2223,9 @@
         "link": "Link layer",
         "routing": "Routing",
         "nat": "NAT",
-        "tools": "Tools"
+        "tools": "Tools",
+        "security": "Security",
+        "apps": "Application protocols"
       },
       "count": "Number of questions",
       "capture": "Also make questions from my open capture",

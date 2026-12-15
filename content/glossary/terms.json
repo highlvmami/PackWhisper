@@ -679,5 +679,480 @@
     "aliases": [
       "gateway"
     ]
+  },
+  {
+    "id": "mqtt",
+    "term": {
+      "tr": "MQTT",
+      "en": "MQTT"
+    },
+    "short": {
+      "tr": "Nesnelerin interneti için hafif mesajlaşma.",
+      "en": "Lightweight messaging for the internet of things."
+    },
+    "long": {
+      "tr": "Cihazlar bir aracıya (broker) konulara abone olur veya konuya mesaj yayımlar. Küçük başlığı sayesinde zayıf cihazlarda ve yavaş bağlantılarda çalışır.",
+      "en": "Devices subscribe to topics at a broker or publish messages to a topic. Its small header suits weak devices and slow links."
+    },
+    "kurose": null,
+    "aliases": [
+      "MQTT"
+    ]
+  },
+  {
+    "id": "websocket",
+    "term": {
+      "tr": "WebSocket",
+      "en": "WebSocket"
+    },
+    "short": {
+      "tr": "HTTP ile başlayıp açık kalan iki yönlü bağlantı.",
+      "en": "A two-way connection that starts as HTTP and stays open."
+    },
+    "long": {
+      "tr": "İstemci HTTP isteğiyle 'Upgrade' ister; sunucu kabul ederse aynı TCP bağlantısı çerçeve tabanlı çift yönlü bir kanala dönüşür. Sohbet ve canlı veri için kullanılır.",
+      "en": "The client asks for an 'Upgrade' in an HTTP request; if the server agrees, the same TCP connection becomes a framed two-way channel. Used for chat and live data."
+    },
+    "kurose": null,
+    "aliases": [
+      "WebSocket"
+    ]
+  },
+  {
+    "id": "http2",
+    "term": {
+      "tr": "HTTP/2",
+      "en": "HTTP/2"
+    },
+    "short": {
+      "tr": "Tek bağlantıda çok isteği taşıyan HTTP sürümü.",
+      "en": "The HTTP version that carries many requests on one connection."
+    },
+    "long": {
+      "tr": "İstekler akış (stream) numaralarıyla aynı TCP bağlantısında iç içe geçer; başlıklar HPACK ile sıkıştırılır. HTTP/1.1'deki sıra bekleme sorununu azaltır.",
+      "en": "Requests are interleaved on one TCP connection by stream number and headers are compressed with HPACK. It reduces the waiting in line of HTTP/1.1."
+    },
+    "kurose": null,
+    "aliases": [
+      "HTTP/2"
+    ]
+  },
+  {
+    "id": "grpc",
+    "term": {
+      "tr": "gRPC",
+      "en": "gRPC"
+    },
+    "short": {
+      "tr": "HTTP/2 üzerinde çalışan uzak işlem çağırma yöntemi.",
+      "en": "A remote procedure call method that runs over HTTP/2."
+    },
+    "long": {
+      "tr": "Mesajlar genelde Protocol Buffers ile kodlanır ve HTTP/2 akışlarında taşınır. Yakalamada content-type 'application/grpc' ile tanınır.",
+      "en": "Messages are usually encoded with Protocol Buffers and carried in HTTP/2 streams. In a capture it is recognised by the content type 'application/grpc'."
+    },
+    "kurose": null,
+    "aliases": [
+      "gRPC"
+    ]
+  },
+  {
+    "id": "ntp",
+    "term": {
+      "tr": "NTP",
+      "en": "NTP"
+    },
+    "short": {
+      "tr": "Saat eşitleme protokolü.",
+      "en": "The clock synchronisation protocol."
+    },
+    "long": {
+      "tr": "İstemci sunucuya zaman damgası gönderir; dört damgadan hem gidiş-dönüş süresi hem saat farkı hesaplanır. UDP 123 portunu kullanır.",
+      "en": "The client sends a timestamp to the server; four timestamps give both the round trip time and the clock offset. It uses UDP port 123."
+    },
+    "kurose": null,
+    "aliases": [
+      "NTP"
+    ]
+  },
+  {
+    "id": "snmp",
+    "term": {
+      "tr": "SNMP",
+      "en": "SNMP"
+    },
+    "short": {
+      "tr": "Ağ cihazlarını sorgulama ve yönetme protokolü.",
+      "en": "A protocol to query and manage network devices."
+    },
+    "long": {
+      "tr": "Yönetici cihazdan MIB'deki değerleri (OID ile adlandırılır) ister. v1 ve v2c'de 'community' adı parola gibi düz metin gider; v3 kimlik doğrulama ve şifreleme ekler.",
+      "en": "A manager asks a device for values in its MIB, named by OID. In v1 and v2c the 'community' string goes in clear text like a password; v3 adds authentication and encryption."
+    },
+    "kurose": null,
+    "aliases": [
+      "SNMP"
+    ]
+  },
+  {
+    "id": "syslog",
+    "term": {
+      "tr": "Syslog",
+      "en": "Syslog"
+    },
+    "short": {
+      "tr": "Günlük iletilerini ağdan gönderme protokolü.",
+      "en": "A protocol for sending log messages over the network."
+    },
+    "long": {
+      "tr": "Cihazlar öncelik (facility ve severity) taşıyan kısa metin iletilerini UDP 514 ile bir günlük sunucusuna yollar. Şifresizdir.",
+      "en": "Devices send short text messages carrying a priority (facility and severity) to a log server, usually over UDP 514. It is unencrypted."
+    },
+    "kurose": null,
+    "aliases": [
+      "Syslog"
+    ]
+  },
+  {
+    "id": "vlan",
+    "term": {
+      "tr": "VLAN",
+      "en": "VLAN"
+    },
+    "short": {
+      "tr": "Aynı kablodaki ağı mantıksal olarak ayırma.",
+      "en": "Logically separating networks on the same wire."
+    },
+    "long": {
+      "tr": "Ethernet çerçevesine 802.1Q etiketi eklenir; 12 bitlik VLAN kimliği çerçevenin hangi sanal ağa ait olduğunu söyler. Anahtarlar farklı VLAN'lar arasında çerçeve geçirmez.",
+      "en": "An 802.1Q tag is added to the Ethernet frame; its 12-bit VLAN ID says which virtual network the frame belongs to. Switches do not pass frames between VLANs."
+    },
+    "kurose": null,
+    "aliases": [
+      "VLAN"
+    ]
+  },
+  {
+    "id": "stp",
+    "term": {
+      "tr": "STP",
+      "en": "STP"
+    },
+    "short": {
+      "tr": "Anahtar ağlarında döngüyü önleyen protokol.",
+      "en": "The protocol that prevents loops in switched networks."
+    },
+    "long": {
+      "tr": "Anahtarlar köprü kimlikleriyle bir kök seçer ve fazla yolları kapatır. Böylece yayın çerçeveleri sonsuza dek dönmez.",
+      "en": "Switches elect a root by bridge ID and block redundant paths, so broadcast frames do not circle forever."
+    },
+    "kurose": null,
+    "aliases": [
+      "STP"
+    ]
+  },
+  {
+    "id": "lldp",
+    "term": {
+      "tr": "LLDP",
+      "en": "LLDP"
+    },
+    "short": {
+      "tr": "Komşu cihazlara kendini tanıtma protokolü.",
+      "en": "A protocol where a device announces itself to its neighbours."
+    },
+    "long": {
+      "tr": "Anahtar ve telefon gibi cihazlar adlarını, portlarını ve yeteneklerini düzenli olarak yakın komşuya yayımlar. Ağ haritası çıkarmak için kullanışlıdır.",
+      "en": "Switches, phones and other devices regularly announce their name, port and capabilities to the directly connected neighbour. Handy for mapping a network."
+    },
+    "kurose": null,
+    "aliases": [
+      "LLDP"
+    ]
+  },
+  {
+    "id": "bgp",
+    "term": {
+      "tr": "BGP",
+      "en": "BGP"
+    },
+    "short": {
+      "tr": "İnternetteki ağlar arası yönlendirme protokolü.",
+      "en": "The routing protocol between networks on the internet."
+    },
+    "long": {
+      "tr": "Her otonom sistem (AS) hangi adres bloklarına ulaşabildiğini komşusuna duyurur. TCP 179 üzerinde çalışır.",
+      "en": "Each autonomous system (AS) tells its neighbours which address blocks it can reach. It runs over TCP port 179."
+    },
+    "kurose": null,
+    "aliases": [
+      "BGP"
+    ]
+  },
+  {
+    "id": "ospf",
+    "term": {
+      "tr": "OSPF",
+      "en": "OSPF"
+    },
+    "short": {
+      "tr": "Bir kuruluşun içindeki yönlendirme protokolü.",
+      "en": "A routing protocol inside one organisation."
+    },
+    "long": {
+      "tr": "Yönlendiriciler bağlantı durumlarını birbirine yayar ve her biri en kısa yolu kendi hesaplar. Hello iletileriyle komşularını bulur.",
+      "en": "Routers flood link states to each other and each computes the shortest path itself. They find neighbours with Hello messages."
+    },
+    "kurose": null,
+    "aliases": [
+      "OSPF"
+    ]
+  },
+  {
+    "id": "radius",
+    "term": {
+      "tr": "RADIUS",
+      "en": "RADIUS"
+    },
+    "short": {
+      "tr": "Ağa girişte kimlik doğrulama protokolü.",
+      "en": "A protocol for authenticating access to a network."
+    },
+    "long": {
+      "tr": "Wi-Fi ve VPN erişim noktaları kullanıcıyı bir RADIUS sunucusuna sorar; sunucu kabul veya ret yanıtı verir.",
+      "en": "Wi-Fi and VPN access points ask a RADIUS server about a user; the server answers accept or reject."
+    },
+    "kurose": null,
+    "aliases": [
+      "RADIUS"
+    ]
+  },
+  {
+    "id": "kerberos",
+    "term": {
+      "tr": "Kerberos",
+      "en": "Kerberos"
+    },
+    "short": {
+      "tr": "Bilet tabanlı kimlik doğrulama.",
+      "en": "Ticket-based authentication."
+    },
+    "long": {
+      "tr": "Kullanıcı bir anahtar dağıtım merkezinden bilet alır ve hizmetlere parolayı göndermeden o biletle girer.",
+      "en": "A user gets a ticket from a key distribution centre and uses it to reach services without sending the password."
+    },
+    "kurose": null,
+    "aliases": [
+      "Kerberos"
+    ]
+  },
+  {
+    "id": "ldap",
+    "term": {
+      "tr": "LDAP",
+      "en": "LDAP"
+    },
+    "short": {
+      "tr": "Dizin hizmetini sorgulama protokolü.",
+      "en": "A protocol to query a directory service."
+    },
+    "long": {
+      "tr": "Kullanıcı ve bilgisayar kayıtlarını (örneğin Active Directory) arama ve değiştirme. Şifresiz LDAP'ta bağlanma parolası okunabilir.",
+      "en": "Used to search and change user and computer records, for example in Active Directory. With plain LDAP the bind password can be read."
+    },
+    "kurose": null,
+    "aliases": [
+      "LDAP"
+    ]
+  },
+  {
+    "id": "vxlan",
+    "term": {
+      "tr": "VXLAN",
+      "en": "VXLAN"
+    },
+    "short": {
+      "tr": "UDP içinde taşınan sanal Ethernet.",
+      "en": "Virtual Ethernet carried inside UDP."
+    },
+    "long": {
+      "tr": "Bir Ethernet çerçevesi UDP paketine konur ve 24 bitlik bir ağ kimliğiyle taşınır. Veri merkezlerinde L2 ağları L3 üzerinden uzatır.",
+      "en": "An Ethernet frame is wrapped in a UDP packet with a 24-bit network ID. Data centres use it to stretch L2 networks over L3."
+    },
+    "kurose": null,
+    "aliases": [
+      "VXLAN"
+    ]
+  },
+  {
+    "id": "tunnel",
+    "term": {
+      "tr": "Tünel",
+      "en": "Tunnel"
+    },
+    "short": {
+      "tr": "Bir paketi başka bir paketin içinde taşımak.",
+      "en": "Carrying one packet inside another."
+    },
+    "long": {
+      "tr": "GRE, WireGuard, IPsec ve OpenVPN gibi tüneller iç paketi dışa yeni bir başlıkla sarar. Bu yüzden yolun MTU'su küçülür.",
+      "en": "Tunnels such as GRE, WireGuard, IPsec and OpenVPN wrap the inner packet in a new header. The path MTU gets smaller as a result."
+    },
+    "kurose": null,
+    "aliases": [
+      "Tunnel"
+    ]
+  },
+  {
+    "id": "cert",
+    "term": {
+      "tr": "Sertifika",
+      "en": "Certificate"
+    },
+    "short": {
+      "tr": "Bir sunucunun kim olduğunu gösteren imzalı belge.",
+      "en": "A signed document that shows who a server is."
+    },
+    "long": {
+      "tr": "Genel anahtarı bir ada bağlar ve güvenilen bir kuruluş (CA) tarafından imzalanır. İstemci zinciri, adı ve geçerlilik tarihini denetler.",
+      "en": "It binds a public key to a name and is signed by a trusted authority (CA). The client checks the chain, the name and the validity dates."
+    },
+    "kurose": null,
+    "aliases": [
+      "Certificate"
+    ]
+  },
+  {
+    "id": "cipher",
+    "term": {
+      "tr": "Şifre takımı",
+      "en": "Cipher suite"
+    },
+    "short": {
+      "tr": "TLS'in kullandığı algoritmaların birleşimi.",
+      "en": "The combination of algorithms TLS uses."
+    },
+    "long": {
+      "tr": "Anahtar değişimi, kimlik doğrulama, şifreleme ve bütünlük için seçilen algoritmalar. Örnek: TLS_AES_128_GCM_SHA256.",
+      "en": "The algorithms chosen for key exchange, authentication, encryption and integrity. Example: TLS_AES_128_GCM_SHA256."
+    },
+    "kurose": null,
+    "aliases": [
+      "Cipher suite"
+    ]
+  },
+  {
+    "id": "pfs",
+    "term": {
+      "tr": "İleri gizlilik",
+      "en": "Forward secrecy"
+    },
+    "short": {
+      "tr": "Sonradan anahtar çalınsa bile eski oturumların okunmaması.",
+      "en": "Old sessions stay unreadable even if a key is stolen later."
+    },
+    "long": {
+      "tr": "Her oturum için geçici anahtar (ECDHE) üretilir. Sunucunun uzun süreli anahtarı ele geçse bile kaydedilmiş eski trafik çözülemez.",
+      "en": "A temporary key (ECDHE) is made for every session. Even if the server's long-term key is stolen, recorded old traffic cannot be decrypted."
+    },
+    "kurose": null,
+    "aliases": [
+      "Forward secrecy"
+    ]
+  },
+  {
+    "id": "rtp",
+    "term": {
+      "tr": "RTP",
+      "en": "RTP"
+    },
+    "short": {
+      "tr": "Ses ve görüntüyü zamanla birlikte taşıyan protokol.",
+      "en": "The protocol that carries audio and video with timing."
+    },
+    "long": {
+      "tr": "Her pakette sıra numarası ve zaman damgası vardır; alıcı kayıpları ve titreşimi (jitter) bunlardan ölçer. Genelde UDP üzerindedir.",
+      "en": "Each packet has a sequence number and a timestamp, from which the receiver measures loss and jitter. It usually runs over UDP."
+    },
+    "kurose": null,
+    "aliases": [
+      "RTP"
+    ]
+  },
+  {
+    "id": "sip",
+    "term": {
+      "tr": "SIP",
+      "en": "SIP"
+    },
+    "short": {
+      "tr": "Çağrı kurma ve sonlandırma protokolü.",
+      "en": "The protocol that sets up and ends calls."
+    },
+    "long": {
+      "tr": "INVITE ile arama başlar, 200 OK ile kabul edilir, BYE ile biter. Ses RTP ile ayrı akar.",
+      "en": "INVITE starts a call, 200 OK accepts it and BYE ends it. The audio flows separately over RTP."
+    },
+    "kurose": null,
+    "aliases": [
+      "SIP"
+    ]
+  },
+  {
+    "id": "arp-spoofing",
+    "term": {
+      "tr": "ARP sahteciliği",
+      "en": "ARP spoofing"
+    },
+    "short": {
+      "tr": "Sahte ARP yanıtıyla önbelleği bozma girişimi.",
+      "en": "An attempt to corrupt the cache with a forged ARP reply."
+    },
+    "long": {
+      "tr": "Savunma: statik kayıt, anahtarda dinamik ARP denetimi ve ARP değişimlerini izlemek. Yakalamada aynı IP'nin iki MAC'le duyurulması bir işarettir.",
+      "en": "Defences: a static entry, dynamic ARP inspection on the switch, and watching for ARP changes. In a capture, one IP announced by two MAC addresses is a sign."
+    },
+    "kurose": null,
+    "aliases": [
+      "ARP spoofing"
+    ]
+  },
+  {
+    "id": "dnssec",
+    "term": {
+      "tr": "DNSSEC",
+      "en": "DNSSEC"
+    },
+    "short": {
+      "tr": "DNS yanıtlarını imzalayarak doğrulama.",
+      "en": "Verifying DNS answers by signing them."
+    },
+    "long": {
+      "tr": "Bölge sahibi kayıtları imzalar; çözümleyici imzayı zincir boyunca doğrular. Sahte yanıt geçerli imza taşıyamaz. Yanıtı şifrelemez, yalnızca doğrular.",
+      "en": "The zone owner signs the records and the resolver verifies the signature along the chain. A forged answer cannot carry a valid signature. It authenticates answers; it does not encrypt them."
+    },
+    "kurose": null,
+    "aliases": [
+      "DNSSEC"
+    ]
+  },
+  {
+    "id": "dot-doh",
+    "term": {
+      "tr": "DoT ve DoH",
+      "en": "DoT and DoH"
+    },
+    "short": {
+      "tr": "Şifreli DNS yolları.",
+      "en": "Encrypted ways to do DNS."
+    },
+    "long": {
+      "tr": "DoT, DNS'i TLS içinde 853 numaralı porttan taşır; DoH, HTTPS içinde. İkisi de aradaki ağın sorguları okumasını ve değiştirmesini engeller.",
+      "en": "DoT carries DNS inside TLS on port 853; DoH carries it inside HTTPS. Both stop the network in between from reading or changing the questions."
+    },
+    "kurose": null,
+    "aliases": [
+      "DoT and DoH"
+    ]
   }
 ]

@@ -2223,7 +2223,9 @@
         "link": "Bağlantı katmanı",
         "routing": "Yönlendirme",
         "nat": "NAT",
-        "tools": "Araçlar"
+        "tools": "Araçlar",
+        "security": "Güvenlik",
+        "apps": "Uygulama protokolleri"
       },
       "count": "Soru sayısı",
       "capture": "Açık yakalamamdan da soru üret",

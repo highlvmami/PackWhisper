@@ -1246,5 +1246,625 @@
       "en": "Some routers do not send ICMP messages; that can be normal."
     },
     "kurose": "5.6"
+  },
+  {
+    "id": "sec-1",
+    "topic": "security",
+    "question": {
+      "tr": "ARP sahteciliğine karşı hangisi bir savunmadır?",
+      "en": "Which one defends against ARP spoofing?"
+    },
+    "options": [
+      {
+        "tr": "Dinamik ARP denetimi",
+        "en": "Dynamic ARP inspection"
+      },
+      {
+        "tr": "Daha büyük MTU",
+        "en": "A larger MTU"
+      },
+      {
+        "tr": "Daha çok DNS sunucusu",
+        "en": "More DNS servers"
+      },
+      {
+        "tr": "Daha kısa TTL",
+        "en": "A shorter TTL"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Anahtar, ARP yanıtlarını gerçek adres atamalarıyla karşılaştırır ve uymayanı atar.",
+      "en": "The switch compares ARP replies with the real address assignments and drops those that do not match."
+    }
+  },
+  {
+    "id": "sec-2",
+    "topic": "security",
+    "question": {
+      "tr": "DNS yanıtının sahte olmadığını imzayla doğrulayan teknoloji hangisidir?",
+      "en": "Which technology proves with signatures that a DNS answer is genuine?"
+    },
+    "options": [
+      {
+        "tr": "DNSSEC",
+        "en": "DNSSEC"
+      },
+      {
+        "tr": "DHCP",
+        "en": "DHCP"
+      },
+      {
+        "tr": "NAT",
+        "en": "NAT"
+      },
+      {
+        "tr": "ICMP",
+        "en": "ICMP"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "DNSSEC kayıtları imzalar; çözümleyici imzayı doğrular. Şifreleme yapmaz.",
+      "en": "DNSSEC signs the records and the resolver verifies the signature. It does not encrypt."
+    }
+  },
+  {
+    "id": "sec-3",
+    "topic": "security",
+    "question": {
+      "tr": "DoT hangi portu kullanır?",
+      "en": "Which port does DoT use?"
+    },
+    "options": [
+      {
+        "tr": "853",
+        "en": "853"
+      },
+      {
+        "tr": "53",
+        "en": "53"
+      },
+      {
+        "tr": "443",
+        "en": "443"
+      },
+      {
+        "tr": "80",
+        "en": "80"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "DoT, DNS'i TLS içinde 853 numaralı porttan taşır.",
+      "en": "DoT carries DNS inside TLS on port 853."
+    }
+  },
+  {
+    "id": "sec-4",
+    "topic": "security",
+    "question": {
+      "tr": "İleri gizlilik neyi sağlar?",
+      "en": "What does forward secrecy give you?"
+    },
+    "options": [
+      {
+        "tr": "Sunucu anahtarı sonradan çalınsa bile eski oturumlar okunamaz",
+        "en": "Old sessions stay unreadable even if the server key is stolen later"
+      },
+      {
+        "tr": "Daha hızlı el sıkışma",
+        "en": "A faster handshake"
+      },
+      {
+        "tr": "Daha küçük sertifika",
+        "en": "A smaller certificate"
+      },
+      {
+        "tr": "Paket kaybı olmaz",
+        "en": "No packet loss"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Her oturumda geçici (ECDHE) anahtar kullanılır ve sonra atılır.",
+      "en": "Each session uses a temporary (ECDHE) key that is discarded afterwards."
+    }
+  },
+  {
+    "id": "sec-5",
+    "topic": "security",
+    "question": {
+      "tr": "Yakalamada aynı IP adresini iki farklı MAC adresinin duyurması neye işaret edebilir?",
+      "en": "In a capture, one IP address announced by two different MAC addresses may point to what?"
+    },
+    "options": [
+      {
+        "tr": "Sahte ARP yanıtına veya adres çakışmasına",
+        "en": "A forged ARP reply or an address conflict"
+      },
+      {
+        "tr": "Yavaş DNS'e",
+        "en": "Slow DNS"
+      },
+      {
+        "tr": "TLS 1.3'e",
+        "en": "TLS 1.3"
+      },
+      {
+        "tr": "Büyük MTU'ya",
+        "en": "A large MTU"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Zararsız bir nedeni de olabilir (çift kart, çakışan ayar), ama incelemeye değer.",
+      "en": "It can also have a harmless cause (two cards, a clashing setting), but it deserves a look."
+    }
+  },
+  {
+    "id": "sec-6",
+    "topic": "security",
+    "question": {
+      "tr": "TLS 1.2 ile tam el sıkışma uygulama verisi göndermeden önce kaç gidiş-dönüş ister?",
+      "en": "How many round trips does a full TLS 1.2 handshake need before application data?"
+    },
+    "options": [
+      {
+        "tr": "2",
+        "en": "2"
+      },
+      {
+        "tr": "1",
+        "en": "1"
+      },
+      {
+        "tr": "0",
+        "en": "0"
+      },
+      {
+        "tr": "4",
+        "en": "4"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "TLS 1.3 bunu 1'e indirir; devam eden oturumda 1.2 de 1'dir.",
+      "en": "TLS 1.3 reduces it to 1; resuming a session also takes 1 in 1.2."
+    }
+  },
+  {
+    "id": "sec-7",
+    "topic": "security",
+    "question": {
+      "tr": "Bir sertifikada hangisi kontrol edilmez?",
+      "en": "Which of these is not checked on a certificate?"
+    },
+    "options": [
+      {
+        "tr": "Sunucunun hangi renkte olduğu",
+        "en": "What colour the server is"
+      },
+      {
+        "tr": "Geçerlilik tarihi",
+        "en": "The validity dates"
+      },
+      {
+        "tr": "Ad eşleşmesi",
+        "en": "The name match"
+      },
+      {
+        "tr": "İmza zinciri",
+        "en": "The chain of signatures"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "İstemci zinciri, adı ve tarihi denetler.",
+      "en": "The client checks the chain, the name and the dates."
+    }
+  },
+  {
+    "id": "app-1",
+    "topic": "apps",
+    "question": {
+      "tr": "WebSocket bağlantısı nasıl başlar?",
+      "en": "How does a WebSocket connection start?"
+    },
+    "options": [
+      {
+        "tr": "HTTP isteğinde Upgrade ile",
+        "en": "With an Upgrade in an HTTP request"
+      },
+      {
+        "tr": "UDP ile",
+        "en": "With UDP"
+      },
+      {
+        "tr": "ARP ile",
+        "en": "With ARP"
+      },
+      {
+        "tr": "DNS ile",
+        "en": "With DNS"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Sunucu 101 Switching Protocols derse kanal çift yönlü olur.",
+      "en": "If the server answers 101 Switching Protocols the channel becomes two-way."
+    }
+  },
+  {
+    "id": "app-2",
+    "topic": "apps",
+    "question": {
+      "tr": "HTTP/2'nin HTTP/1.1'e göre ana farkı nedir?",
+      "en": "What is the main difference of HTTP/2 compared to HTTP/1.1?"
+    },
+    "options": [
+      {
+        "tr": "Tek bağlantıda birçok isteğin iç içe taşınması",
+        "en": "Many requests interleaved on one connection"
+      },
+      {
+        "tr": "UDP kullanması",
+        "en": "It uses UDP"
+      },
+      {
+        "tr": "Şifresiz olması",
+        "en": "It is unencrypted"
+      },
+      {
+        "tr": "Port 25 kullanması",
+        "en": "It uses port 25"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "İstekler akış numaralarıyla ayrılır; başlıklar HPACK ile sıkıştırılır.",
+      "en": "Requests are separated by stream numbers and headers are compressed with HPACK."
+    }
+  },
+  {
+    "id": "app-3",
+    "topic": "apps",
+    "question": {
+      "tr": "NTP hangi protokol ve portu kullanır?",
+      "en": "Which protocol and port does NTP use?"
+    },
+    "options": [
+      {
+        "tr": "UDP 123",
+        "en": "UDP 123"
+      },
+      {
+        "tr": "TCP 25",
+        "en": "TCP 25"
+      },
+      {
+        "tr": "UDP 67",
+        "en": "UDP 67"
+      },
+      {
+        "tr": "TCP 110",
+        "en": "TCP 110"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "NTP saat eşitlemek için küçük UDP paketleri kullanır.",
+      "en": "NTP uses small UDP packets to synchronise clocks."
+    }
+  },
+  {
+    "id": "app-4",
+    "topic": "apps",
+    "question": {
+      "tr": "SNMP v2c'de 'community' adı için hangisi doğrudur?",
+      "en": "What is true of the 'community' string in SNMP v2c?"
+    },
+    "options": [
+      {
+        "tr": "Düz metin gider, parola gibidir",
+        "en": "It goes in clear text and works like a password"
+      },
+      {
+        "tr": "Her zaman şifrelidir",
+        "en": "It is always encrypted"
+      },
+      {
+        "tr": "Yalnızca TCP'de gider",
+        "en": "It only goes over TCP"
+      },
+      {
+        "tr": "Sadece IPv6'da vardır",
+        "en": "It only exists on IPv6"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Bu yüzden şifreli ve kimlik doğrulamalı SNMPv3 tercih edilir.",
+      "en": "That is why encrypted and authenticated SNMPv3 is preferred."
+    }
+  },
+  {
+    "id": "app-5",
+    "topic": "apps",
+    "question": {
+      "tr": "MQTT'de cihazlar mesajları nasıl paylaşır?",
+      "en": "How do devices share messages in MQTT?"
+    },
+    "options": [
+      {
+        "tr": "Bir aracıda konulara yayın ve abonelikle",
+        "en": "By publishing and subscribing to topics at a broker"
+      },
+      {
+        "tr": "Doğrudan yayın (broadcast) ile",
+        "en": "By broadcast"
+      },
+      {
+        "tr": "ARP ile",
+        "en": "By ARP"
+      },
+      {
+        "tr": "E-posta ile",
+        "en": "By email"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Aracı mesajları konuya abone olanlara iletir.",
+      "en": "The broker passes messages to whoever subscribed to the topic."
+    }
+  },
+  {
+    "id": "app-6",
+    "topic": "apps",
+    "question": {
+      "tr": "Syslog iletileri için hangisi doğrudur?",
+      "en": "What is true of syslog messages?"
+    },
+    "options": [
+      {
+        "tr": "Genelde UDP 514 ile şifresiz gider",
+        "en": "They usually go unencrypted over UDP 514"
+      },
+      {
+        "tr": "Her zaman TLS içindedir",
+        "en": "They are always inside TLS"
+      },
+      {
+        "tr": "Yalnızca IPv6'dadır",
+        "en": "They are IPv6 only"
+      },
+      {
+        "tr": "Port 22 kullanır",
+        "en": "They use port 22"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Şifreli gönderim için TLS üzerinden syslog ayrıca ayarlanır.",
+      "en": "Syslog over TLS has to be set up separately."
+    }
+  },
+  {
+    "id": "app-7",
+    "topic": "apps",
+    "question": {
+      "tr": "Bir SIP çağrısında ses hangi protokolle akar?",
+      "en": "In a SIP call, which protocol carries the audio?"
+    },
+    "options": [
+      {
+        "tr": "RTP",
+        "en": "RTP"
+      },
+      {
+        "tr": "ARP",
+        "en": "ARP"
+      },
+      {
+        "tr": "DHCP",
+        "en": "DHCP"
+      },
+      {
+        "tr": "FTP",
+        "en": "FTP"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "SIP çağrıyı kurar ve bitirir; ses RTP akışlarıyla ayrı gider.",
+      "en": "SIP sets up and ends the call; the audio flows separately in RTP streams."
+    }
+  },
+  {
+    "id": "route-4",
+    "topic": "routing",
+    "question": {
+      "tr": "BGP hangi tür yönlendirme protokolüdür?",
+      "en": "What kind of routing protocol is BGP?"
+    },
+    "options": [
+      {
+        "tr": "Otonom sistemler arası",
+        "en": "Between autonomous systems"
+      },
+      {
+        "tr": "Yalnızca bir odanın içinde",
+        "en": "Only inside one room"
+      },
+      {
+        "tr": "Yalnızca Wi-Fi için",
+        "en": "Only for Wi-Fi"
+      },
+      {
+        "tr": "Sadece IPv4 yayını için",
+        "en": "Only for IPv4 broadcast"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "BGP internetin ağları arasındaki yolları duyurur; TCP 179 kullanır.",
+      "en": "BGP advertises paths between the networks of the internet; it uses TCP 179."
+    }
+  },
+  {
+    "id": "route-5",
+    "topic": "routing",
+    "question": {
+      "tr": "OSPF yolları nasıl bulur?",
+      "en": "How does OSPF find routes?"
+    },
+    "options": [
+      {
+        "tr": "Bağlantı durumlarını yayar, her yönlendirici en kısa yolu hesaplar",
+        "en": "It floods link states and each router computes the shortest path"
+      },
+      {
+        "tr": "Rastgele seçer",
+        "en": "It picks at random"
+      },
+      {
+        "tr": "Yalnızca statik tablo kullanır",
+        "en": "It only uses a static table"
+      },
+      {
+        "tr": "DNS'ten öğrenir",
+        "en": "It learns from DNS"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Hello iletileriyle komşular bulunur, durum bilgisi tüm alana yayılır.",
+      "en": "Neighbours are found with Hello messages and state is flooded through the area."
+    }
+  },
+  {
+    "id": "link-5",
+    "topic": "link",
+    "question": {
+      "tr": "802.1Q etiketi ne taşır?",
+      "en": "What does an 802.1Q tag carry?"
+    },
+    "options": [
+      {
+        "tr": "12 bitlik VLAN kimliği",
+        "en": "A 12-bit VLAN ID"
+      },
+      {
+        "tr": "IP adresi",
+        "en": "An IP address"
+      },
+      {
+        "tr": "TTL",
+        "en": "A TTL"
+      },
+      {
+        "tr": "DNS adı",
+        "en": "A DNS name"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Etiket çerçevenin hangi sanal ağa ait olduğunu söyler.",
+      "en": "The tag says which virtual network the frame belongs to."
+    }
+  },
+  {
+    "id": "link-6",
+    "topic": "link",
+    "question": {
+      "tr": "STP ne işe yarar?",
+      "en": "What is STP for?"
+    },
+    "options": [
+      {
+        "tr": "Anahtar ağında döngüyü önler",
+        "en": "It prevents loops in a switched network"
+      },
+      {
+        "tr": "DNS'i hızlandırır",
+        "en": "It speeds up DNS"
+      },
+      {
+        "tr": "Sertifika imzalar",
+        "en": "It signs certificates"
+      },
+      {
+        "tr": "Paketleri sıkıştırır",
+        "en": "It compresses packets"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Fazla yollar kapatılır, böylece yayın çerçeveleri sonsuza dek dönmez.",
+      "en": "Redundant paths are blocked so broadcast frames do not circle forever."
+    }
+  },
+  {
+    "id": "ip-5",
+    "topic": "ip",
+    "question": {
+      "tr": "Bir tünel yolun MTU'sunu neden küçültür?",
+      "en": "Why does a tunnel make the path MTU smaller?"
+    },
+    "options": [
+      {
+        "tr": "Yeni bir dış başlık eklenir",
+        "en": "A new outer header is added"
+      },
+      {
+        "tr": "Paketler silinir",
+        "en": "Packets are deleted"
+      },
+      {
+        "tr": "TTL sıfırlanır",
+        "en": "The TTL is reset"
+      },
+      {
+        "tr": "Şifre kırılır",
+        "en": "The cipher breaks"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "İç paketin üstüne GRE, WireGuard veya IPsec başlığı eklenir; aynı hat daha az veri sığdırır.",
+      "en": "A GRE, WireGuard or IPsec header is added on top of the inner packet, so less data fits on the same link."
+    }
+  },
+  {
+    "id": "tool-4",
+    "topic": "tools",
+    "question": {
+      "tr": "Bir yakalamada 'Ne oldu' sayfası neyi özetler?",
+      "en": "What does the 'What happened' page of a capture summarise?"
+    },
+    "options": [
+      {
+        "tr": "Paket sayısı, en çok konuşan, kayıp, sıfırlama ve DNS/TLS sorunları gibi önemli noktaları",
+        "en": "Key points such as packet count, top talker, loss, resets and DNS or TLS problems"
+      },
+      {
+        "tr": "Bilgisayarın donanımını",
+        "en": "The computer's hardware"
+      },
+      {
+        "tr": "Yalnızca şifreleri",
+        "en": "Only passwords"
+      },
+      {
+        "tr": "Hiçbir şeyi",
+        "en": "Nothing"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "tr": "Her madde bilgi amaçlıdır ve çoğunun zararsız bir açıklaması vardır.",
+      "en": "Every item is information, and most have a harmless explanation."
+    }
   }
 ]
