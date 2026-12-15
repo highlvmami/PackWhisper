@@ -64,6 +64,10 @@ See [PRIVACY.en.md](PRIVACY.en.md) and [SECURITY.en.md](SECURITY.en.md).
 
 I would be glad to build PackWhisper together with others. Reporting a bug, adding a protocol dissector, fixing a translation or making an explanation simpler all help, and a small fix is as welcome as a new feature. If you have an idea, open an issue first and we can talk it through. Start with [CONTRIBUTING.en.md](CONTRIBUTING.en.md); security problems go through [SECURITY.en.md](SECURITY.en.md). Architecture notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the plugin guide in [docs/PLUGINS.md](docs/PLUGINS.md) and the release process in [docs/RELEASE.md](docs/RELEASE.md).
 
+## Code signing policy
+
+Setup files are signed with a free certificate provided by the SignPath Foundation and the SignPath.io service (application in progress; until it is approved, releases are unsigned and Windows may show an "unknown publisher" warning). Only files built by GitHub Actions from the source code in this repository are signed. Only the repository owner approves a signing request. The application does not collect user data; see [PRIVACY.en.md](PRIVACY.en.md).
+
 ## Licences
 
 PackWhisper is released under the [MIT License](LICENSE).

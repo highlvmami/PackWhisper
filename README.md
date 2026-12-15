@@ -73,6 +73,10 @@ PackWhisper'ı birlikte geliştirmeyi çok isterim. Hata bildirmek, bir protokol
 
 Paket içerikleri veritabanına ya da loglara yazılmaz, yalnızca oturum boyunca bellekte tutulur; tek istisna senin kaydettiğin dosyalardır. Yerel sunucu yalnızca `127.0.0.1` üzerinde dinler, her açılışta rastgele bir belirteç kullanır ve Host ile Origin denetimi yapar. Promiscuous mod kapalıdır, yalnızca bu bilgisayarın kendi trafiği görülür. Telemetri yoktur; ağ yalnızca sürüm kontrolü ve güncelleme indirmek için kullanılır ve bu ayarlardan kapatılabilir. Ayrıntılar [PRIVACY.md](PRIVACY.md) dosyasındadır.
 
+## Kod imzalama politikası
+
+Kurulum dosyaları, SignPath Foundation tarafından sağlanan ücretsiz sertifika ve SignPath.io hizmetiyle imzalanır (başvuru sürecinde; onaylanana kadar sürümler imzasızdır ve Windows "bilinmeyen yayımcı" uyarısı gösterebilir). Yalnızca bu depodaki kaynak koddan GitHub Actions ile derlenen dosyalar imzalanır. İmza onayını yalnızca depo sahibi verir. Uygulama kullanıcı verisi toplamaz, bkz. [PRIVACY.md](PRIVACY.md).
+
 ## Lisans
 
 PackWhisper [MIT lisansı](LICENSE) ile yayımlanır. Kullanılan kütüphaneler [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) dosyasında listelidir. Npcap uygulamayla birlikte dağıtılmaz.
