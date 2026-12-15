@@ -73,6 +73,8 @@ export const api = {
   compare: (a: A.CaptureSummary, b: A.CaptureSummary) => request<A.Comparison>('POST', '/api/analysis/compare', { a, b }),
   expert: (severity?: string) => request<A.ExpertReport>('GET', `/api/analysis/expert${severity ? `?severity=${severity}` : ''}`),
   stats: <T>(kind: string) => request<T>('GET', `/api/analysis/stats/${kind}`),
+  privacyHistory: () => request<import('./views/analysisPrivacy').PrivacyRecord[]>('GET', '/api/privacy/history'),
+  clearPrivacyHistory: () => request<void>('DELETE', '/api/privacy/history'),
   story: () => request<A.StoryResult>('GET', '/api/analysis/story'),
   timeline: (buckets = 60) => request<A.TimelineResult>('GET', `/api/analysis/timeline?buckets=${buckets}`),
   latency: () => request<A.AppLatencyResult>('GET', '/api/analysis/latency'),

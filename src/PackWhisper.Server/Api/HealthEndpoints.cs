@@ -86,6 +86,8 @@ public static class HealthEndpoints
     public static void MapHealthApi(this RouteGroupBuilder api)
     {
         api.MapGet("/health/history", (HealthHistory h) => Results.Ok(h.Load()));
+        api.MapGet("/privacy/history", (PrivacyHistory h) => Results.Ok(h.Load()));
+        api.MapDelete("/privacy/history", (PrivacyHistory h) => { h.Clear(); return Results.NoContent(); });
         api.MapDelete("/health/history", (HealthHistory h) => { h.Clear(); return Results.NoContent(); });
     }
 }

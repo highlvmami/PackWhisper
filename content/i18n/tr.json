@@ -1084,7 +1084,8 @@
       "tcp": "TCP tanısı",
       "tls": "TLS raporu",
       "dnsreport": "DNS raporu",
-      "iograph": "IO grafiği"
+      "iograph": "IO grafiği",
+      "privacy": "Gizlilik"
     },
     "refresh": "Yenile",
     "noData": "Henüz veri yok. Bir yakalama başlat ya da dosya aç.",
@@ -1457,6 +1458,38 @@
       "packets": "Paket",
       "bytes": "Bayt",
       "scale": "En yüksek değer {max}, dilim başına {bucket} sn."
+    },
+    "privacy": {
+      "intro": "Bu yakalamada bilgisayarından şifrelenmeden çıkanlar ve her uygulamanın önceki canlı yakalamalarında kaç izleyici alan adına bağlandığı. Bunlar ipucudur, hüküm değildir; çoğunun zararsız bir açıklaması vardır.",
+      "thisCapture": "Bu yakalama",
+      "noPlain": "Şifresiz bir alışveriş bulunmadı.",
+      "count": "{count} alışveriş",
+      "first": "İlkini göster",
+      "forms": "{count} tanesi bir form gönderiyor.",
+      "kind": {
+        "http": "HTTPS olmayan web sayfaları",
+        "ftp": "FTP",
+        "telnet": "Telnet",
+        "pop3": "POP3 e-posta",
+        "imap": "IMAP e-posta",
+        "smtp": "SMTP e-posta"
+      },
+      "why": {
+        "http": "Aynı ağdaki herkes gönderilenleri okuyabilir: adresler, form alanları ve çerezler.",
+        "ftp": "FTP kullanıcı adını, parolayı ve dosyaları düz metin olarak gönderir.",
+        "telnet": "Telnet yazdığın her şeyi, parolalar dahil, düz metin olarak gönderir.",
+        "pop3": "Şifresiz POP3 e-posta parolasını ve postanın kendisini düz metin olarak gönderir.",
+        "imap": "Şifresiz IMAP e-posta parolasını ve postanın kendisini düz metin olarak gönderir.",
+        "smtp": "Şifresiz gönderilen e-posta yolda okunabilir."
+      },
+      "noHistory": "Henüz kaydedilmiş bitmiş bir canlı yakalama yok. Birkaç bağlantılık bir canlı yakalamayı durdurunca buraya bir kayıt eklenir.",
+      "over": "Uygulama başına izleyici alan adı (son {count} yakalama)",
+      "app": "Uygulama",
+      "latest": "Son",
+      "trend": "Gidişat",
+      "plainTrend": "Yakalama başına şifresiz alışveriş:",
+      "stored": "Yalnızca sayılar saklanır (uygulama adı, izleyici alan adı sayısı, kategoriler), bu bilgisayarda küçük bir dosyada. Alan adı, adres veya paket verisi yok. Hiçbir yakalama açık değilken bir şey kaydedilmez.",
+      "clear": "Bu geçmişi sil"
     }
   },
   "findings": {

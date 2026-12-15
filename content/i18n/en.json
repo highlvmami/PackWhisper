@@ -1084,7 +1084,8 @@
       "tcp": "TCP diagnosis",
       "tls": "TLS report",
       "dnsreport": "DNS report",
-      "iograph": "IO graph"
+      "iograph": "IO graph",
+      "privacy": "Privacy"
     },
     "refresh": "Refresh",
     "noData": "No data yet. Start a capture or open a file.",
@@ -1457,6 +1458,38 @@
       "packets": "Packets",
       "bytes": "Bytes",
       "scale": "Highest value {max} per slice of {bucket} s."
+    },
+    "privacy": {
+      "intro": "What left your computer without encryption in this capture, and how many tracker domains each application contacted in your earlier live captures. These are hints, not verdicts; most have harmless explanations.",
+      "thisCapture": "This capture",
+      "noPlain": "No unencrypted exchanges found.",
+      "count": "{count} exchange(s)",
+      "first": "Show the first one",
+      "forms": "{count} of them send a form.",
+      "kind": {
+        "http": "Web pages without HTTPS",
+        "ftp": "FTP",
+        "telnet": "Telnet",
+        "pop3": "POP3 mail",
+        "imap": "IMAP mail",
+        "smtp": "SMTP mail"
+      },
+      "why": {
+        "http": "Anyone on the same network can read what is sent: addresses, form fields and cookies.",
+        "ftp": "FTP sends the user name, the password and the files as plain text.",
+        "telnet": "Telnet sends everything you type, passwords included, as plain text.",
+        "pop3": "POP3 without encryption sends the mail password and the mail itself as plain text.",
+        "imap": "IMAP without encryption sends the mail password and the mail itself as plain text.",
+        "smtp": "Mail sent without encryption can be read on the way."
+      },
+      "noHistory": "No finished live captures recorded yet. After you stop a live capture of at least a few connections, a record is added here.",
+      "over": "Tracker domains per application (last {count} captures)",
+      "app": "Application",
+      "latest": "Latest",
+      "trend": "Trend",
+      "plainTrend": "Unencrypted exchanges per capture:",
+      "stored": "Only counts are stored (application name, number of tracker domains, categories) in a small file on this computer. No domain names, addresses or packet data. Nothing is recorded while no capture is open.",
+      "clear": "Delete this history"
     }
   },
   "findings": {

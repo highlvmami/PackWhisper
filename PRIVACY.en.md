@@ -28,6 +28,7 @@ Location: `%LocalAppData%\PackWhisper` (the `data` folder inside the app folder 
 | `packwhisper.db` | Settings (language, theme, last interface used, last capture filter, memory limit, columns, colouring rules, panel layout, and the names and paths of recently opened files, and so on). The recent files list can be cleared from the start screen. Bookmarks and notes are not here; they live in the `.pwsession` file you save. | When you uninstall and choose to delete your settings as well |
 | `logs\packwhisper-*.log` | App events and errors; no packet contents, domain names or addresses | Files older than 14 days are removed automatically |
 | `device-inventory.json` | Devices found by local network scans (MAC address, vendor, last address, the name and note you typed). It grows only when you run a scan | With Tools > Local network > "Forget all known devices", or when you uninstall |
+| `privacy-history.json` | Per-application tracker and plaintext warning counts at the end of each live capture session (no content, no host names, at most 200 records) | With the clear button on the Analyses > Privacy page, or when you uninstall |
 | `crash-reports\` | Created only when you choose "Save error report" | Until you delete it |
 | `WebView2\` | The browser cache of the interface window | When you uninstall |
 

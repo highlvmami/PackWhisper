@@ -8,14 +8,15 @@ import type * as A from '../analysisTypes';
 import { countryName } from './mapView';
 import { saveBlob } from '../exportImage';
 import { average, sparkline, type HealthRecord } from '../healthHistory';
+import { privacyHtml } from './analysisPrivacy';
 import { buildIoGraph } from '../ioGraph';
 import { dnsReportHtml, ioGraphHtml, latencyHtml, storyHtml, tcpHtml, timelineHtml, tlsHtml } from './analysisStage16';
 import { sortRows, toCsv, toJson, type Row } from '../tableExport';
 
-export type Section = 'health' | 'overview' | 'apps' | 'alerts' | 'dns' | 'site' | 'quality' | 'trackers' | 'compare' | 'expert' | 'files' | 'voip' | 'stats' | 'story' | 'timeline' | 'latency' | 'tcp' | 'tls' | 'dnsreport' | 'iograph';
+export type Section = 'health' | 'overview' | 'apps' | 'alerts' | 'dns' | 'site' | 'quality' | 'trackers' | 'compare' | 'expert' | 'files' | 'voip' | 'stats' | 'story' | 'timeline' | 'latency' | 'tcp' | 'tls' | 'dnsreport' | 'iograph' | 'privacy';
 export type StatsKind = 'hierarchy' | 'conversations' | 'endpoints' | 'lengths' | 'dns' | 'http';
 
-export const SECTIONS: readonly Section[] = ['story', 'health', 'overview', 'apps', 'alerts', 'dns', 'site', 'quality', 'trackers', 'compare', 'expert', 'files', 'voip', 'stats', 'timeline', 'latency', 'tcp', 'tls', 'dnsreport', 'iograph'];
+export const SECTIONS: readonly Section[] = ['story', 'health', 'overview', 'apps', 'alerts', 'dns', 'site', 'quality', 'trackers', 'compare', 'expert', 'files', 'voip', 'stats', 'timeline', 'latency', 'tcp', 'tls', 'dnsreport', 'iograph', 'privacy'];
 export const STATS_KINDS: readonly StatsKind[] = ['hierarchy', 'conversations', 'endpoints', 'lengths', 'dns', 'http'];
 
 export interface AnalysisDeps {
@@ -107,6 +108,7 @@ export class AnalysisView {
   private async build(): Promise<string> {
     switch (this.section) {
       case 'iograph': return ioGraphHtml(buildIoGraph(this.deps.packetRows(), this.ioFilters), this.ioFilters, this.ioUnit);
+      case 'privacy': { const [now, past] = await Promise.all([api.plaintext(), api.privacyHistory()]); return privacyHtml(now, past); }
       case 'story': return storyHtml(await api.story());
       case 'timeline': return timelineHtml(await api.timeline());
       case 'latency': return latencyHtml(await api.latency());
@@ -457,7 +459,8 @@ export class AnalysisView {
     const el = (e.target as HTMLElement).closest<HTMLElement>('button, summary');
     if (!el) return;
     const d = el.dataset;
-    if (d.ioAdd !== undefined) { if (this.ioFilters.length < 4) this.ioFilters.push(''); void this.render(); }
+    if (d.privacyClear !== undefined) { await api.clearPrivacyHistory(); void this.render(); }
+    else if (d.ioAdd !== undefined) { if (this.ioFilters.length < 4) this.ioFilters.push(''); void this.render(); }
     else if (d.packet) this.deps.gotoPacket(Number(d.packet));
     else if (d.connection) this.deps.gotoConnection(d.connection);
     else if (d.filter) this.deps.applyFilter(d.filter);

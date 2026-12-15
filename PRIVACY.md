@@ -29,6 +29,7 @@ Konum: `%LocalAppData%\PackWhisper` (taşınabilir sürümde uygulama klasörün
 | `packwhisper.db` | Ayarlar (dil, tema, son seçilen arayüz, son yakalama filtresi, bellek sınırı, sütunlar, renk kuralları, panel düzeni ve son açılan dosyaların adı ile yolu …). Son açılanlar listesi başlangıç ekranından temizlenebilir. Yer işaretleri ve notlar burada değil, senin kaydettiğin `.pwsession` dosyasında durur. | Uygulamayı kaldırırken "ayarlarımı da sil" seçilirse |
 | `logs\packwhisper-*.log` | Uygulama olayları ve hatalar; paket içeriği, alan adı veya adres içermez | 14 günden eskiler otomatik |
 | `device-inventory.json` | Yerel ağ taramasında bulunan cihazlar (MAC adresi, üretici, son adres, senin yazdığın ad ve not). Yalnızca sen tarama yapınca büyür | Araçlar > Yerel ağ > "Bilinen tüm cihazları unut" ile, ya da uygulamayı kaldırırken |
+| `privacy-history.json` | Her canlı yakalama oturumunun sonunda uygulama başına izleyici ve düz metin uyarı sayıları (içerik ve alan adı yok, en çok 200 kayıt) | Analizler > Gizlilik sayfasındaki temizle düğmesiyle, ya da uygulamayı kaldırırken |
 | `crash-reports\` | Yalnızca sen "Hata raporunu kaydet" dersen oluşur | Sen silene kadar |
 | `WebView2\` | Arayüz penceresinin tarayıcı önbelleği | Uygulamayı kaldırırken |
 
