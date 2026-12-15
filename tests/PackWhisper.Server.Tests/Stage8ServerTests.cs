@@ -26,6 +26,12 @@ public class Stage8ServerTests(ServerFixture fixture) : IClassFixture<ServerFixt
     [InlineData("/api/analysis/plaintext")]
     [InlineData("/api/analysis/summary")]
     [InlineData("/api/analysis/expert")]
+    [InlineData("/api/analysis/story")]
+    [InlineData("/api/analysis/timeline")]
+    [InlineData("/api/analysis/latency")]
+    [InlineData("/api/analysis/tcp")]
+    [InlineData("/api/analysis/tls")]
+    [InlineData("/api/analysis/dnsreport")]
     [InlineData("/api/analysis/stats/hierarchy")]
     [InlineData("/api/analysis/stats/conversations")]
     [InlineData("/api/analysis/stats/endpoints")]
@@ -102,7 +108,7 @@ public class Stage8ServerTests(ServerFixture fixture) : IClassFixture<ServerFixt
     public async Task Analyses_are_empty_without_a_session_instead_of_failing()
     {
         using var client = fixture.Client();
-        foreach (var url in new[] { "/api/analysis/talk", "/api/analysis/dns", "/api/analysis/expert", "/api/analysis/stats/conversations" })
+        foreach (var url in new[] { "/api/analysis/talk", "/api/analysis/dns", "/api/analysis/expert", "/api/analysis/stats/conversations", "/api/analysis/story", "/api/analysis/timeline", "/api/analysis/latency", "/api/analysis/tcp", "/api/analysis/tls", "/api/analysis/dnsreport" })
             (await client.GetAsync(url)).EnsureSuccessStatusCode();
     }
 }

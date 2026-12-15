@@ -17,6 +17,7 @@
 | 13 | Paylaşım ve ek özellikler | M3, M4 ve ek maddeler | Tamam |
 | 14 | CLI, eklentiler ve cila | O2, O1, O4, I1, I2, P4, P18–P22 | Tamam |
 | 15 | Ek özellikler | Dosya çıkarma, TLS çözme, RTP, yeni protokoller, kayıt düzenleme, yolculuk animasyonu | Tamam |
+| 16 | Protokoller, analizler, kullanım | 40 yeni protokol, "ne oldu" özeti, zaman çizelgesi, gecikme, TCP/TLS/DNS raporları, IO grafiği, yakalama sihirbazı, kayıtlı süzgeçler, dosya sekmeleri, yeni laboratuvarlar, sessiz kurulum | Tamam (HTTP/3, FTP çıkarma, MLD, Wi-Fi izleme kipi yok) |
 
 <details>
 <summary><b>P grubu: profesyonel cila</b></summary>
