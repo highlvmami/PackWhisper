@@ -2342,5 +2342,38 @@
     "onWire": "The packet travels over the network",
     "play": "Play",
     "pause": "Pause"
+  },
+  "bpfBuilder": {
+    "title": "Capture filter builder",
+    "help": "Pick what to keep. Everything else is never captured.",
+    "protocol": "Protocol",
+    "any": "Any",
+    "direction": "Direction",
+    "either": "Either way",
+    "src": "From (source)",
+    "dst": "To (destination)",
+    "host": "Host (address or name)",
+    "net": "Network (CIDR)",
+    "port": "Port or range",
+    "not": "Capture everything except this",
+    "use": "Use this filter",
+    "error": {
+      "host": "That is not a valid address or host name.",
+      "net": "Write the network like 192.168.1.0/24.",
+      "port": "Use a port from 1 to 65535, or a range like 8000-8100."
+    }
+  },
+  "savedFilters": {
+    "title": "Saved filters",
+    "saveTitle": "Save this filter",
+    "name": "Name",
+    "save": "Save",
+    "cancel": "Cancel",
+    "none": "No saved filters yet.",
+    "delete": "Delete",
+    "saveCurrent": "Save current filter…",
+    "manage": "Saved filters…",
+    "builder": "Build a filter…",
+    "empty": "Type a filter first."
   }
 }

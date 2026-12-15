@@ -11,6 +11,7 @@ import { api, ApiError, download, uploadCaptureFile } from './api';
 import { BookmarkSet, toRanges } from './bookmarks';
 import { BookmarkPanel } from './views/bookmarkPanel';
 import { CaptureFilterBox } from './views/captureFilter';
+import { askFilterName, openSavedFilters, withSavedFilter } from './views/filterDialogs';
 import { printReport } from './report';
 import { templatePatch } from './profileTemplates';
 import { openProfileDialog } from './views/profileDialog';
@@ -64,7 +65,7 @@ import { buildGraph } from './graph';
 import { FrameMonitor, isReduced, perfSettings } from './perf';
 import { makeGif, safeFileName, saveBlob, savePng, saveSvg } from './exportImage';
 import { theme } from './views/chartKit';
-import type { AppInfo, AppSettings, Bookmark, RecentFile, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, SessionStatus, UpdateStatus } from './types';
+import type { AppInfo, AppSettings, Bookmark, RecentFile, SavedFilter, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, SessionStatus, UpdateStatus } from './types';
 
 interface State {
   app: AppInfo | null;
@@ -271,6 +272,8 @@ let perfAuto = false;
 const bookmarks = new BookmarkSet();
 const captureFilter = new CaptureFilterBox($('[data-capture-filter]'), ui.smallDialog, (text) => showMessage(text, 'error'));
 captureFilter.rows = () => list.allRows();
+captureFilter.saved = () => state.settings?.savedFilters ?? [];
+captureFilter.onSavedChange = (next) => { void persist({ savedFilters: next }); };
 const bookmarkPanel = new BookmarkPanel($('[data-bookmarks]'), bookmarks, {
   jump: (b) => {
     if (b.kind === 'packet') { showTab('packets'); void selectPacket(Number(b.target), 'timeline'); }
@@ -829,9 +832,7 @@ function renderStatic(): void {
   ui.refresh.title = t('capture.refresh');
   ui.filter.placeholder = t('filter.placeholder');
   ui.filter.title = t('filter.help');
-  ui.presets.innerHTML = `<option value="">${escapeHtml(t('filter.presets.title'))}</option>` + PRESET_FILTERS.map(
-    (p) => `<option value="${escapeHtml(p.filter)}">${escapeHtml(t(`filter.presets.${p.id}`))} — ${escapeHtml(p.filter)}</option>`,
-  ).join('');
+  ui.presets.innerHTML = presetOptions();
   ui.themeToggle.title = t('theme.toggle');
   ui.help.title = t('shortcuts.title');
   renderTabs();
@@ -1397,7 +1398,27 @@ ui.filter.addEventListener('input', () => {
   clearTimeout(filterTimer);
   filterTimer = window.setTimeout(() => applyFilter(ui.filter.value), 150);
 });
+function savedFilterList(): SavedFilter[] { return [...(state.settings?.savedFilters ?? [])]; }
+function setSavedFilters(next: SavedFilter[]): void { void persist({ savedFilters: next }); ui.presets.innerHTML = presetOptions(); }
+function savedDisplayOptions(): string {
+  return savedFilterList().filter((f) => f.kind === 'display').map((f) => `<option value="${escapeHtml(f.expression)}">${escapeHtml(f.name)} — ${escapeHtml(f.expression)}</option>`).join('')
+    + `<option value="__save__">${escapeHtml(t('savedFilters.saveCurrent'))}</option><option value="__manage__">${escapeHtml(t('savedFilters.manage'))}</option>`;
+}
+function presetOptions(): string {
+  return `<option value="">${escapeHtml(t('filter.presets.title'))}</option>` + PRESET_FILTERS.map(
+    (p) => `<option value="${escapeHtml(p.filter)}">${escapeHtml(t(`filter.presets.${p.id}`))} — ${escapeHtml(p.filter)}</option>`,
+  ).join('') + savedDisplayOptions();
+}
 ui.presets.addEventListener('change', () => {
+  const choice = ui.presets.value;
+  if (choice === '__save__' || choice === '__manage__') {
+    ui.presets.value = '';
+    if (choice === '__manage__') { openSavedFilters(ui.smallDialog, savedFilterList(), 'display', setSavedFilters, (x) => { ui.filter.value = x; applyFilter(x); }); return; }
+    const text = ui.filter.value.trim();
+    if (!text) { showMessage(t('savedFilters.empty'), 'error'); return; }
+    void askFilterName(ui.smallDialog, text).then((name) => { if (name) setSavedFilters(withSavedFilter(savedFilterList(), { name, expression: text, kind: 'display' })); });
+    return;
+  }
   ui.filter.value = ui.presets.value;
   ui.presets.value = '';
   applyFilter(ui.filter.value);

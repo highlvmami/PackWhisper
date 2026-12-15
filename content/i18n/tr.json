@@ -2342,5 +2342,38 @@
     "onWire": "Paket ağ üzerinde gider",
     "play": "Oynat",
     "pause": "Duraklat"
+  },
+  "bpfBuilder": {
+    "title": "Yakalama süzgeci oluşturucu",
+    "help": "Neyi tutacağınızı seçin. Gerisi hiç yakalanmaz.",
+    "protocol": "Protokol",
+    "any": "Hepsi",
+    "direction": "Yön",
+    "either": "İki yön",
+    "src": "Kaynaktan",
+    "dst": "Hedefe",
+    "host": "Makine (adres veya ad)",
+    "net": "Ağ (CIDR)",
+    "port": "Port veya aralık",
+    "not": "Bunun dışındaki her şeyi yakala",
+    "use": "Bu süzgeci kullan",
+    "error": {
+      "host": "Bu geçerli bir adres veya makine adı değil.",
+      "net": "Ağı 192.168.1.0/24 gibi yazın.",
+      "port": "1 ile 65535 arası bir port veya 8000-8100 gibi bir aralık yazın."
+    }
+  },
+  "savedFilters": {
+    "title": "Kayıtlı süzgeçler",
+    "saveTitle": "Bu süzgeci kaydet",
+    "name": "Ad",
+    "save": "Kaydet",
+    "cancel": "Vazgeç",
+    "none": "Henüz kayıtlı süzgeç yok.",
+    "delete": "Sil",
+    "saveCurrent": "Geçerli süzgeci kaydet…",
+    "manage": "Kayıtlı süzgeçler…",
+    "builder": "Süzgeç oluştur…",
+    "empty": "Önce bir süzgeç yazın."
   }
 }

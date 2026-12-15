@@ -6,9 +6,13 @@ import { t } from '../i18n';
 import { escapeHtml } from '../format';
 import { previewCaptureFilter } from '../bpfPreview';
 import { formatNumber } from '../format';
-import type { AppSocketsInfo, CaptureFilterPreset, PacketRow } from '../types';
+import type { AppSocketsInfo, CaptureFilterPreset, PacketRow, SavedFilter } from '../types';
+import { askFilterName, openBpfBuilder, openSavedFilters, withSavedFilter } from './filterDialogs';
 
 const APP_OPTION = '__app__';
+const BUILDER_OPTION = '__builder__';
+const SAVE_OPTION = '__save__';
+const MANAGE_OPTION = '__manage__';
 
 export class CaptureFilterBox {
   private presets: CaptureFilterPreset[] = [];
@@ -20,6 +24,9 @@ export class CaptureFilterBox {
   private readonly preview: HTMLElement;
   /** Packets already in memory, used for the preview. */
   rows: () => readonly PacketRow[] = () => [];
+  /** Saved filters (item 20); the owner stores them in the settings. */
+  saved: () => readonly SavedFilter[] = () => [];
+  onSavedChange: (next: SavedFilter[]) => void = () => undefined;
 
   constructor(host: HTMLElement, private readonly dialog: HTMLDialogElement, private readonly onError: (text: string) => void) {
     host.classList.add('capture-filter');
@@ -35,6 +42,9 @@ export class CaptureFilterBox {
       const value = this.select.value;
       this.select.value = '';
       if (value === APP_OPTION) void this.pickApp();
+      else if (value === BUILDER_OPTION) void openBpfBuilder(this.dialog).then((x) => { if (x) this.set(x); });
+      else if (value === SAVE_OPTION) void this.saveCurrent();
+      else if (value === MANAGE_OPTION) openSavedFilters(this.dialog, [...this.saved()], 'capture', (n) => { this.onSavedChange(n); this.retranslate(); }, (x) => this.set(x));
       else if (value) this.set(value);
     });
     void api.captureFilters().then((f) => {
@@ -65,7 +75,18 @@ export class CaptureFilterBox {
     this.input.title = t('captureFilter.help');
     this.select.innerHTML = `<option value="">${escapeHtml(t('captureFilter.presets'))}</option>`
       + this.presets.map((p) => `<option value="${escapeHtml(p.expression)}">${escapeHtml(t(`captureFilter.preset.${p.id}`))} — ${escapeHtml(p.expression)}</option>`).join('')
+      + this.saved().filter((f) => f.kind === 'capture').map((f) => `<option value="${escapeHtml(f.expression)}">${escapeHtml(f.name)} — ${escapeHtml(f.expression)}</option>`).join('')
+      + `<option value="${BUILDER_OPTION}">${escapeHtml(t('savedFilters.builder'))}</option><option value="${SAVE_OPTION}">${escapeHtml(t('savedFilters.saveCurrent'))}</option><option value="${MANAGE_OPTION}">${escapeHtml(t('savedFilters.manage'))}</option>`
       + (this.appsSupported ? `<option value="${APP_OPTION}">${escapeHtml(t('captureFilter.preset.app'))}</option>` : '');
+  }
+
+  private async saveCurrent(): Promise<void> {
+    const value = this.value;
+    if (!value) { this.onError(t('savedFilters.empty')); return; }
+    const name = await askFilterName(this.dialog, value);
+    if (!name) return;
+    this.onSavedChange(withSavedFilter(this.saved(), { name, expression: value, kind: 'capture' }));
+    this.retranslate();
   }
 
   /** Validates before starting; returns false (and explains) when the expression is wrong. */

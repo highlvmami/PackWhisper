@@ -83,6 +83,9 @@ public sealed record AppSettings
     /// <summary>UI zoom (P17): 1 = 100 %.</summary>
     public double UiScale { get; init; } = 1;
 
+    /// <summary>Item 20: filters the user saved by name. Kind is "display" or "capture".</summary>
+    public IReadOnlyList<SavedFilter>? SavedFilters { get; init; }
+
     /// <summary>Item 23: shortcut action id to key combination ("Ctrl+Shift+X"); only actions the user changed.</summary>
     public IReadOnlyDictionary<string, string>? ShortcutOverrides { get; init; }
 
@@ -124,7 +127,12 @@ public sealed record AppSettings
             ? l with { LeftWidth = PackWhisper.Core.Compat.NetCompat.Clamp(l.LeftWidth, 160, 800), RightWidth = PackWhisper.Core.Compat.NetCompat.Clamp(l.RightWidth, 180, 900) }
             : new LayoutSetting(),
         UiScale = UiScale is >= 0.7 and <= 2 ? UiScale : 1,
+        SavedFilters = SavedFilters?.Where(f => !string.IsNullOrWhiteSpace(f.Name) && !string.IsNullOrWhiteSpace(f.Expression) && f.Kind is "display" or "capture").Take(100)
+            .Select(f => f with { Name = f.Name.Trim().Length > 60 ? f.Name.Trim().Substring(0, 60) : f.Name.Trim(), Expression = f.Expression.Trim().Length > 500 ? f.Expression.Trim().Substring(0, 500) : f.Expression.Trim() }).ToArray(),
         ShortcutOverrides = ShortcutOverrides?.Where(kv => kv.Key.Length is > 0 and <= 30 && kv.Value.Length is > 0 and <= 30).Take(80).ToDictionary(kv => kv.Key, kv => kv.Value),
         RecentFiles = (RecentFiles ?? Array.Empty<RecentFile>()).Take(MaxRecentFiles).ToArray(),
     };
 }
+
+/// <summary>A filter saved under a name (item 20).</summary>
+public sealed record SavedFilter(string Name, string Expression, string Kind);
