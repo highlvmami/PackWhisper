@@ -4,7 +4,7 @@ import { routeMapSvg } from './routeMap';
 import { api, ApiError } from '../api';
 import { escapeHtml } from '../format';
 import { t } from '../i18n';
-import type { SpeedResult, WifiReport, DnsStep, DnsTrace, LanScan, LanSubnet, PingRun, SubnetInfo, SubnetResponse, ToolsStatus, TraceResponse } from '../toolsTypes';
+import type { InventoryDevice, SpeedResult, WifiReport, DnsStep, DnsTrace, LanScan, LanSubnet, PingRun, SubnetInfo, SubnetResponse, ToolsStatus, TraceResponse } from '../toolsTypes';
 import { theme } from './chartKit';
 
 export const TOOL_TABS = ['ping', 'trace', 'dns', 'lan', 'subnet', 'ip', 'speed', 'wifi'] as const;
@@ -114,6 +114,7 @@ export class ToolsView {
 
   private bind(): void {
     this.host.querySelector<HTMLInputElement>('[data-consent]')?.addEventListener('change', (e) => { this.lanConsent = (e.target as HTMLInputElement).checked; });
+    this.bindInventory();
     this.host.querySelector<HTMLInputElement>('[data-speed-consent]')?.addEventListener('change', (e) => { this.speedConsent = (e.target as HTMLInputElement).checked; });
     this.host.querySelector<HTMLButtonElement>('[data-run]')?.addEventListener('click', () => void this.run());
     this.host.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[data-f]').forEach((i) => {
@@ -233,10 +234,37 @@ export class ToolsView {
 
   private lanHtml(r: LanScan): string {
     if (r.errorKey) return `<p class="tool-error">${escapeHtml(t(r.errorKey))}</p>`;
+    const fresh = new Set(r.newMacs ?? []);
+    const known = new Map((r.inventory ?? []).map((d) => [d.mac, d]));
+    const seen = new Set(r.devices.map((d) => d.mac.toLowerCase().replace(/-/g, ':')));
+    const edit = (d: InventoryDevice | undefined): string => d
+      ? `<input type="text" data-inv-name="${escapeHtml(d.mac)}" maxlength="60" value="${escapeHtml(d.name ?? '')}" placeholder="${escapeHtml(t('tools.lan.namePlaceholder'))}" aria-label="${escapeHtml(t('tools.lan.myName'))}" />
+         <input type="text" data-inv-note="${escapeHtml(d.mac)}" maxlength="300" value="${escapeHtml(d.note ?? '')}" placeholder="${escapeHtml(t('tools.lan.notePlaceholder'))}" aria-label="${escapeHtml(t('tools.lan.myNote'))}" />` : '';
+    const rows = r.devices.map((d) => {
+      const inv = known.get(d.mac.toLowerCase().replace(/-/g, ':'));
+      return `<tr><td>${escapeHtml(d.address)}${d.isSelf ? ` (${escapeHtml(t('tools.lan.self'))})` : ''}${inv && fresh.has(inv.mac) ? ` <span class="badge warn">${escapeHtml(t('tools.lan.new'))}</span>` : ''}</td><td><code>${escapeHtml(d.mac)}</code></td><td>${escapeHtml(d.vendor ?? '')}</td><td>${escapeHtml(d.hostName ?? '')}</td><td>${escapeHtml(t(`tools.lan.kinds.${d.kind}`))}</td><td>${edit(inv)}</td></tr>`;
+    }).join('');
+    const away = (r.inventory ?? []).filter((d) => !seen.has(d.mac));
+    const awayRows = away.map((d) => `<tr><td>${escapeHtml(d.name ?? d.hostName ?? d.lastAddress)}</td><td><code>${escapeHtml(d.mac)}</code></td><td>${escapeHtml(d.vendor ?? '')}</td><td>${escapeHtml(d.lastSeen.slice(0, 10))}</td>
+      <td><button type="button" class="ghost" data-inv-remove="${escapeHtml(d.mac)}">${escapeHtml(t('tools.lan.forget'))}</button></td></tr>`).join('');
     return `<h3>${escapeHtml(t('tools.lan.result', { subnet: r.subnet, count: String(r.devices.length), probed: String(r.probed) }))}</h3>
-      <table class="lab-table"><thead><tr><th>IP</th><th>MAC</th><th>${escapeHtml(t('tools.lan.vendor'))}</th><th>${escapeHtml(t('tools.lan.name'))}</th><th>${escapeHtml(t('tools.lan.kind'))}</th></tr></thead><tbody>${r.devices.map((d) =>
-        `<tr><td>${escapeHtml(d.address)}${d.isSelf ? ` (${escapeHtml(t('tools.lan.self'))})` : ''}</td><td><code>${escapeHtml(d.mac)}</code></td><td>${escapeHtml(d.vendor ?? '')}</td><td>${escapeHtml(d.hostName ?? '')}</td><td>${escapeHtml(t(`tools.lan.kinds.${d.kind}`))}</td></tr>`).join('')}</tbody></table>
-      <p class="muted lab-note">${escapeHtml(t('tools.lan.note'))} ${escapeHtml(this.status?.ouiAttribution ?? '')}</p>`;
+      ${fresh.size > 0 ? `<p class="warn-note">${escapeHtml(t('tools.lan.newDevices', { count: String(fresh.size) }))}</p>` : ''}
+      <table class="lab-table"><thead><tr><th>IP</th><th>MAC</th><th>${escapeHtml(t('tools.lan.vendor'))}</th><th>${escapeHtml(t('tools.lan.name'))}</th><th>${escapeHtml(t('tools.lan.kind'))}</th><th>${escapeHtml(t('tools.lan.mine'))}</th></tr></thead><tbody>${rows}</tbody></table>
+      ${away.length ? `<h3>${escapeHtml(t('tools.lan.notSeen'))}</h3><table class="lab-table"><thead><tr><th>${escapeHtml(t('tools.lan.name'))}</th><th>MAC</th><th>${escapeHtml(t('tools.lan.vendor'))}</th><th>${escapeHtml(t('tools.lan.lastSeen'))}</th><th></th></tr></thead><tbody>${awayRows}</tbody></table>` : ''}
+      <p><button type="button" class="ghost" data-inv-clear>${escapeHtml(t('tools.lan.forgetAll'))}</button></p>
+      <p class="muted lab-note">${escapeHtml(t('tools.lan.note'))} ${escapeHtml(t('tools.lan.inventoryNote'))} ${escapeHtml(this.status?.ouiAttribution ?? '')}</p>`;
+  }
+
+  /** Saves a typed name or note, forgets one device or all of them. */
+  private bindInventory(): void {
+    const save = (mac: string): void => {
+      const name = this.host.querySelector<HTMLInputElement>(`[data-inv-name="${CSS.escape(mac)}"]`)?.value ?? '';
+      const note = this.host.querySelector<HTMLInputElement>(`[data-inv-note="${CSS.escape(mac)}"]`)?.value ?? '';
+      void api.inventoryEdit(mac, name, note).catch(() => undefined);
+    };
+    this.host.querySelectorAll<HTMLInputElement>('[data-inv-name], [data-inv-note]').forEach((i) => i.addEventListener('change', () => save(i.dataset.invName ?? i.dataset.invNote!)));
+    this.host.querySelectorAll<HTMLButtonElement>('[data-inv-remove]').forEach((b) => b.addEventListener('click', () => { void api.inventoryRemove(b.dataset.invRemove!).then(() => { b.closest('tr')?.remove(); }); }));
+    this.host.querySelector<HTMLButtonElement>('[data-inv-clear]')?.addEventListener('click', () => { void api.inventoryClear().then(() => { this.result = `<p class="muted">${escapeHtml(t('tools.lan.forgotten'))}</p>`; this.render(); }); });
   }
 
   private subnetHtml(r: SubnetResponse): string {

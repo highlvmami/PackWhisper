@@ -31,7 +31,8 @@ export interface DnsTrace { name: string; type: string; steps: DnsStep[]; final:
 
 export interface LanSubnet { interface: string; address: string; prefix: number; network: string }
 export interface LanDevice { address: string; mac: string; vendor: string | null; hostName: string | null; kind: string; isGateway: boolean; isSelf: boolean }
-export interface LanScan { subnet: string; probed: number; devices: LanDevice[]; errorKey: string | null }
+export interface InventoryDevice { mac: string; name: string | null; note: string | null; lastAddress: string; vendor: string | null; hostName: string | null; kind: string; firstSeen: string; lastSeen: string; scans: number }
+export interface LanScan { subnet: string; probed: number; devices: LanDevice[]; errorKey: string | null; newMacs?: string[]; inventory?: InventoryDevice[] }
 
 export interface LatencyStats { medianMs: number; jitterMs: number; maxMs: number; samples: number }
 export interface SpeedResult { downloadMbps: number; uploadMbps: number; idle: LatencyStats; loadedDown: LatencyStats | null; loadedUp: LatencyStats | null; bufferbloatMs: number | null; grade: string; error: string | null }

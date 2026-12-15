@@ -2122,7 +2122,20 @@
         "computer": "Bilgisayar",
         "randomized": "Rastgele MAC (muhtemelen telefon)",
         "unknown": "Bilinmiyor"
-      }
+      },
+      "new": "yeni",
+      "newDevices": "{count} cihaz önceki hiçbir taramada görülmemişti. Tanımıyorsan yönlendiricinin cihaz listesine bak.",
+      "mine": "Benim adım ve notum",
+      "namePlaceholder": "Ad",
+      "notePlaceholder": "Not",
+      "myName": "Bu cihaz için verdiğin ad",
+      "myNote": "Bu cihaz için notun",
+      "notSeen": "Bu sefer yanıt vermeyen bilinen cihazlar",
+      "lastSeen": "Son görülme",
+      "forget": "Unut",
+      "forgetAll": "Bilinen tüm cihazları unut",
+      "forgotten": "Bilinen cihaz listesi silindi.",
+      "inventoryNote": "Bulunan cihazlar bu bilgisayarda küçük bir dosyada (MAC adresi, üretici, senin adın ve notun) hatırlanır; böylece yenileri belirtilebilir. Hiçbir şey bilgisayardan çıkmaz."
     },
     "subnet": {
       "about": "IPv4 veya IPv6 ağ bilgisini hesaplar, ağı eşit parçalara böler veya ihtiyaca göre (VLSM) paylaştırır.",

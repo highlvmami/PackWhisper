@@ -12,6 +12,8 @@ public sealed class ToolsService(ServerOptions options, GeoService geo)
     public IPinger Pinger { get; set; } = new SystemPinger();
     public IDnsTransport DnsTransport { get; set; } = new UdpTcpDnsTransport();
     public IArpProber Arp { get; set; } = new SystemArpProber();
+    private readonly Lazy<DeviceInventory> _inventory = new(() => new DeviceInventory(Path.Combine(options.Paths.DataDirectory, "device-inventory.json")));
+    public DeviceInventory Inventory => _inventory.Value;
     public Func<CancellationToken, Task<WifiReport>> WifiScan { get; set; } = PackWhisper.Tools.Net.WifiScan.ScanAsync;
     public Func<ISpeedTransport> SpeedTransport { get; set; } = () => new CloudflareSpeedTransport();
     public Func<string, CancellationToken, Task<IPAddress[]>> Resolve { get; set; } = async (host, ct) => await Dns.GetHostAddressesAsync(host, ct);
@@ -125,8 +127,14 @@ public static class ToolsEndpoints
             var chosen = own.FirstOrDefault(x => r.Network == null || x.Network.ToString() == r.Network);
             if (chosen == null) return Results.BadRequest(new ApiError("tools.lan.errors.noNetwork"));
             var scan = await LanDiscovery.ScanAsync(s.Arp, chosen, own, r.Consent == true, null, s.Oui, ip => s.Reverse(ip, ct), ct);
-            return Results.Ok(scan);
+            // Item 4: remember what the user's own scan found, so a new device can be pointed out next time.
+            var isNew = scan.ErrorKey is null ? s.Inventory.Merge(scan.Devices, DateTimeOffset.UtcNow) : [];
+            return Results.Ok(new LanScanResponse(scan.Subnet, scan.Probed, scan.Devices, scan.ErrorKey, isNew, s.Inventory.All()));
         });
+        t.MapGet("/inventory", (ToolsService s) => Results.Ok(s.Inventory.All()));
+        t.MapPut("/inventory/{mac}", (string mac, InventoryEdit e, ToolsService s) => s.Inventory.Describe(mac, e.Name, e.Note) ? Results.Ok(s.Inventory.All()) : Results.NotFound());
+        t.MapDelete("/inventory/{mac}", (string mac, ToolsService s) => { s.Inventory.Remove(mac); return Results.Ok(s.Inventory.All()); });
+        t.MapDelete("/inventory", (ToolsService s) => { s.Inventory.Clear(); return Results.Ok(s.Inventory.All()); });
 
         t.MapGet("/status", (ToolsService s) => Results.Ok(new ToolsStatus(s.Geo is not null, s.Oui is not null, GeoIpDatabase.Attribution, OuiDatabase.Attribution)));
     }
@@ -141,6 +149,8 @@ public static class ToolsEndpoints
     public sealed record TraceResponse(string Target, string Address, IReadOnlyList<TraceHopDto> Hops, bool Reached);
     public sealed record DnsRequest(string? Name, string? Type);
     public sealed record LanSubnetDto(string Interface, string Address, int Prefix, string Network);
+    public sealed record LanScanResponse(string Subnet, int Probed, IReadOnlyList<LanDevice> Devices, string? ErrorKey, IReadOnlyList<string> NewMacs, IReadOnlyList<InventoryDevice> Inventory);
+    public sealed record InventoryEdit(string? Name, string? Note);
     public sealed record LanScanRequest(string? Network, bool? Consent);
     public sealed record ToolsStatus(bool Geo, bool Oui, string GeoAttribution, string OuiAttribution);
 }

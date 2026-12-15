@@ -2122,7 +2122,20 @@
         "computer": "Computer",
         "randomized": "Random MAC (likely a phone)",
         "unknown": "Unknown"
-      }
+      },
+      "new": "new",
+      "newDevices": "{count} device(s) were not seen in any earlier scan. If you do not recognise them, check your router's device list.",
+      "mine": "My name and note",
+      "namePlaceholder": "Name",
+      "notePlaceholder": "Note",
+      "myName": "Your name for this device",
+      "myNote": "Your note for this device",
+      "notSeen": "Known devices that did not answer this time",
+      "lastSeen": "Last seen",
+      "forget": "Forget",
+      "forgetAll": "Forget all known devices",
+      "forgotten": "The list of known devices was deleted.",
+      "inventoryNote": "Found devices are remembered in a small file on this computer (MAC address, vendor, your name and note) so new ones can be pointed out. Nothing leaves the computer."
     },
     "subnet": {
       "about": "Calculates IPv4 or IPv6 network details, splits a network into equal parts, or shares it by need (VLSM).",
