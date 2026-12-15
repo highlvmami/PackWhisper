@@ -10,6 +10,12 @@ public enum LinkType : uint
     Null = 0,
     Ethernet = 1,
     Raw = 101,
+    /// <summary>802.11 Wi-Fi frames without a capture header.</summary>
+    Ieee80211 = 105,
+    Radiotap = 127,
+    BluetoothHciH4 = 187,
+    UsbLinux = 189,
+    UsbLinuxMmapped = 220,
     LinuxSll = 113,
     Loop = 108,
     Ipv4 = 228,

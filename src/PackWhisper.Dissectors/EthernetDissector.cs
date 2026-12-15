@@ -51,7 +51,8 @@ public sealed class EthernetDissector : IProtocolDissector
             0x0800 => ProtocolIds.Ipv4,
             0x86DD => ProtocolIds.Ipv6,
             0x0806 => ProtocolIds.Arp,
-            _ => etherType <= 1500 ? null : ProtocolIds.Data, // <= 1500: 802.3 length field, not a type
+            0x88CC => ProtocolIds.Lldp,
+            _ => etherType <= 1500 ? ProtocolIds.Llc : ProtocolIds.Data, // <= 1500: 802.3 length field, LLC header follows
         };
 
         var layer = new ProtocolLayer(ProtocolIds.Ethernet, "Ethernet II", o, headerLength, context.Length,

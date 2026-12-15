@@ -44,6 +44,8 @@ internal static class Formatting
         58 => "ICMPv6",
         59 => "No Next Header",
         60 => "IPv6 Destination Options",
+        89 => "OSPF",
+        112 => "VRRP",
         _ => "?",
     };
 
@@ -53,6 +55,12 @@ internal static class Formatting
         6 => Plugin.Abstractions.ProtocolIds.Tcp,
         17 => Plugin.Abstractions.ProtocolIds.Udp,
         58 => Plugin.Abstractions.ProtocolIds.Icmpv6,
+        2 => Plugin.Abstractions.ProtocolIds.Igmp,
+        47 => Plugin.Abstractions.ProtocolIds.Gre,
+        50 => Plugin.Abstractions.ProtocolIds.Esp,
+        51 => Plugin.Abstractions.ProtocolIds.Ah,
+        89 => Plugin.Abstractions.ProtocolIds.Ospf,
+        112 => Plugin.Abstractions.ProtocolIds.Vrrp,
         4 => Plugin.Abstractions.ProtocolIds.Ipv4,
         41 => Plugin.Abstractions.ProtocolIds.Ipv6,
         _ => null,

@@ -43,6 +43,10 @@ public sealed class DissectionPipeline
         LinkType.Ipv4 => ProtocolIds.Ipv4,
         LinkType.Ipv6 => ProtocolIds.Ipv6,
         LinkType.LinuxSll => ProtocolIds.LinuxCooked,
+        LinkType.Ieee80211 => ProtocolIds.Ieee80211,
+        LinkType.Radiotap => ProtocolIds.Radiotap,
+        LinkType.BluetoothHciH4 => ProtocolIds.BluetoothHci,
+        LinkType.UsbLinux or LinkType.UsbLinuxMmapped => ProtocolIds.Usb,
         _ => ProtocolIds.Data,
     };
 
