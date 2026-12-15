@@ -8,17 +8,19 @@ import type * as A from '../analysisTypes';
 import { countryName } from './mapView';
 import { saveBlob } from '../exportImage';
 import { average, sparkline, type HealthRecord } from '../healthHistory';
-import { dnsReportHtml, latencyHtml, storyHtml, tcpHtml, timelineHtml, tlsHtml } from './analysisStage16';
+import { buildIoGraph } from '../ioGraph';
+import { dnsReportHtml, ioGraphHtml, latencyHtml, storyHtml, tcpHtml, timelineHtml, tlsHtml } from './analysisStage16';
 import { sortRows, toCsv, toJson, type Row } from '../tableExport';
 
-export type Section = 'health' | 'overview' | 'apps' | 'alerts' | 'dns' | 'site' | 'quality' | 'trackers' | 'compare' | 'expert' | 'files' | 'voip' | 'stats' | 'story' | 'timeline' | 'latency' | 'tcp' | 'tls' | 'dnsreport';
+export type Section = 'health' | 'overview' | 'apps' | 'alerts' | 'dns' | 'site' | 'quality' | 'trackers' | 'compare' | 'expert' | 'files' | 'voip' | 'stats' | 'story' | 'timeline' | 'latency' | 'tcp' | 'tls' | 'dnsreport' | 'iograph';
 export type StatsKind = 'hierarchy' | 'conversations' | 'endpoints' | 'lengths' | 'dns' | 'http';
 
-export const SECTIONS: readonly Section[] = ['story', 'health', 'overview', 'apps', 'alerts', 'dns', 'site', 'quality', 'trackers', 'compare', 'expert', 'files', 'voip', 'stats', 'timeline', 'latency', 'tcp', 'tls', 'dnsreport'];
+export const SECTIONS: readonly Section[] = ['story', 'health', 'overview', 'apps', 'alerts', 'dns', 'site', 'quality', 'trackers', 'compare', 'expert', 'files', 'voip', 'stats', 'timeline', 'latency', 'tcp', 'tls', 'dnsreport', 'iograph'];
 export const STATS_KINDS: readonly StatsKind[] = ['hierarchy', 'conversations', 'endpoints', 'lengths', 'dns', 'http'];
 
 export interface AnalysisDeps {
   selectedConnection(): string | null;
+  packetRows(): readonly import('../types').PacketRow[];
   gotoPacket(n: number): void;
   gotoConnection(key: string): void;
   applyFilter(text: string): void;
@@ -47,6 +49,8 @@ export class AnalysisView {
   private expertSeverity = '';
   private summaries: { a: A.CaptureSummary | null; b: A.CaptureSummary | null } = { a: null, b: null };
   private expanded = new Set<string>();
+  private ioFilters: string[] = ['', 'tcp.retransmission'];
+  private ioUnit: 'packets' | 'bytes' = 'packets';
 
   constructor(host: HTMLElement, private readonly deps: AnalysisDeps) {
     host.classList.add('analysis-view');
@@ -102,6 +106,7 @@ export class AnalysisView {
 
   private async build(): Promise<string> {
     switch (this.section) {
+      case 'iograph': return ioGraphHtml(buildIoGraph(this.deps.packetRows(), this.ioFilters), this.ioFilters, this.ioUnit);
       case 'story': return storyHtml(await api.story());
       case 'timeline': return timelineHtml(await api.timeline());
       case 'latency': return latencyHtml(await api.latency());
@@ -452,7 +457,8 @@ export class AnalysisView {
     const el = (e.target as HTMLElement).closest<HTMLElement>('button, summary');
     if (!el) return;
     const d = el.dataset;
-    if (d.packet) this.deps.gotoPacket(Number(d.packet));
+    if (d.ioAdd !== undefined) { if (this.ioFilters.length < 4) this.ioFilters.push(''); void this.render(); }
+    else if (d.packet) this.deps.gotoPacket(Number(d.packet));
     else if (d.connection) this.deps.gotoConnection(d.connection);
     else if (d.filter) this.deps.applyFilter(d.filter);
     else if (d.toggle) { if (!this.expanded.delete(d.toggle)) this.expanded.add(d.toggle); void this.render(); }
@@ -474,6 +480,8 @@ export class AnalysisView {
     else if (el.dataset.th) { this.thresholds = { ...this.thresholds, [el.dataset.th]: Number(el.value) }; void this.render(); }
     else if (el.dataset.dnsApp !== undefined) { this.dnsApp = el.value; void this.render(); }
     else if (el.dataset.site !== undefined) { this.site = el.value; void this.render(); }
+    else if (el.dataset.ioFilter !== undefined) { this.ioFilters[Number(el.dataset.ioFilter)] = el.value; void this.render(); }
+    else if (el.dataset.ioUnit !== undefined) { this.ioUnit = el.value as 'packets' | 'bytes'; void this.render(); }
     else if (el.dataset.qscope) { this.qualityScope = el.dataset.qscope as 'all' | 'connection'; void this.render(); }
   }
 

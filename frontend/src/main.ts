@@ -255,6 +255,7 @@ const toolsView = new ToolsView($('[data-tools]'));
 const learnView = new LearnView($('[data-learn]'), (mode) => setAppMode(mode));
 const analyses = new AnalysisView($('[data-analyses]'), {
   selectedConnection: () => state.selectedConnection,
+  packetRows: () => list.allRows(),
   gotoPacket: (n) => { showTab('packets'); void selectPacket(n, 'list'); },
   gotoConnection: (key) => { void selectConnection(key, true); },
   applyFilter: (text) => { showTab('packets'); useFilter(text); },

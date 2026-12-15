@@ -1069,7 +1069,8 @@
       "latency": "Latency",
       "tcp": "TCP diagnosis",
       "tls": "TLS report",
-      "dnsreport": "DNS report"
+      "dnsreport": "DNS report",
+      "iograph": "IO graph"
     },
     "refresh": "Refresh",
     "noData": "No data yet. Start a capture or open a file.",
@@ -1432,6 +1433,16 @@
       "avg": "Average",
       "type": "Type",
       "time": "Time"
+    },
+    "io": {
+      "intro": "Packets or bytes over time. Each line counts only the packets that match its display filter; an empty filter counts everything.",
+      "placeholder": "display filter, for example dns or tcp.port == 443",
+      "filterN": "Filter {n}",
+      "add": "Add line",
+      "unit": "Unit",
+      "packets": "Packets",
+      "bytes": "Bytes",
+      "scale": "Highest value {max} per slice of {bucket} s."
     }
   },
   "findings": {

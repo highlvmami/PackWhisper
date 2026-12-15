@@ -1069,7 +1069,8 @@
       "latency": "Gecikme",
       "tcp": "TCP tanısı",
       "tls": "TLS raporu",
-      "dnsreport": "DNS raporu"
+      "dnsreport": "DNS raporu",
+      "iograph": "IO grafiği"
     },
     "refresh": "Yenile",
     "noData": "Henüz veri yok. Bir yakalama başlat ya da dosya aç.",
@@ -1432,6 +1433,16 @@
       "avg": "Ortalama",
       "type": "Tür",
       "time": "Süre"
+    },
+    "io": {
+      "intro": "Zamana göre paket veya bayt sayısı. Her çizgi yalnızca kendi görüntüleme süzgecine uyan paketleri sayar; boş süzgeç her şeyi sayar.",
+      "placeholder": "görüntüleme süzgeci, örneğin dns veya tcp.port == 443",
+      "filterN": "Süzgeç {n}",
+      "add": "Çizgi ekle",
+      "unit": "Birim",
+      "packets": "Paket",
+      "bytes": "Bayt",
+      "scale": "En yüksek değer {max}, dilim başına {bucket} sn."
     }
   },
   "findings": {

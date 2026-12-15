@@ -3,6 +3,7 @@
 import { escapeHtml, formatBytes, formatNumber } from '../format';
 import { t } from '../i18n';
 import type * as A from '../analysisTypes';
+import { IO_MAX_SERIES, type IoGraph } from '../ioGraph';
 
 const e = escapeHtml;
 const empty = (): string => `<div class="empty">${e(t('an.noData'))}</div>`;
@@ -88,4 +89,26 @@ export function dnsReportHtml(r: A.DnsReportResult): string {
     ${problems ? `<h4>${e(t('an.dnsr.problems'))}</h4><table class="an-table"><thead><tr><th>${e(t('an.dnsr.name'))}</th><th class="num">${e(t('an.dnsr.queries'))}</th><th class="num">${e(t('an.dnsr.failures'))}</th><th class="num">${e(t('an.dnsr.unanswered'))}</th><th class="num">${e(t('an.dnsr.avg'))}</th></tr></thead><tbody>${problems}</tbody></table>` : ''}
     ${slow ? `<h4>${e(t('an.dnsr.slowest'))}</h4><table class="an-table"><thead><tr><th>${e(t('an.dnsr.name'))}</th><th>${e(t('an.dnsr.type'))}</th><th class="num">${e(t('an.dnsr.time'))}</th><th></th></tr></thead><tbody>${slow}</tbody></table>` : ''}
     ${enc ? `<h4>${e(t('an.dnsr.encrypted'))}</h4><ul>${enc}</ul>` : ''}`;
+}
+
+const IO_COLORS = ['var(--c-ack)', 'var(--c-retrans)', 'var(--c-dns)', 'var(--c-tls)'];
+
+export function ioGraphHtml(g: IoGraph, filters: readonly string[], unit: 'packets' | 'bytes'): string {
+  const inputs = filters.map((f, i) => `<label class="io-filter"><span style="color:${IO_COLORS[i]}">&#9632;</span>
+    <input type="text" data-io-filter="${i}" value="${e(f)}" placeholder="${e(t('an.io.placeholder'))}" aria-label="${e(t('an.io.filterN', { n: i + 1 }))}"></label>`).join('');
+  const controls = `<div class="io-controls">${inputs}
+    ${filters.length < IO_MAX_SERIES ? `<button type="button" class="ghost" data-io-add>${e(t('an.io.add'))}</button>` : ''}
+    <select data-io-unit aria-label="${e(t('an.io.unit'))}"><option value="packets"${unit === 'packets' ? ' selected' : ''}>${e(t('an.io.packets'))}</option><option value="bytes"${unit === 'bytes' ? ' selected' : ''}>${e(t('an.io.bytes'))}</option></select></div>`;
+  const errors = g.series.filter((s) => s.error).map((s) => `<p class="warn-note">${e(s.filter)}: ${e(s.error ?? '')}</p>`).join('');
+  const data = g.series.map((s) => (unit === 'packets' ? s.packets : s.bytes));
+  const n = Math.max(0, ...data.map((d) => d.length));
+  if (n === 0) return `${intro('an.io.intro')}${controls}${empty()}`;
+  const top = Math.max(1, ...data.flat());
+  const W = 600, H = 160, step = W / n;
+  const lines = data.map((d, si) => d.length === 0 ? '' :
+    `<polyline fill="none" stroke="${IO_COLORS[si]}" stroke-width="2" points="${d.map((v, i) => `${(i * step + step / 2).toFixed(1)},${(H - (v / top) * (H - 6) - 2).toFixed(1)}`).join(' ')}"/>`).join('');
+  const label = unit === 'bytes' ? formatBytes(top) : formatNumber(top);
+  return `${intro('an.io.intro')}${controls}${errors}
+    <svg class="an-io" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${e(t('an.sections.iograph'))}" style="width:100%;height:200px">${lines}</svg>
+    <p class="an-meta">${e(t('an.io.scale', { max: label, bucket: (g.bucketMs / 1000).toFixed(g.bucketMs < 100 ? 3 : 1) }))}</p>`;
 }
