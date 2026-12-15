@@ -29,7 +29,7 @@ public sealed record RecentFile(string Name, string? Path, DateTimeOffset Opened
 /// </summary>
 public sealed record AppSettings
 {
-    /// <summary>UI language (E5). "tr" (default) or "en".</summary>
+    /// <summary>UI language (E5). "tr" (default), "en", "de" or "es".</summary>
     public string Language { get; init; } = "tr";
 
     public ThemeMode Theme { get; init; } = ThemeMode.Dark;
@@ -110,7 +110,7 @@ public sealed record AppSettings
         return this with { RecentFiles = list.Take(MaxRecentFiles).ToArray() };
     }
 
-    public static IReadOnlyList<string> SupportedLanguages { get; } = ["tr", "en"];
+    public static IReadOnlyList<string> SupportedLanguages { get; } = ["tr", "en", "de", "es"];
 
     /// <summary>Repairs values that a hand-edited/imported profile could break.</summary>
     public AppSettings Normalize() => this with

@@ -2,7 +2,7 @@
 // Findings use the tone of an information panel, never an alarm (F3): every one has a harmless explanation.
 import { api } from '../api';
 import { escapeHtml, formatBytes, formatDuration, formatNumber } from '../format';
-import { language as getLanguage, t } from '../i18n';
+import { language as getLanguage, locale, t } from '../i18n';
 import { changeLabel, parseSummary, phaseSpan, qualityClass, rangeStart } from '../analysisFormat';
 import type * as A from '../analysisTypes';
 import { countryName } from './mapView';
@@ -168,11 +168,11 @@ export class AnalysisView {
     const fmt = (v: number | null, digits = 1, unit = '') => (v === null ? '-' : `${formatNumber(v, digits)}${unit}`);
     const chart = (title: string, values: (number | null)[], unit: string, digits: number) => `<div class="an-card health-card"><header><strong>${escapeHtml(title)}</strong>
       <span class="muted">${escapeHtml(t('an.health.average'))}: ${fmt(average(values), digits, unit)}</span></header>${sparkline(values)}</div>`;
-    const locale = getLanguage() === 'tr' ? 'tr-TR' : 'en-GB';
+    const loc = locale();
     return AnalysisView.intro('an.health.intro')
       + `<div class="an-two">${chart(t('an.health.rtt'), rtt, ' ms', 1)}${chart(t('an.health.loss'), loss, ' %', 2)}${chart(t('an.health.quality'), quality, '', 0)}</div>`
       + `<table class="an-table"><thead><tr><th>${escapeHtml(t('an.health.when'))}</th><th class="num">${escapeHtml(t('an.stats.duration'))}</th><th class="num">${escapeHtml(t('an.stats.packets'))}</th><th class="num">${escapeHtml(t('an.health.rtt'))}</th><th class="num">${escapeHtml(t('an.health.loss'))}</th><th class="num">${escapeHtml(t('an.health.quality'))}</th></tr></thead><tbody>${[...records].reverse().map((r) =>
-        `<tr><td>${escapeHtml(new Date(r.at).toLocaleString(locale))}</td><td class="num">${formatDuration(r.durationSeconds)}</td><td class="num">${formatNumber(r.packets)}</td><td class="num">${fmt(r.avgRttMs, 1, ' ms')}</td><td class="num">${fmt(r.retransmissionPercent, 2, ' %')}</td><td class="num">${fmt(r.quality, 0)}</td></tr>`).join('')}</tbody></table>`
+        `<tr><td>${escapeHtml(new Date(r.at).toLocaleString(loc))}</td><td class="num">${formatDuration(r.durationSeconds)}</td><td class="num">${formatNumber(r.packets)}</td><td class="num">${fmt(r.avgRttMs, 1, ' ms')}</td><td class="num">${fmt(r.retransmissionPercent, 2, ' %')}</td><td class="num">${fmt(r.quality, 0)}</td></tr>`).join('')}</tbody></table>`
       + `<p><button type="button" class="ghost" data-health-clear>${escapeHtml(t('an.health.clear'))}</button> <span class="muted">${escapeHtml(t('an.health.privacy'))}</span></p>`;
   }
 
@@ -198,7 +198,7 @@ export class AnalysisView {
   }
 
   private static time(ms: number): string {
-    return new Date(ms).toLocaleTimeString(getLanguage() === 'tr' ? 'tr-TR' : 'en-GB');
+    return new Date(ms).toLocaleTimeString(locale());
   }
 
   private static packetLink(n: number): string {
@@ -509,7 +509,7 @@ export class AnalysisView {
 
   private async saveSummary(slot: 'a' | 'b'): Promise<void> {
     try {
-      const label = t('an.compare.defaultLabel', { time: new Date().toLocaleString(getLanguage() === 'tr' ? 'tr-TR' : 'en-GB') });
+      const label = t('an.compare.defaultLabel', { time: new Date().toLocaleString(locale()) });
       this.summaries[slot] = await api.summary(label);
       void this.render();
     } catch { this.deps.message(t('errors.generic'), 'error'); }

@@ -2,7 +2,7 @@
 // dialog; "Save as PDF" there produces the file, so no PDF library is bundled.
 import { api } from './api';
 import { escapeHtml, formatBytes, formatDuration, formatNumber } from './format';
-import { language, t } from './i18n';
+import { language, locale, t } from './i18n';
 import type * as A from './analysisTypes';
 import { changeLabel } from './analysisFormat';
 
@@ -72,7 +72,7 @@ export function buildReportHtml(d: ReportData): string {
   const s = d.summary;
   const facts: [string, string][] = [
     [t('report.facts.source'), d.label],
-    [t('report.facts.created'), d.generated.toLocaleString(language() === 'en' ? 'en-GB' : 'tr-TR')],
+    [t('report.facts.created'), d.generated.toLocaleString(locale())],
     [t('report.facts.duration'), formatDuration(s.durationSeconds)],
     [t('report.facts.packets'), formatNumber(s.packets)],
     [t('report.facts.connections'), formatNumber(s.connections)],

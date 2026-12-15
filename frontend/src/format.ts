@@ -1,5 +1,5 @@
 // Pure formatting helpers (unit-tested in test/format.test.ts).
-import { language } from './i18n';
+import { language, locale } from './i18n';
 
 export function formatBytes(bytes: number): string {
   const units = ['B', 'KB', 'MB', 'GB'];
@@ -13,7 +13,7 @@ export function formatBytes(bytes: number): string {
 }
 
 export function formatNumber(value: number, digits = 0): string {
-  return value.toLocaleString(language() === 'tr' ? 'tr-TR' : 'en-US', {
+  return value.toLocaleString(locale(), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
@@ -68,9 +68,10 @@ export function formatDuration(seconds: number): string {
   const total = Math.max(0, Math.round(seconds));
   const m = Math.floor(total / 60);
   const s = total % 60;
-  const en = language() === 'en';
-  if (m === 0) return en ? `${s} s` : `${s} sn`;
-  return en ? `${m} min ${s} s` : `${m} dk ${s} sn`;
+  const lang = language();
+  const unit = lang === 'tr' ? { m: 'dk', s: 'sn' } : { m: 'min', s: 's' };
+  if (m === 0) return `${s} ${unit.s}`;
+  return `${m} ${unit.m} ${s} ${unit.s}`;
 }
 
 /** Translated analysis notes, e.g. ["tcp.dupAck#2"] → "[Yinelenen ACK #2] ". */

@@ -142,7 +142,8 @@
       "standard": "Standard",
       "colorBlind": "Colour-blind friendly"
     },
-    "paletteHelp": "The colour-blind friendly palette uses blue, orange, green and pink tones for packet rows and charts. Rows also carry text badges, so colour is never the only cue."
+    "paletteHelp": "The colour-blind friendly palette uses blue, orange, green and pink tones for packet rows and charts. Rows also carry text badges, so colour is never the only cue.",
+    "machineTranslated": "machine translated"
   },
   "errors": {
     "generic": "Something unexpected happened.",

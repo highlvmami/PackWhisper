@@ -1,6 +1,6 @@
 // Settings dialog (O4 skeleton): language, theme, open-in-browser, update check, reset; plugin list (O1).
 import { api } from '../api';
-import { language, t } from '../i18n';
+import { locale, t } from '../i18n';
 import { escapeHtml } from '../format';
 import type { AppSettings, UpdateStatus } from '../types';
 
@@ -45,6 +45,8 @@ export async function openSettingsDialog(
         <select name="language">
           <option value="tr">Türkçe</option>
           <option value="en">English</option>
+          <option value="de">Deutsch (${escapeHtml(t('settings.machineTranslated'))})</option>
+          <option value="es">Español (${escapeHtml(t('settings.machineTranslated'))})</option>
         </select>
       </label>
       <label>${escapeHtml(t('settings.theme'))}
@@ -119,7 +121,7 @@ export async function openSettingsDialog(
   const box = form.querySelector<HTMLDivElement>('[data-update-box]')!;
   const renderBox = (u: UpdateStatus | null) => {
     if (!u) { box.textContent = ''; return; }
-    const last = u.lastCheck ? new Date(u.lastCheck).toLocaleString(language() === 'en' ? 'en-US' : 'tr-TR') : t('update.never');
+    const last = u.lastCheck ? new Date(u.lastCheck).toLocaleString(locale()) : t('update.never');
     const line =
       u.phase === 'checking' ? t('update.checking')
       : u.phase === 'upToDate' ? t('update.upToDate')

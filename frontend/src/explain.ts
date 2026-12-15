@@ -1,7 +1,7 @@
 // E1 — "Bu ne demek?" content lookup. The texts live in content/explain/<lang>.json.
 import tr from '@explain/tr.json';
 import en from '@explain/en.json';
-import { language } from './i18n';
+import { contentLanguage } from './i18n';
 
 export interface Explanation {
   title: string;
@@ -16,7 +16,7 @@ type ExplainFile = Record<Section, Record<string, Explanation>>;
 const files: Record<'tr' | 'en', ExplainFile> = { tr: tr as unknown as ExplainFile, en: en as unknown as ExplainFile };
 
 export function explain(section: Section, key: string): Explanation | null {
-  const lang = language();
+  const lang = contentLanguage();
   return files[lang][section]?.[key] ?? files.tr[section]?.[key] ?? null;
 }
 

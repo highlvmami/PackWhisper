@@ -1,14 +1,14 @@
 // E4 — glossary: terms in explanations get a short hint on hover and open the glossary when clicked.
 import { api } from './api';
 import { escapeHtml } from './format';
-import { language } from './i18n';
+import { contentLanguage } from './i18n';
 import type { GlossaryTerm, LocalText } from './learnTypes';
 
 let terms: GlossaryTerm[] = [];
 let matcher: RegExp | null = null;
 let byAlias = new Map<string, GlossaryTerm>();
 
-export const pick = (x: LocalText | undefined): string => (x ? ((language() === 'en' ? x.en : x.tr) || x.tr || x.en) : '');
+export const pick = (x: LocalText | undefined): string => (x ? ((contentLanguage() === 'en' ? x.en : x.tr) || x.tr || x.en) : '');
 
 export function setGlossary(list: GlossaryTerm[]): void {
   terms = list;

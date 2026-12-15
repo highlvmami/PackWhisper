@@ -20,7 +20,7 @@ For analysis there are Wireshark-style filters, follow stream, expert informatio
 
 The lab simulates TCP, packet loss, routing, NAT, switching, DNS caching and HTTP versions step by step. The tools include ping, DNS lookup, traceroute, a subnet calculator and local network discovery (only with your consent). The learning section has lessons, quizzes and a glossary, with no points or badges.
 
-To share a capture you can anonymise it and export it, or create a report. The `pwhisper` command line tool does the same jobs without a window. The interface is available in Turkish and English, and plugins and profiles are supported.
+To share a capture you can anonymise it and export it, or create a report. The `pwhisper` command line tool does the same jobs without a window. The interface is available in Turkish and English, with first machine-translated German and Spanish versions, and plugins and profiles are supported.
 
 ## Install
 
@@ -62,7 +62,7 @@ See [PRIVACY.en.md](PRIVACY.en.md) and [SECURITY.en.md](SECURITY.en.md).
 
 ## Contributing
 
-I would be glad to build PackWhisper together with others. Reporting a bug, adding a protocol dissector, fixing a translation or making an explanation simpler all help, and a small fix is as welcome as a new feature. If you have an idea, open an issue first and we can talk it through. Start with [CONTRIBUTING.en.md](CONTRIBUTING.en.md); security problems go through [SECURITY.en.md](SECURITY.en.md). Architecture notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the plugin guide in [docs/PLUGINS.md](docs/PLUGINS.md) and the release process in [docs/RELEASE.md](docs/RELEASE.md).
+I would be glad to build PackWhisper together with others. Reporting a bug, adding a protocol dissector, fixing a translation ([docs/TRANSLATING.en.md](docs/TRANSLATING.en.md)) or making an explanation simpler all help, and a small fix is as welcome as a new feature. If you have an idea, open an issue first and we can talk it through. Start with [CONTRIBUTING.en.md](CONTRIBUTING.en.md); security problems go through [SECURITY.en.md](SECURITY.en.md). Architecture notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the plugin guide in [docs/PLUGINS.md](docs/PLUGINS.md) and the release process in [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Code signing policy
 

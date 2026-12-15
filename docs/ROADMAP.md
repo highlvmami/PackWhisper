@@ -18,6 +18,7 @@
 | 14 | CLI, eklentiler ve cila | O2, O1, O4, I1, I2, P4, P18–P22 | Tamam |
 | 15 | Ek özellikler | Dosya çıkarma, TLS çözme, RTP, yeni protokoller, kayıt düzenleme, yolculuk animasyonu | Tamam |
 | 16 | Protokoller, analizler, kullanım | 40 yeni protokol, "ne oldu" özeti, zaman çizelgesi, gecikme, TCP/TLS/DNS raporları, IO grafiği, yakalama sihirbazı, kayıtlı süzgeçler, dosya sekmeleri, yeni laboratuvarlar, sessiz kurulum | Tamam (HTTP/3, FTP çıkarma, MLD, Wi-Fi izleme kipi yok) |
+| 17 | Araçlar ve ulaşılabilirlik | Hız ve bufferbloat testi, Wi-Fi analizi, ağ envanteri, izleyici geçmişi ve düz metin uyarıları, örnek eklentiler, komut satırı tamamlama ve PowerShell modülü, renk körlüğü paleti, karşılaştırma raporu, Almanca ve İspanyolca (otomatik çeviri) | Tamam (Wi-Fi ve hız testi gerçek ağda denenmedi) |
 
 <details>
 <summary><b>P grubu: profesyonel cila</b></summary>

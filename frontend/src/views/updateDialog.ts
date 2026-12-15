@@ -1,7 +1,7 @@
 // Update dialog (O3, section 14): changelog + "Update now / Later / Skip this version",
 // download progress (size, speed, remaining time) and the "What's new" window after an update.
 import { api } from '../api';
-import { language, t } from '../i18n';
+import { contentLanguage, t } from '../i18n';
 import { escapeHtml, formatBytes, formatDuration } from '../format';
 import type { UpdateStatus } from '../types';
 
@@ -22,7 +22,7 @@ export function renderUpdateDialog(dialog: HTMLDialogElement, status: UpdateStat
     return;
   }
 
-  const changelog = status.changelog ? (language() === 'en' ? status.changelog.en : status.changelog.tr) : '';
+  const changelog = status.changelog ? (contentLanguage() === 'en' ? status.changelog.en : status.changelog.tr) : '';
   const progress = status.progress;
   dialog.dataset.kind = 'update';
   dialog.innerHTML = `
@@ -72,7 +72,7 @@ function renderProgress(status: UpdateStatus): string {
 
 function renderWhatsNew(dialog: HTMLDialogElement, status: UpdateStatus): void {
   const done = status.justUpdated!;
-  const changelog = done.changelog ? (language() === 'en' ? done.changelog.en : done.changelog.tr) : '';
+  const changelog = done.changelog ? (contentLanguage() === 'en' ? done.changelog.en : done.changelog.tr) : '';
   dialog.dataset.kind = 'whats-new';
   dialog.innerHTML = `
     <div class="update">

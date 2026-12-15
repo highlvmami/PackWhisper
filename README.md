@@ -27,7 +27,7 @@ Canlı yakalama için Npcap, ya da hazır `.pcap` ve `.pcapng` dosyaları kullan
 
 Laboratuvarda TCP, paket kaybı, yönlendirme, NAT, anahtarlama, DNS önbelleği ve HTTP sürümleri benzetimlerle adım adım izlenir. Araçlar bölümünde ping, DNS sorgusu, yol izleme, alt ağ hesaplayıcı ve (yalnızca onayınla) yerel ağ keşfi bulunur. Öğrenme bölümünde dersler, sınavlar ve sözlük yer alır; puan ya da rozet yoktur.
 
-Paylaşmak için yakalamayı anonimleştirip dışa aktarabilir, rapor üretebilirsin. `pwhisper` komut satırı aracı aynı işleri pencere açmadan yapar. Arayüz Türkçe ve İngilizcedir; eklentiler ve profiller desteklenir.
+Paylaşmak için yakalamayı anonimleştirip dışa aktarabilir, rapor üretebilirsin. `pwhisper` komut satırı aracı aynı işleri pencere açmadan yapar. Arayüz Türkçe ve İngilizcedir; Almanca ve İspanyolca ilk sürümde otomatik çeviridir; eklentiler ve profiller desteklenir.
 
 ## Ekran görüntüleri
 
@@ -67,7 +67,7 @@ Mimari, eklenti geliştirme, sürüm çıkarma ve performans notları [docs](doc
 
 ## Katkıda bulunmak
 
-PackWhisper'ı birlikte geliştirmeyi çok isterim. Hata bildirmek, bir protokol çözümleyicisi eklemek, çeviriyi düzeltmek ya da anlatımı sadeleştirmek için yardım etmen yeterli. Küçük bir düzeltme de, yeni bir özellik de değerli. Bir fikrin varsa önce bir issue açıp konuşabiliriz. Nasıl başlayacağın [CONTRIBUTING.md](CONTRIBUTING.md) dosyasında, güvenlik açıkları için [SECURITY.md](SECURITY.md) kullanılır.
+PackWhisper'ı birlikte geliştirmeyi çok isterim. Hata bildirmek, bir protokol çözümleyicisi eklemek, çeviriyi düzeltmek ([docs/TRANSLATING.md](docs/TRANSLATING.md)) ya da anlatımı sadeleştirmek için yardım etmen yeterli. Küçük bir düzeltme de, yeni bir özellik de değerli. Bir fikrin varsa önce bir issue açıp konuşabiliriz. Nasıl başlayacağın [CONTRIBUTING.md](CONTRIBUTING.md) dosyasında, güvenlik açıkları için [SECURITY.md](SECURITY.md) kullanılır.
 
 ## Gizlilik ve güvenlik
 
