@@ -2040,7 +2040,9 @@
       "dns": "DNS çözümleyici",
       "lan": "Yerel ağ",
       "subnet": "Alt ağ",
-      "ip": "IP bilgisi"
+      "ip": "IP bilgisi",
+      "speed": "Hız",
+      "wifi": "Wi-Fi"
     },
     "ping": {
       "about": "Hedefe birkaç ICMP yankı isteği gönderir ve gidiş-dönüş süresini (RTT) ölçer. Sayı en çok 50, aralık en az 200 ms'dir.",
@@ -2183,6 +2185,44 @@
         "broadcast": "Yayın",
         "benchmarking": "Ölçüm için ayrılmış",
         "uniqueLocal": "Benzersiz yerel (IPv6)"
+      }
+    },
+    "speed": {
+      "about": "İndirme ve yükleme hızını ve hat doluyken gecikmenin ne kadar arttığını ölçer. Yaklaşık 15 saniye gerçek veri aktarılır.",
+      "warning": "Bu test, speed.cloudflare.com adresinden test verisi indirir ve oraya test verisi yükler. Yalnızca bu test verisi gider; sizinle veya dosyalarınızla ilgili hiçbir şey gönderilmez.",
+      "consent": "Testi çalıştırmayı kabul ediyorum",
+      "start": "Testi başlat",
+      "needConsent": "Önce kutuyu işaretleyin.",
+      "failed": "Test tamamlanamadı: {error}",
+      "grade": "Yük altındaki gecikme: not {grade}",
+      "down": "İndirme",
+      "up": "Yükleme",
+      "idle": "Boştayken gecikme",
+      "loadedDown": "İndirirken gecikme",
+      "loadedUp": "Yüklerken gecikme",
+      "bloat": "Yük altında ek gecikme (bufferbloat)",
+      "advice": {
+        "good": "Hat doluyken gecikme neredeyse artmıyor. İndirme sırasında görüşmeler ve oyunlar akıcı kalmalı.",
+        "ok": "Yük altında gecikme biraz artıyor. Biri indirme yaparken görüşmelerde fark edebilirsin.",
+        "bad": "Hat doluyken gecikme çok artıyor (bufferbloat). Yönlendiricide akıllı kuyruk yönetimini (SQM, fq_codel veya CAKE) açmak genelde çözer."
+      }
+    },
+    "wifi": {
+      "about": "Bilgisayarının görebildiği Wi-Fi ağlarını listeler, her kanalın ne kadar kalabalık olduğunu gösterir ve daha sakin bir 2,4 GHz kanalı önerir. İşletim sisteminin kendi taramasını kullanır; paket yakalanmaz.",
+      "scan": "Ağları tara",
+      "chart": "Kanal başına ağ sayısı",
+      "overlap": "Komşu kanallarda {n} tane daha",
+      "onChannel": "Bu kanalda {n} ağ",
+      "suggest": "Yönlendiricin için iyi bir 2,4 GHz kanalı: {channel} (1, 6 ve 11 numaralı kanallar çakışmaz).",
+      "signal": "Sinyal",
+      "channel": "Kanal",
+      "band": "Bant",
+      "radio": "Radyo",
+      "security": "Güvenlik",
+      "note": "Sinyal gücü Windows'un verdiği yüzdedir, dBm değil. Sonuç bir anlık görüntüdür; yer değiştirince yeniden tara.",
+      "errors": {
+        "windowsOnly": "Wi-Fi taraması Windows gerektirir.",
+        "none": "Wi-Fi ağı bulunamadı. Bir Wi-Fi bağdaştırıcısı var mı ve açık mı?"
       }
     }
   },

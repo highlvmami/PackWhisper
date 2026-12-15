@@ -12,6 +12,8 @@ public sealed class ToolsService(ServerOptions options, GeoService geo)
     public IPinger Pinger { get; set; } = new SystemPinger();
     public IDnsTransport DnsTransport { get; set; } = new UdpTcpDnsTransport();
     public IArpProber Arp { get; set; } = new SystemArpProber();
+    public Func<CancellationToken, Task<WifiReport>> WifiScan { get; set; } = PackWhisper.Tools.Net.WifiScan.ScanAsync;
+    public Func<ISpeedTransport> SpeedTransport { get; set; } = () => new CloudflareSpeedTransport();
     public Func<string, CancellationToken, Task<IPAddress[]>> Resolve { get; set; } = async (host, ct) => await Dns.GetHostAddressesAsync(host, ct);
     public Func<IPAddress, CancellationToken, Task<string?>> Reverse { get; set; } = async (ip, ct) =>
     {
@@ -51,6 +53,17 @@ public static class ToolsEndpoints
     public static void MapToolsApi(this RouteGroupBuilder api)
     {
         var t = api.MapGroup("/tools");
+
+        // Item 2: speed and bufferbloat test. Only runs when the user presses the button; it contacts speed.cloudflare.com.
+        t.MapPost("/speed", async (ToolsService tools, HttpContext http) =>
+        {
+            var transport = tools.SpeedTransport();
+            try { return Results.Ok(await new SpeedTest(transport).RunAsync(http.RequestAborted)); }
+            finally { (transport as IDisposable)?.Dispose(); }
+        });
+
+        // Item 3: nearby Wi-Fi networks from the system's own scan.
+        t.MapGet("/wifi", async (ToolsService tools, HttpContext http) => Results.Ok(await tools.WifiScan(http.RequestAborted)));
 
         // J5: subnet calculator with optional split and VLSM.
         t.MapPost("/subnet", (SubnetRequest r) =>

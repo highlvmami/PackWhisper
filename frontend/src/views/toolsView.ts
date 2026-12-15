@@ -4,10 +4,10 @@ import { routeMapSvg } from './routeMap';
 import { api, ApiError } from '../api';
 import { escapeHtml } from '../format';
 import { t } from '../i18n';
-import type { DnsStep, DnsTrace, LanScan, LanSubnet, PingRun, SubnetInfo, SubnetResponse, ToolsStatus, TraceResponse } from '../toolsTypes';
+import type { SpeedResult, WifiReport, DnsStep, DnsTrace, LanScan, LanSubnet, PingRun, SubnetInfo, SubnetResponse, ToolsStatus, TraceResponse } from '../toolsTypes';
 import { theme } from './chartKit';
 
-export const TOOL_TABS = ['ping', 'trace', 'dns', 'lan', 'subnet', 'ip'] as const;
+export const TOOL_TABS = ['ping', 'trace', 'dns', 'lan', 'subnet', 'ip', 'speed', 'wifi'] as const;
 export type ToolTab = (typeof TOOL_TABS)[number];
 
 /** Turns an i18n key from the server into text, or falls back to the key. */
@@ -37,6 +37,7 @@ export class ToolsView {
   private result = '';
   private lanSubnets: LanSubnet[] = [];
   private lanConsent = false;
+  private speedConsent = false;
   /** Field values survive re-rendering (switching tabs, running a tool). */
   private readonly values: Record<string, string> = {};
   private started = false;
@@ -97,6 +98,11 @@ export class ToolsView {
         return this.field('input', t('tools.subnet.input'), '192.168.1.0/24', 'text', 'placeholder="10.0.0.0/8"') +
           this.field('prefix', t('tools.subnet.divide'), '', 'number', 'min="1" max="128"') +
           `<label class="lab-field lab-wide"><span>${escapeHtml(t('tools.subnet.vlsm'))}</span><textarea data-f="vlsm" rows="4" placeholder="${escapeHtml(t('tools.subnet.vlsmHint'))}">${escapeHtml(this.values['subnet.vlsm'] ?? '')}</textarea></label>` + run('tools.subnet.calculate');
+      case 'speed':
+        return `<p class="lab-note warn">${escapeHtml(t('tools.speed.warning'))}</p>
+          <label class="lab-field lab-check-field"><span>${escapeHtml(t('tools.speed.consent'))}</span><input type="checkbox" data-speed-consent ${this.speedConsent ? 'checked' : ''} /></label>` + run('tools.speed.start');
+      case 'wifi':
+        return run('tools.wifi.scan');
       default:
         return this.field('input', t('tools.ip.input'), '8.8.8.8') + run('tools.ip.describe');
     }
@@ -108,6 +114,7 @@ export class ToolsView {
 
   private bind(): void {
     this.host.querySelector<HTMLInputElement>('[data-consent]')?.addEventListener('change', (e) => { this.lanConsent = (e.target as HTMLInputElement).checked; });
+    this.host.querySelector<HTMLInputElement>('[data-speed-consent]')?.addEventListener('change', (e) => { this.speedConsent = (e.target as HTMLInputElement).checked; });
     this.host.querySelector<HTMLButtonElement>('[data-run]')?.addEventListener('click', () => void this.run());
     this.host.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[data-f]').forEach((i) => {
       i.addEventListener('input', () => { this.values[`${this.tab}.${i.dataset.f}`] = i.value; });
@@ -138,6 +145,10 @@ export class ToolsView {
           newPrefix: inputs.prefix ? Number(inputs.prefix) : undefined,
           requests: inputs.vlsm ? parseVlsm(inputs.vlsm) : undefined,
         })); break;
+        case 'speed':
+          if (!this.speedConsent) { this.result = `<p class="tool-error">${escapeHtml(t('tools.speed.needConsent'))}</p>`; break; }
+          this.result = this.speedHtml(await api.speedTest()); break;
+        case 'wifi': this.result = this.wifiHtml(await api.wifiScan()); break;
         default: this.result = this.ipHtml(await api.ipInfo(inputs.input));
       }
     } catch (e) {
@@ -148,6 +159,39 @@ export class ToolsView {
   }
 
   // ----- results -----
+
+  private wifiHtml(r: WifiReport): string {
+    if (r.error) return `<p class="tool-error">${escapeHtml(t(r.error))}</p>`;
+    const th = theme();
+    const bars = (list: WifiReport['channels24']): string => {
+      const max = Math.max(1, ...list.map((c) => c.networks + c.overlapping));
+      return `<svg class="tool-chart" viewBox="0 0 ${list.length * 28 + 10} 110" width="100%" height="110" role="img" aria-label="${escapeHtml(t('tools.wifi.chart'))}">${list.map((c, i) => {
+        const h = (c.networks / max) * 70, o = (c.overlapping / max) * 70;
+        return `<rect x="${8 + i * 28}" y="${85 - h - o}" width="20" height="${o}" fill="${th.muted}"><title>${escapeHtml(t('tools.wifi.overlap', { n: c.overlapping }))}</title></rect>
+          <rect x="${8 + i * 28}" y="${85 - h}" width="20" height="${h}" fill="${th.accent}"><title>${escapeHtml(t('tools.wifi.onChannel', { n: c.networks }))}</title></rect>
+          <text x="${18 + i * 28}" y="100" text-anchor="middle" font-size="10" fill="${th.muted}">${c.channel}</text>`;
+      }).join('')}</svg>`;
+    };
+    const rows = r.networks.map((a) => `<tr class="${a.ssid === r.connectedSsid ? 'lab-current' : ''}"><td>${escapeHtml(a.ssid)}</td><td class="num">${a.signalPercent}%</td><td class="num">${a.channel}</td><td>${a.band} GHz</td><td>${escapeHtml(a.radio ?? '-')}</td><td>${escapeHtml(a.security ?? '-')}</td></tr>`).join('');
+    return `${r.suggestedChannel24 ? `<p>${escapeHtml(t('tools.wifi.suggest', { channel: r.suggestedChannel24 }))}</p>` : ''}
+      <h3>2.4 GHz</h3>${bars(r.channels24)}${r.channels5.some((c) => c.networks > 0) ? `<h3>5 GHz</h3>${bars(r.channels5.filter((c) => c.networks > 0))}` : ''}
+      <table class="lab-table"><thead><tr><th>SSID</th><th>${escapeHtml(t('tools.wifi.signal'))}</th><th>${escapeHtml(t('tools.wifi.channel'))}</th><th>${escapeHtml(t('tools.wifi.band'))}</th><th>${escapeHtml(t('tools.wifi.radio'))}</th><th>${escapeHtml(t('tools.wifi.security'))}</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">${escapeHtml(t('tools.wifi.note'))}</p>`;
+  }
+
+  private speedHtml(r: SpeedResult): string {
+    if (r.error) return `<p class="tool-error">${escapeHtml(t('tools.speed.failed', { error: r.error }))}</p>`;
+    const lat = (l: SpeedResult['idle'] | null): string => (l ? `${fmt(l.medianMs)} ms (±${fmt(l.jitterMs)})` : '-');
+    return `<h3>${escapeHtml(t('tools.speed.grade', { grade: r.grade }))}</h3>
+      <table class="lab-table"><tbody>
+        <tr><td>${escapeHtml(t('tools.speed.down'))}</td><td>${fmt(r.downloadMbps)} Mbit/s</td></tr>
+        <tr><td>${escapeHtml(t('tools.speed.up'))}</td><td>${fmt(r.uploadMbps)} Mbit/s</td></tr>
+        <tr><td>${escapeHtml(t('tools.speed.idle'))}</td><td>${lat(r.idle)}</td></tr>
+        <tr><td>${escapeHtml(t('tools.speed.loadedDown'))}</td><td>${lat(r.loadedDown)}</td></tr>
+        <tr><td>${escapeHtml(t('tools.speed.loadedUp'))}</td><td>${lat(r.loadedUp)}</td></tr>
+        <tr><td>${escapeHtml(t('tools.speed.bloat'))}</td><td>${r.bufferbloatMs == null ? '-' : `+${fmt(r.bufferbloatMs, 0)} ms`}</td></tr></tbody></table>
+      <p class="muted">${escapeHtml(t(`tools.speed.advice.${r.grade === 'A+' || r.grade === 'A' ? 'good' : r.grade === 'B' ? 'ok' : 'bad'}`))}</p>`;
+  }
 
   private pingHtml(r: PingRun): string {
     const s = r.stats;

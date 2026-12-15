@@ -32,3 +32,10 @@ export interface DnsTrace { name: string; type: string; steps: DnsStep[]; final:
 export interface LanSubnet { interface: string; address: string; prefix: number; network: string }
 export interface LanDevice { address: string; mac: string; vendor: string | null; hostName: string | null; kind: string; isGateway: boolean; isSelf: boolean }
 export interface LanScan { subnet: string; probed: number; devices: LanDevice[]; errorKey: string | null }
+
+export interface LatencyStats { medianMs: number; jitterMs: number; maxMs: number; samples: number }
+export interface SpeedResult { downloadMbps: number; uploadMbps: number; idle: LatencyStats; loadedDown: LatencyStats | null; loadedUp: LatencyStats | null; bufferbloatMs: number | null; grade: string; error: string | null }
+
+export interface WifiAccessPoint { ssid: string; bssid: string; signalPercent: number; channel: number; band: string; radio: string | null; security: string | null }
+export interface ChannelLoad { channel: number; networks: number; overlapping: number; strongestSignal: number }
+export interface WifiReport { networks: WifiAccessPoint[]; channels24: ChannelLoad[]; channels5: ChannelLoad[]; suggestedChannel24: number | null; connectedSsid: string | null; error: string | null }

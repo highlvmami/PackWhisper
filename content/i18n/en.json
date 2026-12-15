@@ -2040,7 +2040,9 @@
       "dns": "DNS resolver",
       "lan": "Local network",
       "subnet": "Subnet",
-      "ip": "IP info"
+      "ip": "IP info",
+      "speed": "Speed",
+      "wifi": "Wi-Fi"
     },
     "ping": {
       "about": "Sends a few ICMP echo requests to the target and measures the round-trip time (RTT). At most 50 requests, at least 200 ms apart.",
@@ -2183,6 +2185,44 @@
         "broadcast": "Broadcast",
         "benchmarking": "Reserved for benchmarking",
         "uniqueLocal": "Unique local (IPv6)"
+      }
+    },
+    "speed": {
+      "about": "Measures download and upload speed and how much the delay grows while the line is busy. Real data is transferred for about 15 seconds.",
+      "warning": "This test downloads and uploads test data from speed.cloudflare.com. Only that test data is exchanged; nothing about you or your files is sent.",
+      "consent": "I agree to run the test",
+      "start": "Start test",
+      "needConsent": "Tick the box first.",
+      "failed": "The test could not finish: {error}",
+      "grade": "Delay under load: grade {grade}",
+      "down": "Download",
+      "up": "Upload",
+      "idle": "Delay when idle",
+      "loadedDown": "Delay while downloading",
+      "loadedUp": "Delay while uploading",
+      "bloat": "Extra delay under load (bufferbloat)",
+      "advice": {
+        "good": "The delay barely grows when the line is busy. Calls and games should stay smooth during downloads.",
+        "ok": "The delay grows a little under load. You may notice it in calls while someone downloads.",
+        "bad": "The delay grows a lot when the line is busy (bufferbloat). Enabling smart queue management (SQM, fq_codel or CAKE) on the router usually fixes it."
+      }
+    },
+    "wifi": {
+      "about": "Lists the Wi-Fi networks your computer can see, shows how crowded each channel is and suggests a quieter 2.4 GHz channel. It uses the operating system's own scan; no packets are captured.",
+      "scan": "Scan networks",
+      "chart": "Networks per channel",
+      "overlap": "{n} more on neighbouring channels",
+      "onChannel": "{n} on this channel",
+      "suggest": "A good 2.4 GHz channel for your router: {channel} (channels 1, 6 and 11 do not overlap).",
+      "signal": "Signal",
+      "channel": "Channel",
+      "band": "Band",
+      "radio": "Radio",
+      "security": "Security",
+      "note": "Signal strength is the percentage Windows reports, not dBm. The result is a snapshot; scan again after moving.",
+      "errors": {
+        "windowsOnly": "The Wi-Fi scan needs Windows.",
+        "none": "No Wi-Fi networks were found. Is there a Wi-Fi adapter and is it turned on?"
       }
     }
   },
