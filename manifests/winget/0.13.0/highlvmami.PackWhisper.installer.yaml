@@ -5,6 +5,11 @@ InstallerType: exe
 Scope: user
 InstallModes:
   - interactive
+  - silent
+InstallerSwitches:
+  Silent: /S --accept-license
+  SilentWithProgress: /S --accept-license
+UpgradeBehavior: install
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/highlvmami/PackWhisper/releases/download/v0.13.0/PackWhisper-Setup.exe

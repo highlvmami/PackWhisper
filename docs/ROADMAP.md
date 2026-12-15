@@ -23,7 +23,7 @@
 
 | ID | Özellik |
 |---|---|
-| P4 | winget manifesti hazır, gönderim sessiz kurulum desteğini bekliyor (docs/WINGET.md) (tamam) |
+| P4 | winget manifesti ve sessiz kurulum (`/S --accept-license`) hazır; gönderim elle yapılır (docs/WINGET.md) (tamam) |
 | P5 | Wireshark tarzı filtre: `ip.addr == 1.2.3.4`, `tcp.flags.syn == 1`, `&&`, `\|\|` (tamam) |
 | P6 | Akışı takip et: bir TCP/UDP konuşmasının tamamı metin veya hex olarak (tamam) |
 | P7 | İstatistikler menüsü: Konuşmalar, Uç noktalar, Protokol hiyerarşisi, Paket boyutları (tamam) |

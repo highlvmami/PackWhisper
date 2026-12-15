@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Windows;
+using PackWhisper.Deployment;
 using PackWhisper.Installer.Setup;
 using PackWhisper.Installer.UI;
 using PackWhisper.Installer.Windows;
@@ -13,6 +14,8 @@ namespace PackWhisper.Installer;
 ///   --state &lt;file&gt;         continue after the elevated relaunch
 ///   --offline &lt;dir&gt;        use an offline full package from another folder
 ///   --selftest [manifest] report   headless check used by the release workflow
+///   /S or --silent [--accept-license] [--dir d] [--all-users] [--components a,b] [--full]
+///                          unattended install or update; add --uninstall to remove (see docs/SILENT_INSTALL.md)
 /// </summary>
 public partial class App : Application
 {
@@ -25,6 +28,7 @@ public partial class App : Application
             Shutdown(SelfTest.Run(args.Length > 2 ? args[1] : null, args.Length > 2 ? args[2] : args.Length > 1 ? args[1] : "selftest.txt"));
             return;
         }
+        var silent = SilentOptions.Parse(args);
         var uninstall = args.Contains("--uninstall");
         var state = Arg(args, "--state") is { } statePath ? WizardState.TryLoad(statePath) : null;
         state ??= new WizardState();
@@ -45,6 +49,12 @@ public partial class App : Application
 
         var context = new SetupContext { State = state };
         context.Log.Write($"Setup {PackWhisper.Core.Branding.AppInfo.DisplayVersion} started: {string.Join(" ", args)} elevated={WindowsIntegration.IsElevated()}");
+        if (silent is not null)
+        {
+            _ = RunSilentAsync(silent, state, context);
+            return;
+        }
+
         var window = new WizardWindow(context, args);
         MainWindow = window;
         window.Show();
@@ -58,6 +68,15 @@ public partial class App : Application
         {
             window.Start(state.ResumeAtPage);
         }
+    }
+
+    private async Task RunSilentAsync(SilentOptions options, WizardState state, SetupContext context)
+    {
+        var code = SilentExitCodes.Failed;
+        try { code = await SilentSetup.RunAsync(options, state, context); }
+        catch (Exception ex) { context.Log.Write("Unattended setup failed: " + ex); }
+        context.Log.Write($"Exit code {code}.");
+        Shutdown(code);
     }
 
     private static string? Arg(string[] args, string name)

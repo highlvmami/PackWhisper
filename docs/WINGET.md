@@ -9,4 +9,4 @@ winget validate --manifest manifests/winget/0.14.0
 
 Sonra [winget-pkgs](https://github.com/microsoft/winget-pkgs) deposuna `manifests/h/highlvmami/PackWhisper/<sürüm>/` altında pull request açılır (`wingetcreate submit` ile de olur). Bu adım hesabına bağlı olduğu için elle yapılır.
 
-Bilinen sınır: kurulum sihirbazı henüz sessiz kurulum (`/silent`) desteklemiyor, bu yüzden manifest `interactive` olarak işaretli. winget topluluk deposu genellikle sessiz kurulum ister; sihirbaza `--silent` eklenene kadar gönderim reddedilebilir. Manifestteki SHA-256 yer tutucudur, `make_winget.py` gerçek dosyadan hesaplar.
+Kurulum sihirbazı `/S --accept-license` ile sessiz çalışır (ayrıntılar: [SILENT_INSTALL.md](SILENT_INSTALL.md)); manifest bu anahtarları `InstallerSwitches` altında verir. Manifestteki SHA-256 yer tutucudur, `make_winget.py` gerçek dosyadan hesaplar. Sessiz kurulum Windows üzerinde gerçek bir makinede denenmedi; göndermeden önce `winget install --manifest manifests/winget/<sürüm>` ile yerelde denemek gerekir.
