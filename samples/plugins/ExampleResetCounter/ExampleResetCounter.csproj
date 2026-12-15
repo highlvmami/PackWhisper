@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Sample analyzer plugin: counts TCP resets and reports them as an informational insight. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>ExampleResetCounter</RootNamespace>
+    <AssemblyName>ExampleResetCounter</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PackWhisper.Plugin.Abstractions\PackWhisper.Plugin.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

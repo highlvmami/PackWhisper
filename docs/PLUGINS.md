@@ -1,7 +1,21 @@
 # Eklenti yazma
 
-> Aşama 1: sözleşme ve yükleyici hazır. Adım adım örnek eklenti ve ayarlardaki eklenti yönetim
-> ekranı Aşama 14'te tamamlanacak.
+İngilizce sürüm: [PLUGINS.en.md](PLUGINS.en.md).
+
+## Hızlı başlangıç
+`samples/plugins/` altında iki çalışan örnek var:
+
+- `ExampleDissector`: UDP 7777 portunda uydurma bir protokolü çözen şablon. Kendi protokolün için klasörü kopyala, adı ve alanları değiştir.
+- `ExampleResetCounter`: TCP sıfırlamalarını sayan basit bir çözümleyici (analyzer).
+
+Adımlar:
+1. `samples/plugins/ExampleDissector` klasörünü kopyala ve yeniden adlandır.
+2. `MyProtocolDissector.cs` içinde `Descriptor`, `CanDissect` ve `Dissect` metotlarını kendi protokolüne göre yaz.
+3. `dotnet build -c Release` ile derle.
+4. Çıkan DLL'i `PackWhisper.exe`'nin yanındaki `plugins` klasörüne koy ve uygulamayı yeniden başlat.
+5. Ayarlar > Eklentiler sayfasında eklentiyi görür, istersen kapatırsın.
+
+Çözücünü denemek için `tests/PackWhisper.Core.Tests/SamplePluginTests.cs` dosyasındaki gibi bir test yaz: `PacketBuilder` ile sahte bir paket üret ve `DissectionPipeline.Decode` çıktısına bak.
 
 ## Sözleşme
 Eklentiler yalnızca `PackWhisper.Plugin.Abstractions.dll`'e referans verir.

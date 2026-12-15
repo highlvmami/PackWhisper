@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Template for a PackWhisper protocol plugin. Copy this folder, rename it, and change
+    MyProtocolDissector. After "dotnet build -c Release" copy the resulting DLL into the
+    plugins folder next to PackWhisper.exe. A plugin references only the abstractions project.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>ExampleDissector</RootNamespace>
+    <AssemblyName>ExampleDissector</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PackWhisper.Plugin.Abstractions\PackWhisper.Plugin.Abstractions.csproj" />
+  </ItemGroup>
+</Project>
