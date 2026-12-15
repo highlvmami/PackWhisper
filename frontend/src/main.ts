@@ -11,6 +11,7 @@ import { api, ApiError, download, uploadCaptureFile } from './api';
 import { BookmarkSet, toRanges } from './bookmarks';
 import { BookmarkPanel } from './views/bookmarkPanel';
 import { CaptureFilterBox } from './views/captureFilter';
+import { FileTabs } from './fileTabs';
 import { packetRowsToTable, toCsv, toJson } from './tableExport';
 import { askFilterName, openSavedFilters, withSavedFilter } from './views/filterDialogs';
 import { printReport } from './report';
@@ -157,6 +158,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <aside class="left-panel" data-connections></aside>
     <div class="splitter" data-split-left></div>
     <section class="center">
+      <nav class="file-tabs" data-file-tabs role="tablist" hidden></nav>
       <nav class="tabs" data-tabs role="tablist"></nav>
       <div class="tab-pages">
         <section class="tab-page list-host" id="packets-page" data-page="packets" data-list></section>
@@ -218,6 +220,7 @@ const ui = {
   npcap: $('[data-npcap]'),
   message: $('[data-message]'),
   tabs: $('[data-tabs]'),
+  fileTabs: $('[data-file-tabs]'),
   explain: $('[data-explain]'),
   drop: $('[data-drop]'),
   upload: $('[data-upload]'),
@@ -541,8 +544,10 @@ async function openDemoFile(id: string): Promise<void> {
   }
 }
 
-async function openPathFile(path: string): Promise<void> {
+async function openPathFile(path: string, fromTab = false): Promise<void> {
   const name = path.split(/[\\/]/).pop() ?? path;
+  if (!fromTab) fileTabs.add({ name, path });
+  renderFileTabs();
   resetForNewSession();
   state.upload = { name, abort: () => undefined, fraction: 0 };
   renderUpload();
@@ -1054,6 +1059,8 @@ async function startLive(): Promise<void> {
     return;
   }
   resetForNewSession();
+  fileTabs.clearActive();
+  renderFileTabs();
   try {
     state.session = await api.startLive(state.selectedInterface, captureFilter.value);
     state.sessionId = state.session.id;
@@ -1064,7 +1071,9 @@ async function startLive(): Promise<void> {
   renderStatus();
 }
 
-async function openFile(file: File): Promise<void> {
+async function openFile(file: File, fromTab = false): Promise<void> {
+  if (!fromTab) fileTabs.add({ name: file.name, file });
+  renderFileTabs();
   resetForNewSession();
   const upload = uploadCaptureFile(file, (fraction) => {
     if (state.upload) { state.upload.fraction = fraction; renderUpload(); }
@@ -1090,6 +1099,39 @@ async function openFile(file: File): Promise<void> {
     renderStatus();
   }
 }
+
+// ---------- file tabs (item 21) ----------
+
+const fileTabs = new FileTabs();
+
+function renderFileTabs(): void {
+  const all = fileTabs.all;
+  ui.fileTabs.hidden = all.length === 0;
+  ui.fileTabs.innerHTML = all.map((tab) => `<span class="file-tab ${tab.id === fileTabs.activeId ? 'active' : ''}" role="tab" aria-selected="${tab.id === fileTabs.activeId}">
+    <button type="button" class="ghost" data-file-tab="${tab.id}" title="${escapeHtml(tab.path ?? tab.name)}">${escapeHtml(tab.name)}</button>
+    <button type="button" class="ghost icon" data-file-tab-close="${tab.id}" aria-label="${escapeHtml(t('fileTabs.close', { name: tab.name }))}">✕</button></span>`).join('');
+}
+
+function openFileTab(tab: { file?: File; path?: string }): void {
+  if (state.upload) return;
+  if (tab.file) void openFile(tab.file, true);
+  else if (tab.path) void openPathFile(tab.path, true);
+}
+
+ui.fileTabs.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('button');
+  if (!b) return;
+  if (b.dataset.fileTab) {
+    const tab = fileTabs.get(Number(b.dataset.fileTab));
+    if (tab && tab.id !== fileTabs.activeId) { fileTabs.activeId = tab.id; renderFileTabs(); openFileTab(tab); }
+  } else if (b.dataset.fileTabClose) {
+    const closing = Number(b.dataset.fileTabClose);
+    const wasActive = fileTabs.activeId === closing;
+    const next = fileTabs.close(closing);
+    renderFileTabs();
+    if (wasActive && next) openFileTab(next);
+  }
+});
 
 // ---------- selection, tabs, filter ----------
 

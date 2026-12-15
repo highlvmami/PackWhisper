@@ -2383,5 +2383,8 @@
     "manage": "Kayıtlı süzgeçler…",
     "builder": "Süzgeç oluştur…",
     "empty": "Önce bir süzgeç yazın."
+  },
+  "fileTabs": {
+    "close": "{name} dosyasını kapat"
   }
 }

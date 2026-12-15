@@ -2383,5 +2383,8 @@
     "manage": "Saved filters…",
     "builder": "Build a filter…",
     "empty": "Type a filter first."
+  },
+  "fileTabs": {
+    "close": "Close {name}"
   }
 }

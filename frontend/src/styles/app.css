@@ -659,3 +659,9 @@ abbr.term { text-decoration: underline dotted var(--accent); text-underline-offs
 @keyframes journey-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes journey-flow { from { background-position: 0 0; } to { background-position: 32px 0; } }
 @media (prefers-reduced-motion: reduce) { .journey-box, .journey-wire { animation: none; transition: none; } }
+
+.file-tabs { display: flex; gap: 2px; padding: 4px 6px 0; background: var(--panel); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.file-tabs[hidden] { display: none; }
+.file-tab { display: inline-flex; align-items: center; border: 1px solid transparent; border-bottom: none; border-radius: 6px 6px 0 0; }
+.file-tab.active { background: var(--bg); border-color: var(--border); }
+.file-tab button { white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
