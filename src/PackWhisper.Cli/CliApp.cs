@@ -55,6 +55,7 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english, Fu
                 case "shift" when rest.Length >= 3: return await ShiftAsync(rest[1], rest[2], Option("--by"), ct);
                 case "convert" when rest.Length >= 3: return await ConvertAsync(rest[1], rest[2], ct);
                 case "capture" when rest.Length >= 2: return await CaptureAsync(rest[1], Option("--out"), Option("--filter"), Option("--seconds"), Option("--count"), Option("--ring-files"), Option("--ring-packets"), Option("--ring-seconds"), ct);
+                case "completion" when rest.Length >= 2: return Completion(rest[1]);
                 case "subnet" when rest.Length >= 2: return Subnet(rest[1], flags.Contains("--json"));
                 default:
                     if (flags.Contains("--version")) { output.WriteLine($"{AppInfo.ProductName} {AppInfo.DisplayVersion}"); return Ok; }
@@ -102,6 +103,7 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english, Fu
                         [--ring-files n] [--ring-packets n] [--ring-seconds n]   keep only the newest n files
                                                      Capture packets to a pcapng file (stops with Ctrl+C)
                 subnet <address/prefix> [--json]     Subnet calculator
+                completion <powershell|bash|zsh>     Print a tab completion script (see docs/CLI.en.md)
                   A file name of - reads a pcap stream from standard input, for remote capture: ssh host "tcpdump -U -w - -i eth0" | pwhisper read -
 
               Exit codes: 0 ok, 1 usage, 2 Npcap missing, 3 file problem, 4 other failure.
@@ -126,10 +128,24 @@ public sealed class CliApp(TextWriter output, TextWriter error, bool english, Fu
                         [--ring-files n] [--ring-packets n] [--ring-seconds n]   yalnızca en yeni n dosyayı tut
                                                      Paketleri pcapng dosyasına yakala (Ctrl+C ile durur)
                 subnet <adres/önek> [--json]         Alt ağ hesaplayıcı
+                completion <powershell|bash|zsh>     Sekme tamamlama betiğini yazdır (docs/CLI.md)
 
               Çıkış kodları: 0 tamam, 1 kullanım, 2 Npcap yok, 3 dosya sorunu, 4 başka hata.
               """);
         return code;
+    }
+
+    private int Completion(string shell)
+    {
+        var script = CliCompletion.Generate(shell);
+        if (script is null)
+        {
+            error.WriteLine(english ? "Shells: powershell, bash, zsh" : "Kabuklar: powershell, bash, zsh");
+            return Usage;
+        }
+
+        output.Write(script);
+        return Ok;
     }
 
     private int Npcap()

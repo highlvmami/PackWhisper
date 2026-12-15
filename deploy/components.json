@@ -118,7 +118,8 @@
         "en": "Read captures from a terminal and use them in scripts."
       },
       "paths": [
-        "pwhisper.exe"
+        "pwhisper.exe",
+        "PowerShell/"
       ]
     },
     {

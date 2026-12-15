@@ -239,3 +239,47 @@ public class RingFileWriterTests
         finally { Directory.Delete(dir, true); }
     }
 }
+
+public class CliCompletionTests
+{
+    private static async Task<(int Code, string Out, string Err)> Run(params string[] args)
+    {
+        var o = new StringWriter();
+        var e = new StringWriter();
+        var code = await new CliApp(o, e, true).RunAsync(args);
+        return (code, o.ToString(), e.ToString());
+    }
+
+    [Theory]
+    [InlineData("powershell", "Register-ArgumentCompleter")]
+    [InlineData("bash", "complete -F _pwhisper pwhisper")]
+    [InlineData("zsh", "compdef _pwhisper pwhisper")]
+    public async Task Completion_scripts_list_every_command(string shell, string marker)
+    {
+        var r = await Run("completion", shell);
+
+        Assert.Equal(0, r.Code);
+        Assert.Contains(marker, r.Out);
+        foreach (var command in CliCompletion.Commands)
+            Assert.Contains(command, r.Out);
+        Assert.Contains("--ring-files", r.Out);
+    }
+
+    [Fact]
+    public async Task Unknown_shell_is_a_usage_error()
+    {
+        var r = await Run("completion", "fish");
+
+        Assert.Equal(1, r.Code);
+        Assert.Contains("powershell", r.Err);
+    }
+
+    [Fact]
+    public async Task Every_completion_command_appears_in_the_help_text()
+    {
+        var help = (await Run("help")).Out;
+
+        foreach (var command in CliCompletion.Commands.Where(c => c != "help"))
+            Assert.Contains(command, help);
+    }
+}

@@ -78,6 +78,7 @@ jobs:
           dotnet publish src/PackWhisper.Installer -c Release @v -o artifacts/installer
           Copy-Item artifacts/updater/PackWhisper.Updater.exe artifacts/layout/
           Copy-Item artifacts/cli/pwhisper.exe artifacts/layout/
+          Copy-Item scripts/powershell artifacts/layout/PowerShell -Recurse -Force
           New-Item -ItemType Directory -Force artifacts/layout/content | Out-Null
           Copy-Item content/* artifacts/layout/content/ -Recurse -Force
           Get-ChildItem artifacts/layout -Recurse -Include *.pdb, .gitkeep | Remove-Item
