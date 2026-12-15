@@ -1511,7 +1511,9 @@
       "switch": "Switch MAC learning",
       "mac": "ALOHA and CSMA/CD",
       "dns": "DNS cache",
-      "http": "HTTP/1.1, HTTP/2, HTTP/3 race"
+      "http": "HTTP/1.1, HTTP/2, HTTP/3 race",
+      "tls": "TLS handshake step by step",
+      "spoof": "Forged answers and their defences"
     },
     "kindHints": {
       "reno": "How the congestion window (cwnd) of one connection changes over time: slow start, congestion avoidance, fast recovery.",
@@ -1523,7 +1525,9 @@
       "switch": "The switch learns MAC addresses from frames. It floods unknown destinations and forwards known ones to one port; entries age out.",
       "mac": "Stations sharing one medium: Pure ALOHA, Slotted ALOHA and CSMA/CD. How does throughput change with load, and what happens after a collision?",
       "dns": "The resolver's cache: answers are ready until the TTL runs out, and responsible servers are remembered too. Compare the time of first and later queries.",
-      "http": "The same page loaded with three protocols. See files waiting in line, multiplexing over one connection, and head-of-line blocking under loss."
+      "http": "The same page loaded with three protocols. See files waiting in line, multiplexing over one connection, and head-of-line blocking under loss.",
+      "tls": "The messages two computers exchange before encrypted data can flow, in order, with the time each one needs.",
+      "spoof": "What an ARP or DNS cache does when a forged answer arrives, and which setting stops it. This shows defences only; nothing is sent."
     },
     "algorithm": "Algorithm",
     "algorithms": {
@@ -1614,6 +1618,23 @@
         "zeroRtt": "0-RTT (HTTP/3 resumption)",
         "http11Connections": "HTTP/1.1 connections",
         "seed": "Seed"
+      },
+      "tls": {
+        "version": "TLS version",
+        "rttMs": "Round trip time (ms)",
+        "resumption": "Resume an earlier session",
+        "earlyData": "Send data early (0-RTT)",
+        "clientCert": "Server asks for a client certificate"
+      },
+      "spoof": {
+        "protocol": "Cache",
+        "staticEntry": "Fixed (static) entry for the gateway",
+        "ignoreUnsolicited": "Accept only replies to my own questions",
+        "inspection": "Switch checks ARP (dynamic ARP inspection)",
+        "monitoring": "A monitoring tool watches ARP",
+        "randomPort": "Random source port for DNS questions",
+        "dnssec": "DNSSEC validation",
+        "encryptedDns": "Encrypted DNS (DoT or DoH)"
       }
     },
     "fieldHints": {
@@ -1816,6 +1837,82 @@
       "mac": "Load G counts only new frames, while the textbook curves count retransmissions too, so the dashed curves do not match exactly. CSMA/CD assumes a propagation delay of one tick.",
       "dns": "One record type, no negative caching, no CNAME chains and no server failures.",
       "http": "Details are in docs/SIMULATIONS.md."
+    },
+    "sides": {
+      "client": "Client",
+      "server": "Server",
+      "network": "Network",
+      "cache": "Cache"
+    },
+    "tls": {
+      "opt_1_2": "TLS 1.2",
+      "opt_1_3": "TLS 1.3",
+      "encrypted": "encrypted",
+      "summary": "The first application data can be sent after {trips} round trips ({ms}).",
+      "earlyRisk": "Early data can be replayed by someone who recorded it, so servers accept it only for requests that are safe to repeat.",
+      "note": "Simplified: one flight per step, no packet loss, TCP handshake not included.",
+      "msg": {
+        "clientHello": "ClientHello: supported versions, cipher suites, a random number.",
+        "clientHello13": "ClientHello with a key share: the client already sends its half of the key exchange.",
+        "clientHelloResume12": "ClientHello with the session ID or ticket of an earlier session.",
+        "clientHelloPsk": "ClientHello with a pre-shared key from an earlier session.",
+        "earlyData": "Early (0-RTT) data sent right away, protected by the old session's key.",
+        "serverHello": "ServerHello: the chosen version and cipher suite.",
+        "serverHello13": "ServerHello with the server's key share. From here on everything is encrypted.",
+        "serverHelloResume12": "ServerHello: the server recognises the session and agrees to reuse it.",
+        "serverHelloPsk": "ServerHello: the server accepts the pre-shared key.",
+        "certificate": "Certificate: the server shows who it is. The client checks the chain and the name.",
+        "serverKeyExchange": "ServerKeyExchange: the server's half of the key exchange, signed.",
+        "certificateRequest": "CertificateRequest: the server asks the client to show a certificate too.",
+        "serverHelloDone": "ServerHelloDone: the server has said everything for now.",
+        "encryptedExtensions": "EncryptedExtensions: settings such as the application protocol (ALPN).",
+        "certificateVerify": "CertificateVerify: a signature that proves the sender owns the certificate's key.",
+        "clientCertificate": "Certificate: the client shows its own certificate.",
+        "clientKeyExchange": "ClientKeyExchange: the client's half of the key exchange.",
+        "changeCipherSpec": "ChangeCipherSpec: from the next message on, encryption is on.",
+        "finished": "Finished: a checksum of the whole handshake. If it matches, nobody changed anything on the way.",
+        "appData": "Application data (for example the HTTP request) can now be sent."
+      }
+    },
+    "spoof": {
+      "opt_arp": "ARP (local network)",
+      "opt_dns": "DNS",
+      "by_inspection": "the switch's ARP inspection",
+      "by_staticEntry": "the fixed entry",
+      "by_ignoreUnsolicited": "the rule to accept only answered questions",
+      "by_dnssec": "DNSSEC validation",
+      "by_encryptedDns": "encrypted DNS",
+      "by_randomPort": "the random source port",
+      "byNothing": "nothing",
+      "verdict_protected": "The forged answer is rejected by {by}. The cache keeps the real entry.",
+      "verdict_unlikely": "The forged answer would have to guess two random values at once ({odds} per try). Possible in theory, very unlikely in practice.",
+      "verdict_exposed": "No defence is active. The cache can accept the forged answer. Turn on a defence to see what changes.",
+      "advice_arp": "In a capture, look for the same IP address announced by two different MAC addresses, and for ARP replies nobody asked for. Expert info points at both.",
+      "advice_dns": "In a capture, look for two different answers to the same question, or an answer that arrives from an unexpected address. Encrypted DNS and DNSSEC are the real fix.",
+      "note": "This is an explanation of defences. PackWhisper cannot send forged packets.",
+      "msg": {
+        "arpAsk": "The computer asks: who has the gateway's address?",
+        "arpReply": "The gateway answers with its own hardware address.",
+        "arpCacheLearned": "The computer stores the gateway's address and hardware address in its ARP cache.",
+        "arpForged": "Later, an ARP reply arrives that nobody asked for. It claims the gateway's address belongs to another device on the network.",
+        "arpStopped_inspection": "The switch compares the reply with its table of real address assignments and drops it. The computer never sees it.",
+        "arpStopped_staticEntry": "The computer has a fixed entry for the gateway. Replies cannot overwrite a fixed entry.",
+        "arpStopped_ignoreUnsolicited": "The computer only accepts replies to its own questions, so it ignores this one.",
+        "arpCacheKept": "The cache still points to the real gateway.",
+        "arpAccepted": "The computer accepts the reply and overwrites its cache entry.",
+        "arpTrafficMisdirected": "Traffic for the gateway now goes to the other device. Connections that are encrypted end to end (TLS, SSH) stay unreadable but can be disturbed.",
+        "arpSeenMonitoring": "The monitoring tool sees the gateway's address change hardware address and raises an alert.",
+        "arpSeenCapture": "Nobody is watching, but a capture would show the change.",
+        "dnsAskFixedPort": "The computer asks the resolver a question. The question leaves from a predictable source port and has a 16-bit ID.",
+        "dnsAskRandomPort": "The computer asks the resolver a question from a random source port, with a 16-bit ID.",
+        "dnsForged": "A forged answer arrives from the network before the real one.",
+        "dnsStopped_dnssec": "The answer has no valid DNSSEC signature, so the resolver discards it.",
+        "dnsStopped_encryptedDns": "The question and answer travel inside an encrypted connection to the resolver. A packet from outside it is not part of that stream and is dropped.",
+        "dnsRealKept": "The real answer arrives and is used.",
+        "dnsGuessEasy": "Only the 16-bit ID has to match, so the forged answer succeeds about once in {odds} tries. Many tries can add up. The resolver may cache the wrong answer.",
+        "dnsGuessHard": "The ID and the source port both have to match: {odds} per try.",
+        "dnsSeenCapture": "In a capture you would see two answers to one question."
+      }
     }
   },
   "sim": {

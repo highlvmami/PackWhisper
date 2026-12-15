@@ -1511,7 +1511,9 @@
       "switch": "Switch MAC öğrenme",
       "mac": "ALOHA ve CSMA/CD",
       "dns": "DNS önbelleği",
-      "http": "HTTP/1.1, HTTP/2, HTTP/3 yarışı"
+      "http": "HTTP/1.1, HTTP/2, HTTP/3 yarışı",
+      "tls": "TLS el sıkışması adım adım",
+      "spoof": "Sahte yanıtlar ve savunmalar"
     },
     "kindHints": {
       "reno": "Tek bir bağlantının tıkanıklık penceresi (cwnd) zamanla nasıl değişir: yavaş başlangıç, tıkanıklıktan kaçınma, hızlı kurtarma.",
@@ -1523,7 +1525,9 @@
       "switch": "Switch çerçevelerden MAC adreslerini öğrenir. Bilinmeyen hedefte her porta yayar, bilinen hedefte yalnızca doğru porta yollar; kayıtlar zamanla silinir.",
       "mac": "Ortak ortamı paylaşan istasyonlar: Pure ALOHA, Slotted ALOHA ve CSMA/CD. Yük arttıkça verim nasıl değişiyor, çarpışmalardan sonra ne oluyor?",
       "dns": "Çözümleyicinin önbelleği: TTL dolana kadar cevap hazır, ayrıca alan adı sunucuları da hatırlanır. İlk ve sonraki sorguların süresini karşılaştır.",
-      "http": "Aynı sayfa üç protokolle yüklenir. Sırada bekleyen dosyalar, tek bağlantıda çoğullama ve kayıpta head-of-line blocking farkını gör."
+      "http": "Aynı sayfa üç protokolle yüklenir. Sırada bekleyen dosyalar, tek bağlantıda çoğullama ve kayıpta head-of-line blocking farkını gör.",
+      "tls": "Şifreli veri akmadan önce iki bilgisayarın sırayla değiş tokuş ettiği iletiler ve her birinin gerektirdiği süre.",
+      "spoof": "Bir ARP veya DNS önbelleği sahte bir yanıt aldığında ne yapar ve hangi ayar bunu durdurur. Burada yalnızca savunma gösterilir; hiçbir şey gönderilmez."
     },
     "algorithm": "Algoritma",
     "algorithms": {
@@ -1614,6 +1618,23 @@
         "zeroRtt": "0-RTT (HTTP/3 devam)",
         "http11Connections": "HTTP/1.1 bağlantı sayısı",
         "seed": "Tohum"
+      },
+      "tls": {
+        "version": "TLS sürümü",
+        "rttMs": "Gidiş-dönüş süresi (ms)",
+        "resumption": "Önceki oturumu sürdür",
+        "earlyData": "Veriyi erken gönder (0-RTT)",
+        "clientCert": "Sunucu istemci sertifikası ister"
+      },
+      "spoof": {
+        "protocol": "Önbellek",
+        "staticEntry": "Ağ geçidi için sabit (statik) kayıt",
+        "ignoreUnsolicited": "Yalnızca kendi sorularımın yanıtlarını kabul et",
+        "inspection": "Anahtar ARP'yi denetler (dinamik ARP denetimi)",
+        "monitoring": "Bir izleme aracı ARP'yi izler",
+        "randomPort": "DNS soruları için rastgele kaynak portu",
+        "dnssec": "DNSSEC doğrulaması",
+        "encryptedDns": "Şifreli DNS (DoT veya DoH)"
       }
     },
     "fieldHints": {
@@ -1816,6 +1837,82 @@
       "mac": "Yük G yalnızca yeni çerçeveleri sayar; ders kitabındaki eğrilerde G yeniden gönderimleri de içerir, bu yüzden kesikli eğriler birebir örtüşmez. CSMA/CD'de yayılma gecikmesi bir tiktir.",
       "dns": "Tek tür kayıt, olumsuz önbellek yok, CNAME zinciri ve sunucu hatası yok.",
       "http": "Ayrıntılar docs/SIMULATIONS.md dosyasındadır."
+    },
+    "sides": {
+      "client": "İstemci",
+      "server": "Sunucu",
+      "network": "Ağ",
+      "cache": "Önbellek"
+    },
+    "tls": {
+      "opt_1_2": "TLS 1.2",
+      "opt_1_3": "TLS 1.3",
+      "encrypted": "şifreli",
+      "summary": "İlk uygulama verisi {trips} gidiş-dönüş sonra ({ms}) gönderilebilir.",
+      "earlyRisk": "Erken veri, onu kaydeden biri tarafından yeniden oynatılabilir; bu yüzden sunucular onu yalnızca tekrarlanması zararsız isteklerde kabul eder.",
+      "note": "Sadeleştirilmiştir: her adım tek bir uçuş, paket kaybı yok, TCP el sıkışması dahil değil.",
+      "msg": {
+        "clientHello": "ClientHello: desteklenen sürümler, şifre takımları, rastgele bir sayı.",
+        "clientHello13": "Anahtar payı olan ClientHello: istemci anahtar değişiminin kendi yarısını hemen gönderir.",
+        "clientHelloResume12": "Önceki oturumun kimliğini veya biletini taşıyan ClientHello.",
+        "clientHelloPsk": "Önceki oturumdan ortak anahtar taşıyan ClientHello.",
+        "earlyData": "Hemen gönderilen erken (0-RTT) veri; eski oturumun anahtarıyla korunur.",
+        "serverHello": "ServerHello: seçilen sürüm ve şifre takımı.",
+        "serverHello13": "Sunucunun anahtar payıyla ServerHello. Bundan sonra her şey şifrelidir.",
+        "serverHelloResume12": "ServerHello: sunucu oturumu tanır ve yeniden kullanmayı kabul eder.",
+        "serverHelloPsk": "ServerHello: sunucu ortak anahtarı kabul eder.",
+        "certificate": "Certificate: sunucu kim olduğunu gösterir. İstemci zinciri ve adı denetler.",
+        "serverKeyExchange": "ServerKeyExchange: sunucunun anahtar değişimindeki yarısı, imzalı.",
+        "certificateRequest": "CertificateRequest: sunucu istemciden de sertifika göstermesini ister.",
+        "serverHelloDone": "ServerHelloDone: sunucu şimdilik söyleyeceklerini bitirdi.",
+        "encryptedExtensions": "EncryptedExtensions: uygulama protokolü (ALPN) gibi ayarlar.",
+        "certificateVerify": "CertificateVerify: gönderenin sertifikanın anahtarına sahip olduğunu kanıtlayan imza.",
+        "clientCertificate": "Certificate: istemci kendi sertifikasını gösterir.",
+        "clientKeyExchange": "ClientKeyExchange: istemcinin anahtar değişimindeki yarısı.",
+        "changeCipherSpec": "ChangeCipherSpec: bir sonraki iletiden itibaren şifreleme açıktır.",
+        "finished": "Finished: tüm el sıkışmanın özeti. Eşleşirse yolda kimse bir şeyi değiştirmemiştir.",
+        "appData": "Uygulama verisi (örneğin HTTP isteği) artık gönderilebilir."
+      }
+    },
+    "spoof": {
+      "opt_arp": "ARP (yerel ağ)",
+      "opt_dns": "DNS",
+      "by_inspection": "anahtarın ARP denetimi",
+      "by_staticEntry": "sabit kayıt",
+      "by_ignoreUnsolicited": "yalnızca sorulara verilen yanıtı kabul etme kuralı",
+      "by_dnssec": "DNSSEC doğrulaması",
+      "by_encryptedDns": "şifreli DNS",
+      "by_randomPort": "rastgele kaynak portu",
+      "byNothing": "hiçbir şey",
+      "verdict_protected": "Sahte yanıt {by} tarafından reddedilir. Önbellek gerçek kaydı korur.",
+      "verdict_unlikely": "Sahte yanıtın aynı anda iki rastgele değeri tutturması gerekir (denemede {odds}). Kuramsal olarak olası, pratikte çok olasılık dışı.",
+      "verdict_exposed": "Hiçbir savunma açık değil. Önbellek sahte yanıtı kabul edebilir. Bir savunmayı açıp neyin değiştiğine bakın.",
+      "advice_arp": "Yakalamada aynı IP adresini iki farklı MAC adresinin duyurmasına ve kimsenin sormadığı ARP yanıtlarına bakın. Uzman bilgisi ikisini de gösterir.",
+      "advice_dns": "Yakalamada aynı soruya iki farklı yanıta ya da beklenmeyen bir adresten gelen yanıta bakın. Asıl çözüm şifreli DNS ve DNSSEC'tir.",
+      "note": "Bu bir savunma açıklamasıdır. PackWhisper sahte paket gönderemez.",
+      "msg": {
+        "arpAsk": "Bilgisayar sorar: ağ geçidinin adresi kimde?",
+        "arpReply": "Ağ geçidi kendi donanım adresiyle yanıt verir.",
+        "arpCacheLearned": "Bilgisayar ağ geçidinin adresini ve donanım adresini ARP önbelleğine yazar.",
+        "arpForged": "Bir süre sonra kimsenin sormadığı bir ARP yanıtı gelir. Ağ geçidinin adresinin ağdaki başka bir cihaza ait olduğunu söyler.",
+        "arpStopped_inspection": "Anahtar yanıtı gerçek adres atamaları tablosuyla karşılaştırır ve atar. Bilgisayar onu hiç görmez.",
+        "arpStopped_staticEntry": "Bilgisayarın ağ geçidi için sabit bir kaydı var. Yanıtlar sabit kaydın üzerine yazamaz.",
+        "arpStopped_ignoreUnsolicited": "Bilgisayar yalnızca kendi sorularının yanıtlarını kabul eder, bu yüzden bunu yok sayar.",
+        "arpCacheKept": "Önbellek hâlâ gerçek ağ geçidini gösteriyor.",
+        "arpAccepted": "Bilgisayar yanıtı kabul eder ve önbellek kaydının üzerine yazar.",
+        "arpTrafficMisdirected": "Ağ geçidine giden trafik artık diğer cihaza gider. Uçtan uca şifreli bağlantılar (TLS, SSH) okunamaz kalır ama aksatılabilir.",
+        "arpSeenMonitoring": "İzleme aracı ağ geçidinin donanım adresinin değiştiğini görür ve uyarı verir.",
+        "arpSeenCapture": "Kimse izlemiyor, ama bir yakalama değişikliği gösterirdi.",
+        "dnsAskFixedPort": "Bilgisayar çözümleyiciye bir soru sorar. Soru tahmin edilebilir bir kaynak portundan çıkar ve 16 bitlik bir kimliği vardır.",
+        "dnsAskRandomPort": "Bilgisayar çözümleyiciye rastgele bir kaynak portundan soru sorar, 16 bitlik bir kimlikle.",
+        "dnsForged": "Gerçek yanıttan önce ağdan sahte bir yanıt gelir.",
+        "dnsStopped_dnssec": "Yanıtın geçerli bir DNSSEC imzası yok, çözümleyici onu atar.",
+        "dnsStopped_encryptedDns": "Soru ve yanıt çözümleyiciye giden şifreli bir bağlantının içinde gider. Dışarıdan gelen paket o akışın parçası değildir ve atılır.",
+        "dnsRealKept": "Gerçek yanıt gelir ve kullanılır.",
+        "dnsGuessEasy": "Yalnızca 16 bitlik kimliğin tutması yeter; sahte yanıt yaklaşık {odds} denemede bir başarır. Çok deneme toplanabilir. Çözümleyici yanlış yanıtı önbelleğe alabilir.",
+        "dnsGuessHard": "Hem kimlik hem kaynak portu tutmalı: denemede {odds}.",
+        "dnsSeenCapture": "Yakalamada tek soruya iki yanıt görürsünüz."
+      }
     }
   },
   "sim": {

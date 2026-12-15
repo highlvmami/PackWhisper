@@ -17,6 +17,7 @@ import type {
 } from '../labExtraTypes';
 import type { LabKind, Scenario } from '../labTypes';
 import { SERIES_COLORS, theme } from './chartKit';
+import { SpoofExperiment, TlsExperiment } from './labProtocolExperiments';
 
 /** Called when a parameter changed: the run is repeated; `true` also redraws the form (e.g. a new router appears in a list). */
 export type Changed = (redrawForm?: boolean) => void;
@@ -692,5 +693,6 @@ export function createExperiments(): Record<string, Experiment> {
   return {
     routing: new RoutingExperiment(), nat: new NatExperiment(), switch: new SwitchExperiment(),
     mac: new MacExperiment(), dns: new DnsExperiment(), http: new HttpExperiment(),
+    tls: new TlsExperiment(), spoof: new SpoofExperiment(),
   };
 }

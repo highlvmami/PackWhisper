@@ -15,10 +15,12 @@ import { SERIES_COLORS, theme } from './chartKit';
 import { createExperiments } from './labExperiments';
 import type { Experiment } from './labExperiments';
 
-const KINDS: LabKind[] = ['reno', 'race', 'window', 'saw', 'routing', 'nat', 'switch', 'mac', 'dns', 'http'];
+const KINDS: LabKind[] = ['reno', 'race', 'window', 'saw', 'routing', 'nat', 'switch', 'mac', 'dns', 'http', 'tls', 'spoof'];
+/** Experiments computed in the UI that have no scenario file. */
+const LOCAL_ONLY: LabKind[] = ['tls', 'spoof'];
 /** Experiments whose result depends on a seed (routing and DNS are plain calculations). */
 /** Experiments whose steps have no time in milliseconds (rounds, ticks). */
-const NO_TIME: LabKind[] = ['routing', 'mac'];
+const NO_TIME: LabKind[] = ['routing', 'mac', 'spoof'];
 const SEEDED: LabKind[] = ['reno', 'race', 'window', 'saw', 'nat', 'switch', 'mac', 'http'];
 const ALGORITHMS: TcpAlgorithm[] = ['tahoe', 'reno', 'cubic'];
 const RACE_COLORS: Record<TcpAlgorithm, string> = { tahoe: SERIES_COLORS[2]!, reno: SERIES_COLORS[0]!, cubic: SERIES_COLORS[1]! };
@@ -134,8 +136,8 @@ export class LabView {
       <h3>${escapeHtml(t('lab.scenario'))}</h3>
       <label class="lab-field"><span>${escapeHtml(t('lab.scenarioName'))}</span><input type="text" data-name maxlength="120" value="${escapeHtml(this.name)}" /></label>
       <div class="lab-buttons">
-        <button type="button" class="ghost" data-save-scenario>${escapeHtml(t('lab.saveScenario'))}</button>
-        <button type="button" class="ghost" data-open-scenario>${escapeHtml(t('lab.openScenario'))}</button>
+        <button type="button" class="ghost" data-save-scenario ${LOCAL_ONLY.includes(this.kind) ? 'disabled' : ''}>${escapeHtml(t('lab.saveScenario'))}</button>
+        <button type="button" class="ghost" data-open-scenario ${LOCAL_ONLY.includes(this.kind) ? 'disabled' : ''}>${escapeHtml(t('lab.openScenario'))}</button>
         <input type="file" data-scenario-file accept=".pwscenario,.json,application/json" hidden />
       </div>
       <p class="muted lab-hint">${escapeHtml(t('lab.scenarioHint'))}</p>`;

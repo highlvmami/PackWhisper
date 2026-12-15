@@ -2,7 +2,7 @@
 export type TcpAlgorithm = 'tahoe' | 'reno' | 'cubic';
 export type TcpPhase = 'slowStart' | 'congestionAvoidance' | 'fastRecovery';
 export type ArqProtocol = 'stopAndWait' | 'goBackN' | 'selectiveRepeat';
-export type LabKind = 'reno' | 'race' | 'window' | 'saw' | 'routing' | 'nat' | 'switch' | 'mac' | 'dns' | 'http';
+export type LabKind = 'reno' | 'race' | 'window' | 'saw' | 'routing' | 'nat' | 'switch' | 'mac' | 'dns' | 'http' | 'tls' | 'spoof';
 
 export interface TcpParams {
   segments: number; mss: number; rttMs: number; lossRate: number; bandwidthMbps: number; bufferPackets: number;
