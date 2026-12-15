@@ -876,7 +876,8 @@
     "demos": "Open demo captures…",
     "tour": "Start the tour",
     "tlsKeys": "Load TLS key log…",
-    "journey": "Show the journey of this packet"
+    "journey": "Show the journey of this packet",
+    "captureWizard": "Capture wizard…"
   },
   "palette": {
     "title": "Command palette",
@@ -2386,5 +2387,26 @@
   },
   "fileTabs": {
     "close": "Close {name}"
+  },
+  "wizard": {
+    "title": "Capture wizard",
+    "q1": "What do you want to look at?",
+    "goal": {
+      "everything": "Everything on this network card",
+      "web": "Web traffic only",
+      "dns": "DNS lookups only",
+      "device": "One device (by address)",
+      "quiet": "Everything without background chatter (ARP, mDNS, SSDP, NetBIOS)"
+    },
+    "devicePlaceholder": "192.168.1.20",
+    "q2": "Which network card?",
+    "q3": "How long?",
+    "minutes": "{n} min",
+    "untilStop": "Until I stop it",
+    "plan": "Capture filter: {filter}. Duration: {when}.",
+    "noFilter": "none",
+    "deviceError": "Enter a valid address or host name.",
+    "start": "Start capture",
+    "stopped": "The {n} minutes are over; the capture was stopped."
   }
 }

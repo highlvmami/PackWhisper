@@ -12,6 +12,7 @@ import { BookmarkSet, toRanges } from './bookmarks';
 import { BookmarkPanel } from './views/bookmarkPanel';
 import { CaptureFilterBox } from './views/captureFilter';
 import { FileTabs } from './fileTabs';
+import { openCaptureWizard } from './views/captureWizardDialog';
 import { packetRowsToTable, toCsv, toJson } from './tableExport';
 import { askFilterName, openSavedFilters, withSavedFilter } from './views/filterDialogs';
 import { printReport } from './report';
@@ -437,6 +438,7 @@ function registerCommands(): void {
   }));
   commands.add(...tabCommands);
   commands.add(
+    { id: 'captureWizard', label: 'cmd.captureWizard', icon: 'start', run: () => openCaptureWizard(ui.smallDialog, state.interfaces, state.selectedInterface, (id, plan) => void startWizardCapture(id, plan)), enabled: () => !ui.start.disabled, keywords: 'sihirbaz wizard yakala capture başlat' },
     { id: 'open', label: 'cmd.open', keys: 'Ctrl+O', icon: 'open', run: () => void chooseFile(), enabled: () => state.upload === null, keywords: 'dosya file pcap yükle' },
     { id: 'tlsKeys', label: 'cmd.tlsKeys', icon: 'open', run: () => void loadTlsKeys(), keywords: 'tls ssl anahtar key log sslkeylogfile şifre çöz decrypt' },
     { id: 'report', label: 'cmd.report', icon: 'export', run: () => void makeReport(), enabled: () => !ui.save.disabled, keywords: 'rapor report pdf yazdır print' },
@@ -684,7 +686,7 @@ const SEP = { separator: true } as const;
 const menuBar = new MenuBar(ui.menubar, [
   {
     id: 'file', label: 'menu.file',
-    entries: () => [cmd('open'), recentSubmenuEntries(), cmd('save'), cmd('report'), cmd('exportPng'), cmd('exportSvg'), cmd('exportGif'), SEP, cmd('settings')].flat(),
+    entries: () => [cmd('captureWizard'), cmd('open'), recentSubmenuEntries(), cmd('save'), cmd('report'), cmd('exportPng'), cmd('exportSvg'), cmd('exportGif'), SEP, cmd('settings')].flat(),
   },
   { id: 'edit', label: 'menu.edit', entries: () => [cmd('copyRow'), cmd('bookmark'), cmd('markPacket'), cmd('nextMark'), cmd('prevMark'), cmd('timeRef'), cmd('diff'), SEP, cmd('alerts'), cmd('profiles'), cmd('focusFilter'), cmd('clearFilter'), SEP, cmd('gotoPacket'), cmd('palette')] },
   {
@@ -1052,6 +1054,19 @@ function resetForNewSession(id: string | null = null): void {
   bookmarks.replace([]);
 }
 
+let wizardTimer: number | undefined;
+
+async function startWizardCapture(interfaceId: string, plan: { filter: string | null; minutes: number }): Promise<void> {
+  state.selectedInterface = interfaceId;
+  ui.iface.value = interfaceId;
+  captureFilter.set(plan.filter);
+  await startLive();
+  window.clearTimeout(wizardTimer);
+  if (plan.minutes > 0 && state.session?.state === 'running') {
+    wizardTimer = window.setTimeout(() => { if (state.session?.state === 'running') { ui.stop.click(); showMessage(t('wizard.stopped', { n: plan.minutes })); } }, plan.minutes * 60_000);
+  }
+}
+
 async function startLive(): Promise<void> {
   if (!state.selectedInterface) return;
   if (!(await captureFilter.ensureValid())) {
@@ -1416,6 +1431,7 @@ ui.pause.addEventListener('click', async () => {
   renderStatus();
 });
 ui.stop.addEventListener('click', async () => {
+  window.clearTimeout(wizardTimer);
   try { state.session = await api.stop(); } catch (error) { showError(error); }
   renderControls();
   renderStatus();

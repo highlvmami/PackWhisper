@@ -876,7 +876,8 @@
     "demos": "Demo kayıtlarını aç…",
     "tour": "Gezintiyi başlat",
     "tlsKeys": "TLS anahtar günlüğünü yükle…",
-    "journey": "Paketin yolculuğunu göster"
+    "journey": "Paketin yolculuğunu göster",
+    "captureWizard": "Yakalama sihirbazı…"
   },
   "palette": {
     "title": "Komut paleti",
@@ -2386,5 +2387,26 @@
   },
   "fileTabs": {
     "close": "{name} dosyasını kapat"
+  },
+  "wizard": {
+    "title": "Yakalama sihirbazı",
+    "q1": "Neye bakmak istiyorsunuz?",
+    "goal": {
+      "everything": "Bu ağ kartındaki her şeye",
+      "web": "Yalnızca web trafiğine",
+      "dns": "Yalnızca DNS sorgularına",
+      "device": "Tek bir cihaza (adresle)",
+      "quiet": "Arka plan gürültüsü olmadan her şeye (ARP, mDNS, SSDP, NetBIOS)"
+    },
+    "devicePlaceholder": "192.168.1.20",
+    "q2": "Hangi ağ kartı?",
+    "q3": "Ne kadar süre?",
+    "minutes": "{n} dk",
+    "untilStop": "Ben durdurana kadar",
+    "plan": "Yakalama süzgeci: {filter}. Süre: {when}.",
+    "noFilter": "yok",
+    "deviceError": "Geçerli bir adres veya makine adı yazın.",
+    "start": "Yakalamayı başlat",
+    "stopped": "{n} dakika doldu; yakalama durduruldu."
   }
 }
