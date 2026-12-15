@@ -616,7 +616,12 @@
     "nextMark": "Next marked packet",
     "prevMark": "Previous marked packet",
     "timeRef": "Time reference",
-    "diff": "Compare packets"
+    "diff": "Compare packets",
+    "editHint": "Press Change, then the new key combination. Esc cancels.",
+    "pressKeys": "Press keys…",
+    "change": "Change",
+    "reset": "Reset",
+    "conflict": "{keys} is already used for: {action}."
   },
   "connections": {
     "title": "Connections",

@@ -63,13 +63,70 @@ export interface KeyLike {
   altKey: boolean;
 }
 
+export interface Combo { ctrl: boolean; shift: boolean; key: string }
+
+/** "Ctrl+Shift+X" to its parts; null when it has no key or uses an unsupported modifier (Alt is not supported). */
+export function parseCombo(text: string): Combo | null {
+  const parts = text.split('+').map((p) => p.trim()).filter(Boolean);
+  if (text.trim().endsWith('++')) parts.push('+');
+  let ctrl = false, shift = false, key = '';
+  for (const part of parts) {
+    const p = part.toLowerCase();
+    if (p === 'ctrl') ctrl = true;
+    else if (p === 'shift') shift = true;
+    else if (key === '') key = p === 'space' ? ' ' : p === 'esc' ? 'escape' : p;
+    else return null;
+  }
+  return key ? { ctrl, shift, key } : null;
+}
+
+/** The combination a key press makes, for the "press the new keys" box; null for a bare modifier or Alt. */
+export function comboFromEvent(e: KeyLike): string | null {
+  if (e.altKey) return null;
+  const k = e.key;
+  if (k === 'Control' || k === 'Shift' || k === 'Meta' || k === 'Alt') return null;
+  const name = k === ' ' ? 'Space' : k.length === 1 ? k.toUpperCase() : k;
+  return [e.ctrlKey || e.metaKey ? 'Ctrl' : '', e.shiftKey ? 'Shift' : '', name].filter(Boolean).join('+');
+}
+
+let overrides: Record<string, string> = {};
+let active: readonly Shortcut[] = SHORTCUTS;
+
+/** Applies the user's changes (item 23). An override replaces every default combination of its action. */
+export function setShortcutOverrides(map: Record<string, string> | null | undefined): void {
+  overrides = { ...(map ?? {}) };
+  const out: Shortcut[] = [];
+  for (const s of SHORTCUTS) {
+    const o = overrides[s.action];
+    if (o === undefined) { out.push(s); continue; }
+    if (out.some((x) => x.action === s.action && x.keys === o)) continue;
+    const c = parseCombo(o);
+    if (!c) { out.push(s); continue; }
+    out.push({ action: s.action, keys: o, ctrl: c.ctrl, shift: c.shift, key: c.key, inInputs: c.ctrl || s.inInputs });
+  }
+  active = out;
+}
+
+export function activeShortcuts(): readonly Shortcut[] { return active; }
+export function shortcutOverrides(): Record<string, string> { return { ...overrides }; }
+
+/** The action another shortcut already uses for this combination, or null. */
+export function conflictFor(combo: string, action: ShortcutAction): ShortcutAction | null {
+  const c = parseCombo(combo);
+  if (!c) return null;
+  for (const s of active) {
+    if (s.action !== action && s.key === c.key && !!s.ctrl === c.ctrl && !!s.shift === c.shift) return s.action;
+  }
+  return null;
+}
+
 /** Finds the action for a key press. `typing` = focus is in a text field. */
 export function matchShortcut(e: KeyLike, typing: boolean): ShortcutAction | null {
   if (e.altKey) return null;
   const key = e.key.toLowerCase();
   const ctrl = e.ctrlKey || e.metaKey;
   if (!typing && !ctrl && key === '/') return 'focusFilter';
-  for (const s of SHORTCUTS) {
+  for (const s of active) {
     if (s.key !== key) continue;
     if (!!s.ctrl !== ctrl) continue;
     // Shift is part of the character for "?" and "+", so only check it where it is declared.

@@ -616,7 +616,12 @@
     "nextMark": "Sonraki işaretli paket",
     "prevMark": "Önceki işaretli paket",
     "timeRef": "Zaman referansı",
-    "diff": "Paket karşılaştır"
+    "diff": "Paket karşılaştır",
+    "editHint": "Değiştir'e basın, sonra yeni tuş birleşimine. Esc iptal eder.",
+    "pressKeys": "Tuşlara basın…",
+    "change": "Değiştir",
+    "reset": "Sıfırla",
+    "conflict": "{keys} zaten şunun için kullanılıyor: {action}."
   },
   "connections": {
     "title": "Bağlantılar",

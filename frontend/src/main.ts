@@ -31,7 +31,7 @@ import { openShortcutsDialog } from './views/shortcutsDialog';
 import { SessionStore } from './store';
 import { Playback } from './playback';
 import { connectionTarget, parseFilter, PRESET_FILTERS, rowTarget, type FilterTarget } from './filter';
-import { matchShortcut } from './shortcuts';
+import { matchShortcut, setShortcutOverrides } from './shortcuts';
 import { renderNpcapBanner } from './views/npcapBanner';
 import { openSettingsDialog } from './views/settingsDialog';
 import { renderUpdateDialog } from './views/updateDialog';
@@ -319,7 +319,10 @@ function persist(patch: Partial<AppSettings>, immediate = true): Promise<void> {
   return Promise.resolve();
 }
 
+function saveShortcuts(map: Record<string, string>): void { void persist({ shortcutOverrides: map }); }
+
 function applySettingsToUi(s: AppSettings): void {
+  setShortcutOverrides(s.shortcutOverrides);
   columnSettings = s.packetColumns && s.packetColumns.length ? s.packetColumns : [...DEFAULT_COLUMNS];
   list.setColumns(columnSettings);
   rules = compileRules(s.coloringRules ?? DEFAULT_RULES);
@@ -445,7 +448,7 @@ function registerCommands(): void {
     { id: 'copyRow', label: 'cmd.copyRow', icon: 'copy', run: () => { const r = state.selectedPacket !== null ? list.row(state.selectedPacket) : undefined; if (r) void copyText(packetSummary(r)); }, enabled: () => state.selectedPacket !== null && !!list.row(state.selectedPacket) },
     { id: 'gotoPacket', label: 'cmd.gotoPacket', run: () => openPalette('#'), keywords: 'git numara' },
     { id: 'palette', label: 'cmd.palette', keys: 'Ctrl+K', icon: 'command', run: () => openPalette('') },
-    { id: 'shortcuts', label: 'cmd.shortcuts', keys: '?', icon: 'keyboard', run: () => openShortcutsDialog(ui.helpDialog), keywords: 'help yardım kısayol' },
+    { id: 'shortcuts', label: 'cmd.shortcuts', keys: '?', icon: 'keyboard', run: () => openShortcutsDialog(ui.helpDialog, saveShortcuts), keywords: 'help yardım kısayol' },
     { id: 'start', label: 'cmd.start', keys: 'Ctrl+E', icon: 'start', run: () => ui.start.click(), enabled: () => !ui.start.disabled, keywords: 'capture yakala başlat' },
     { id: 'pause', label: 'cmd.pause', icon: 'pause', run: () => ui.pause.click(), enabled: () => !ui.pause.disabled },
     { id: 'stop', label: 'cmd.stop', keys: 'Ctrl+E', icon: 'stop', run: () => ui.stop.click(), enabled: () => !ui.stop.disabled },
@@ -1400,7 +1403,7 @@ ui.presets.addEventListener('change', () => {
   applyFilter(ui.filter.value);
 });
 ui.themeToggle.addEventListener('click', () => void toggleTheme());
-ui.help.addEventListener('click', () => openShortcutsDialog(ui.helpDialog));
+ui.help.addEventListener('click', () => openShortcutsDialog(ui.helpDialog, saveShortcuts));
 
 let graphTimer: number | undefined;
 store.onChange((what) => {
@@ -1475,7 +1478,7 @@ window.addEventListener('keydown', (e) => {
     case 'zoomIn': arrows.zoom(1); break;
     case 'zoomOut': arrows.zoom(-1); break;
     case 'toggleTheme': void toggleTheme(); break;
-    case 'help': openShortcutsDialog(ui.helpDialog); break;
+    case 'help': openShortcutsDialog(ui.helpDialog, saveShortcuts); break;
     default: {
       const index = Number(action.slice(3)) - 1;
       if (TABS[index]) showTab(TABS[index]);

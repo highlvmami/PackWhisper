@@ -83,6 +83,9 @@ public sealed record AppSettings
     /// <summary>UI zoom (P17): 1 = 100 %.</summary>
     public double UiScale { get; init; } = 1;
 
+    /// <summary>Item 23: shortcut action id to key combination ("Ctrl+Shift+X"); only actions the user changed.</summary>
+    public IReadOnlyDictionary<string, string>? ShortcutOverrides { get; init; }
+
     /// <summary>Most recent first, at most <see cref="MaxRecentFiles"/>.</summary>
     public IReadOnlyList<RecentFile> RecentFiles { get; init; } = Array.Empty<RecentFile>();
 
@@ -121,6 +124,7 @@ public sealed record AppSettings
             ? l with { LeftWidth = PackWhisper.Core.Compat.NetCompat.Clamp(l.LeftWidth, 160, 800), RightWidth = PackWhisper.Core.Compat.NetCompat.Clamp(l.RightWidth, 180, 900) }
             : new LayoutSetting(),
         UiScale = UiScale is >= 0.7 and <= 2 ? UiScale : 1,
+        ShortcutOverrides = ShortcutOverrides?.Where(kv => kv.Key.Length is > 0 and <= 30 && kv.Value.Length is > 0 and <= 30).Take(80).ToDictionary(kv => kv.Key, kv => kv.Value),
         RecentFiles = (RecentFiles ?? Array.Empty<RecentFile>()).Take(MaxRecentFiles).ToArray(),
     };
 }

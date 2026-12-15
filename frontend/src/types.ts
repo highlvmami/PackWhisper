@@ -255,6 +255,8 @@ export interface AppSettings {
   layout: Layout;
   /** P17 — interface zoom (0.8–2). */
   uiScale: number;
+  /** Item 23 — shortcuts the user changed: action id to combination such as "Ctrl+Shift+X". */
+  shortcutOverrides?: Record<string, string> | null;
   /** P16 — recently opened files, newest first. */
   recentFiles: RecentFile[];
 }
