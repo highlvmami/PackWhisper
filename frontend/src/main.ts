@@ -11,6 +11,7 @@ import { api, ApiError, download, uploadCaptureFile } from './api';
 import { BookmarkSet, toRanges } from './bookmarks';
 import { BookmarkPanel } from './views/bookmarkPanel';
 import { CaptureFilterBox } from './views/captureFilter';
+import { packetRowsToTable, toCsv, toJson } from './tableExport';
 import { askFilterName, openSavedFilters, withSavedFilter } from './views/filterDialogs';
 import { printReport } from './report';
 import { templatePatch } from './profileTemplates';
@@ -1250,6 +1251,12 @@ function openSave(): void {
         connection: scope === 'connection' ? state.selectedConnection : null,
       };
       await run(() => download('/api/export', body, `capture.${format}`));
+    },
+    exportTable: async (format, scope) => {
+      const source = scope === 'filtered' && filtered ? filtered : scope === 'connection' ? list.allRows().filter((r) => r.conn === state.selectedConnection) : list.allRows();
+      const table = packetRowsToTable(source);
+      if (format === 'csv') saveBlob(new Blob([toCsv(table)], { type: 'text/csv;charset=utf-8' }), 'packets.csv');
+      else saveBlob(new Blob([toJson(table)], { type: 'application/json' }), 'packets.json');
     },
     saveSession: () => run(() => download('/api/session/save', {}, 'capture.pwsession')),
     previewAnonymized: (choices, scope) => api.anonymizePreview(anonymizeBody(choices, scope, filtered)),

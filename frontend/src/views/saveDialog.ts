@@ -18,6 +18,7 @@ export interface SaveDialogOptions {
   saveSession: () => Promise<void>;
   previewAnonymized: (choices: AnonymizeChoices, scope: ExportScope) => Promise<AnonymizePreview>;
   exportAnonymized: (choices: AnonymizeChoices, scope: ExportScope) => Promise<void>;
+  exportTable: (format: 'csv' | 'json', scope: ExportScope) => Promise<void>;
 }
 
 export function openSaveDialog(dialog: HTMLDialogElement, o: SaveDialogOptions): void {
@@ -47,6 +48,14 @@ export function openSaveDialog(dialog: HTMLDialogElement, o: SaveDialogOptions):
           </select>
         </label>
         <button type="button" data-export ${o.packets === 0 ? 'disabled' : ''}>${escapeHtml(t('save.exportButton'))}</button>
+      </section>
+      <section>
+        <h3>${escapeHtml(t('save.table.title'))}</h3>
+        <p class="muted">${escapeHtml(t('save.table.help'))}</p>
+        <div class="row">
+          <select name="tableFormat"><option value="csv">CSV</option><option value="json">JSON</option></select>
+          <button type="button" data-table ${o.packets === 0 ? 'disabled' : ''}>${escapeHtml(t('save.table.button'))}</button>
+        </div>
       </section>
       <section>
         <h3>${escapeHtml(t('save.anon.title'))}</h3>
@@ -82,6 +91,11 @@ export function openSaveDialog(dialog: HTMLDialogElement, o: SaveDialogOptions):
     const scope = (form.querySelector<HTMLInputElement>('input[name=scope]:checked')?.value ?? 'all') as ExportScope;
     const format = (form.elements.namedItem('format') as HTMLSelectElement).value as 'pcapng' | 'pcap';
     void busy(() => o.exportPackets(format, scope));
+  };
+  form.querySelector<HTMLButtonElement>('[data-table]')!.onclick = () => {
+    const scope = (form.querySelector<HTMLInputElement>('input[name=scope]:checked')?.value ?? 'all') as ExportScope;
+    const format = (form.elements.namedItem('tableFormat') as HTMLSelectElement).value as 'csv' | 'json';
+    void busy(() => o.exportTable(format, scope));
   };
   const choices = (): AnonymizeChoices => ({
     removePayload: (form.elements.namedItem('anonPayload') as HTMLInputElement).checked,

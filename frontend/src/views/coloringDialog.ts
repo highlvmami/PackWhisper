@@ -3,7 +3,8 @@
 import { t } from '../i18n';
 import { escapeHtml } from '../format';
 import { moveColumn } from '../columns';
-import { DEFAULT_RULES, safeColor, type ColoringRule } from '../coloring';
+import { DEFAULT_RULES, rulesFromFile, rulesToFile, safeColor, type ColoringRule } from '../coloring';
+import { saveBlob } from '../exportImage';
 import { parseFilter } from '../filter';
 
 export function openColoringDialog(
@@ -39,6 +40,9 @@ export function openColoringDialog(
         <div class="dialog-actions">
           <button type="button" class="ghost" data-add>${escapeHtml(t('coloring.add'))}</button>
           <button type="button" class="ghost" data-reset>${escapeHtml(t('coloring.reset'))}</button>
+          <button type="button" class="ghost" data-export>${escapeHtml(t('coloring.export'))}</button>
+          <button type="button" class="ghost" data-import>${escapeHtml(t('coloring.import'))}</button>
+          <input type="file" accept=".json,application/json" hidden data-file />
           <span class="spacer"></span>
           <button value="cancel" class="ghost">${escapeHtml(t('settings.cancel'))}</button>
           <button type="button" data-ok>${escapeHtml(t('columns.apply'))}</button>
@@ -61,6 +65,15 @@ export function openColoringDialog(
     dialog.querySelectorAll<HTMLElement>('[data-del]').forEach((b) => b.addEventListener('click', () => { sync(); rules.splice(Number(b.dataset.del), 1); render(); }));
     q('[data-add]').addEventListener('click', () => { sync(); rules.push({ name: t('coloring.newRule'), filter: '', color: '#38bdf8', enabled: true }); render(); });
     q('[data-reset]').addEventListener('click', () => { sync(); rules = DEFAULT_RULES.map((r) => ({ ...r })); render(); });
+    q('[data-export]').addEventListener('click', () => { sync(); saveBlob(new Blob([rulesToFile(rules)], { type: 'application/json' }), 'colour-rules.json'); });
+    q('[data-import]').addEventListener('click', () => q('[data-file]').click());
+    q('[data-file]').addEventListener('change', async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      const imported = rulesFromFile(await file.text());
+      if (imported && imported.length > 0) { rules = imported; render(); }
+      else dialog.querySelector('h2')!.insertAdjacentHTML('afterend', `<p class="warn-note" role="alert">${escapeHtml(t('coloring.importBad'))}</p>`);
+    });
     q('[data-ok]').addEventListener('click', () => {
       sync();
       // Default rules keep their id as name so the translation survives a language change.

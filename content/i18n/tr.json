@@ -794,6 +794,11 @@
         "mac": "MAC",
         "dns": "DNS"
       }
+    },
+    "table": {
+      "title": "Tablo (CSV veya JSON)",
+      "help": "Paket listesi bir hesap tablosu olarak: numara, zaman, adresler, portlar, protokol, uzunluk ve bilgi metni. Paket içerikleri dahil değildir.",
+      "button": "Tabloyu kaydet"
     }
   },
   "menu": {
@@ -919,7 +924,10 @@
       "http": "HTTP",
       "arp": "ARP ve DHCP",
       "icmp": "ICMP"
-    }
+    },
+    "export": "Dışa aktar…",
+    "import": "İçe aktar…",
+    "importBad": "Bu dosya bir PackWhisper renk kuralı dosyası değil."
   },
   "start": {
     "title": "PackWhisper",

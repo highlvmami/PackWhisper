@@ -26,3 +26,11 @@ export function sortRows<T extends Row>(rows: readonly T[], key: string, descend
     return String(x ?? '').localeCompare(String(y ?? ''), undefined, { numeric: true }) * dir;
   });
 }
+
+/** The packet list as a table (item 22). Only what the list shows; payload bytes are never part of it. */
+export function packetRowsToTable(rows: readonly { n: number; t: number; src: string; dst: string; proto: string; len: number; info: string; srcPort?: number | null; dstPort?: number | null; flags?: string[] | null }[]): Row[] {
+  return rows.map((r) => ({
+    no: r.n, time: new Date(r.t).toISOString(), source: r.src, sourcePort: r.srcPort ?? null, destination: r.dst, destinationPort: r.dstPort ?? null,
+    protocol: r.proto, length: r.len, flags: r.flags?.join(' ') ?? '', info: r.info,
+  }));
+}

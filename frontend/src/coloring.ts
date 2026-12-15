@@ -49,3 +49,22 @@ export function compileRules(rules: readonly ColoringRule[]): CompiledRules {
 export function safeColor(color: string): string | null {
   return /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : null;
 }
+
+/** Colour rules as a small file (item 22) and back; anything that is not a rule is dropped. */
+export function rulesToFile(rules: readonly ColoringRule[]): string {
+  return JSON.stringify({ format: 'packwhisper-colour-rules', version: 1, rules }, null, 2);
+}
+
+export function rulesFromFile(text: string): ColoringRule[] | null {
+  try {
+    const data = JSON.parse(text) as { format?: string; rules?: unknown };
+    if (data.format !== 'packwhisper-colour-rules' || !Array.isArray(data.rules)) return null;
+    const out: ColoringRule[] = [];
+    for (const r of data.rules.slice(0, 100) as Partial<ColoringRule>[]) {
+      const color = typeof r.color === 'string' ? safeColor(r.color) : null;
+      if (typeof r.name !== 'string' || typeof r.filter !== 'string' || !color) continue;
+      out.push({ name: r.name.slice(0, 60), filter: r.filter.slice(0, 500), color, enabled: r.enabled !== false });
+    }
+    return out;
+  } catch { return null; }
+}

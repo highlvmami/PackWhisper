@@ -794,6 +794,11 @@
         "mac": "MAC",
         "dns": "DNS"
       }
+    },
+    "table": {
+      "title": "Table (CSV or JSON)",
+      "help": "The packet list as a spreadsheet table: number, time, addresses, ports, protocol, length and the info text. No packet contents are included.",
+      "button": "Save table"
     }
   },
   "menu": {
@@ -919,7 +924,10 @@
       "http": "HTTP",
       "arp": "ARP and DHCP",
       "icmp": "ICMP"
-    }
+    },
+    "export": "Export…",
+    "import": "Import…",
+    "importBad": "That file is not a PackWhisper colour rule file."
   },
   "start": {
     "title": "PackWhisper",
