@@ -44,7 +44,18 @@ export function theme(): Theme {
 }
 
 /** Categorical colours for applications / protocols: distinct on both themes. */
-export const SERIES_COLORS = ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#84cc16', '#6366f1', '#ef4444'];
+const STANDARD_SERIES = ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#84cc16', '#6366f1', '#ef4444'];
+/** Okabe-Ito based set: stays distinguishable for deuteranopia, protanopia and tritanopia. */
+const COLOR_BLIND_SERIES = ['#56b4e9', '#e69f00', '#2fc79a', '#f0e442', '#4b8fe0', '#d55e00', '#cc79a7', '#a0a8b8', '#9bd8f5', '#aa4499'];
+
+/** Mutated in place by {@link setPalette}, so every importer sees the current colours. */
+export const SERIES_COLORS: string[] = [...STANDARD_SERIES];
+
+export type PaletteName = 'standard' | 'colorBlind';
+
+export function setPalette(name: PaletteName): void {
+  SERIES_COLORS.splice(0, SERIES_COLORS.length, ...(name === 'colorBlind' ? COLOR_BLIND_SERIES : STANDARD_SERIES));
+}
 
 export function seriesColor(index: number): string {
   return SERIES_COLORS[index % SERIES_COLORS.length];

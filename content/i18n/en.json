@@ -136,7 +136,13 @@
     "capture": "Capture",
     "ringBuffer": "Memory limit (MB)",
     "ringBufferHelp": "When the limit is reached the oldest packets are dropped (ring buffer), so long captures don't slow your computer down.",
-    "ringBufferPackets": "Max packets (0 = no limit)"
+    "ringBufferPackets": "Max packets (0 = no limit)",
+    "palette": "Colour palette",
+    "palettes": {
+      "standard": "Standard",
+      "colorBlind": "Colour-blind friendly"
+    },
+    "paletteHelp": "The colour-blind friendly palette uses blue, orange, green and pink tones for packet rows and charts. Rows also carry text badges, so colour is never the only cue."
   },
   "errors": {
     "generic": "Something unexpected happened.",
@@ -974,7 +980,8 @@
     "modes": "Work modes",
     "splitLeft": "Resize left panel",
     "splitRight": "Resize right panel",
-    "skip": "Skip to the packet list"
+    "skip": "Skip to the packet list",
+    "sparkline": "Line chart with {count} values: latest {last}, lowest {min}, highest {max}"
   },
   "charts": {
     "seqack": "Seq/ACK",

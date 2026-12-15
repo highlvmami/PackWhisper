@@ -136,7 +136,13 @@
     "capture": "Yakalama",
     "ringBuffer": "Bellek sınırı (MB)",
     "ringBufferHelp": "Sınıra ulaşınca en eski paketler atılır (halka tampon). Uzun kayıtlarda bilgisayarın yavaşlamaz.",
-    "ringBufferPackets": "En fazla paket (0 = sınırsız)"
+    "ringBufferPackets": "En fazla paket (0 = sınırsız)",
+    "palette": "Renk paleti",
+    "palettes": {
+      "standard": "Standart",
+      "colorBlind": "Renk körlüğüne uygun"
+    },
+    "paletteHelp": "Renk körlüğüne uygun palet paket satırlarında ve grafiklerde mavi, turuncu, yeşil ve pembe tonlarını kullanır. Satırlarda renkle birlikte yazılı rozetler de bulunur."
   },
   "errors": {
     "generic": "Beklenmeyen bir hata oluştu.",
@@ -974,7 +980,8 @@
     "modes": "Çalışma kipleri",
     "splitLeft": "Sol paneli yeniden boyutlandır",
     "splitRight": "Sağ paneli yeniden boyutlandır",
-    "skip": "Paket listesine geç"
+    "skip": "Paket listesine geç",
+    "sparkline": "{count} değerli çizgi grafik: son değer {last}, en düşük {min}, en yüksek {max}"
   },
   "charts": {
     "seqack": "Seq/ACK",

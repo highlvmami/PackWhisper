@@ -2,6 +2,9 @@ namespace PackWhisper.Core.Settings;
 
 public enum ThemeMode { Dark, Light, System, Contrast }
 
+/// <summary>Colours of packet rows and charts. ColorBlind uses a palette that stays distinguishable for the common kinds of colour blindness.</summary>
+public enum ColorPalette { Standard, ColorBlind }
+
 public enum UpdateChannel { Stable, Beta }
 
 /// <summary>A packet list column (P10): a built-in column id, or <c>field</c> with a protocol field key.</summary>
@@ -30,6 +33,8 @@ public sealed record AppSettings
     public string Language { get; init; } = "tr";
 
     public ThemeMode Theme { get; init; } = ThemeMode.Dark;
+
+    public ColorPalette Palette { get; init; } = ColorPalette.Standard;
 
     /// <summary>Open the UI in the default browser instead of the app window.</summary>
     public bool OpenInBrowser { get; init; }

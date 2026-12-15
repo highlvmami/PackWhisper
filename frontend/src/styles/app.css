@@ -634,6 +634,11 @@ abbr.term { text-decoration: underline dotted var(--accent); text-underline-offs
 :root[data-theme="contrast"] .pl-row.selected, :root[data-theme="contrast"] .cl-item.selected { outline: 3px solid #ffd400; outline-offset: -3px; }
 :root[data-theme="contrast"] a, :root[data-theme="contrast"] .link { text-decoration: underline; }
 :root[data-theme="contrast"] .muted { color: #d9d9d9; }
+/* Colour-blind safe palette (Okabe-Ito based): blue, orange, bluish green, yellow, reddish purple. Rows also carry text badges, so colour is never the only cue. */
+:root[data-palette="colorblind"] {
+  --accent: #56b4e9; --warn: #f0e442; --error: #e69f00;
+  --c-handshake: #4b8fe0; --c-data: #8a96b0; --c-ack: #2fc79a; --c-retrans: #e69f00; --c-rst: #cc79a7; --c-fin: #9aa0ff; --c-dns: #f0e442; --c-tls: #9bd8f5;
+}
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* I1 guided tour */

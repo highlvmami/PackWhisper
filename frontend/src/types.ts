@@ -227,10 +227,12 @@ export interface CaptureInterface {
 }
 
 export type ThemeMode = 'dark' | 'light' | 'system' | 'contrast';
+export type ColorPalette = 'standard' | 'colorBlind';
 
 export interface AppSettings {
   language: string;
   theme: ThemeMode;
+  palette: ColorPalette;
   openInBrowser: boolean;
   lastInterfaceId: string | null;
   disabledPlugins: string[];

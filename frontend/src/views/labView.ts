@@ -23,7 +23,7 @@ const LOCAL_ONLY: LabKind[] = ['tls', 'spoof'];
 const NO_TIME: LabKind[] = ['routing', 'mac', 'spoof'];
 const SEEDED: LabKind[] = ['reno', 'race', 'window', 'saw', 'nat', 'switch', 'mac', 'http'];
 const ALGORITHMS: TcpAlgorithm[] = ['tahoe', 'reno', 'cubic'];
-const RACE_COLORS: Record<TcpAlgorithm, string> = { tahoe: SERIES_COLORS[2]!, reno: SERIES_COLORS[0]!, cubic: SERIES_COLORS[1]! };
+const raceColors = (): Record<TcpAlgorithm, string> => ({ tahoe: SERIES_COLORS[2]!, reno: SERIES_COLORS[0]!, cubic: SERIES_COLORS[1]! });
 
 const DEFAULT_TCP: TcpParams = { segments: 300, mss: 1460, rttMs: 100, lossRate: 0, bandwidthMbps: 10, bufferPackets: 50, initialSsthresh: 64, initialCwnd: 1, rtoMs: 0, seed: 1 };
 const DEFAULT_ARQ: ArqParams = { segments: 12, windowSize: 4, rttMs: 100, txMs: 10, lossRate: 0.2, timeoutMs: 0, seed: 1 };
@@ -313,7 +313,7 @@ export class LabView {
   }
 
   private legend(): string {
-    return `<div class="lab-legend">${this.tcpResults.map((r) => `<span><i style="background:${RACE_COLORS[r.algorithm]}"></i>${escapeHtml(t(`lab.algorithms.${r.algorithm}`))}</span>`).join('')}</div>`;
+    return `<div class="lab-legend">${this.tcpResults.map((r) => `<span><i style="background:${raceColors()[r.algorithm]}"></i>${escapeHtml(t(`lab.algorithms.${r.algorithm}`))}</span>`).join('')}</div>`;
   }
 
   private phaseLegend(): string {
@@ -349,7 +349,7 @@ export class LabView {
       parts.push(`<path d="${ss}" fill="none" stroke="${th.muted}" stroke-width="1.4" stroke-dasharray="5 4"/>`);
     }
     for (const r of results) {
-      const color = race ? RACE_COLORS[r.algorithm] : th.accent;
+      const color = race ? raceColors()[r.algorithm] : th.accent;
       const d = r.points.map((p, i) => `${i ? 'L' : 'M'}${x(p.timeMs).toFixed(1)},${y(p.cwnd).toFixed(1)}`).join(' ');
       parts.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="2"/>`);
     }

@@ -67,7 +67,7 @@ import { GraphView } from './views/graphView';
 import { buildGraph } from './graph';
 import { FrameMonitor, isReduced, perfSettings } from './perf';
 import { makeGif, safeFileName, saveBlob, savePng, saveSvg } from './exportImage';
-import { theme } from './views/chartKit';
+import { setPalette, theme } from './views/chartKit';
 import type { AppInfo, AppSettings, Bookmark, RecentFile, SavedFilter, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, SessionStatus, UpdateStatus } from './types';
 
 interface State {
@@ -996,6 +996,8 @@ function applyTheme(settings: AppSettings): void {
   const wantsContrast = settings.theme === 'contrast' || (settings.theme === 'system' && window.matchMedia('(prefers-contrast: more)').matches);
   const dark = settings.theme === 'system' ? window.matchMedia('(prefers-color-scheme: dark)').matches : settings.theme === 'dark';
   document.documentElement.dataset.theme = wantsContrast ? 'contrast' : dark ? 'dark' : 'light';
+  document.documentElement.dataset.palette = settings.palette === 'colorBlind' ? 'colorblind' : 'standard';
+  setPalette(settings.palette === 'colorBlind' ? 'colorBlind' : 'standard');
   timeline.redraw();
   charts.refresh();
   void worldMap.refresh();

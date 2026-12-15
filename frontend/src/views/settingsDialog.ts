@@ -52,6 +52,12 @@ export async function openSettingsDialog(
           ${(['dark', 'light', 'system', 'contrast'] as const).map((m) => `<option value="${m}">${escapeHtml(t(`settings.themes.${m}`))}</option>`).join('')}
         </select>
       </label>
+      <label>${escapeHtml(t('settings.palette'))}
+        <select name="palette">
+          ${(['standard', 'colorBlind'] as const).map((m) => `<option value="${m}">${escapeHtml(t(`settings.palettes.${m}`))}</option>`).join('')}
+        </select>
+      </label>
+      <p class="muted small">${escapeHtml(t('settings.paletteHelp'))}</p>
       <label>${escapeHtml(t('perf.mode'))}
         <select name="performanceMode">
           ${(['auto', 'on', 'off'] as const).map((m) => `<option value="${m}">${escapeHtml(t(`perf.${m}`))}</option>`).join('')}
@@ -98,6 +104,7 @@ export async function openSettingsDialog(
   const fill = (s: AppSettings) => {
     (form.elements.namedItem('language') as HTMLSelectElement).value = s.language;
     (form.elements.namedItem('theme') as HTMLSelectElement).value = s.theme;
+    (form.elements.namedItem('palette') as HTMLSelectElement).value = s.palette;
     (form.elements.namedItem('performanceMode') as HTMLSelectElement).value = s.performanceMode ?? 'auto';
     (form.elements.namedItem('openInBrowser') as HTMLInputElement).checked = s.openInBrowser;
     (form.elements.namedItem('autoUpdateCheck') as HTMLInputElement).checked = s.autoUpdateCheck;
@@ -139,6 +146,7 @@ export async function openSettingsDialog(
       ...current,
       language: (form.elements.namedItem('language') as HTMLSelectElement).value,
       theme: (form.elements.namedItem('theme') as HTMLSelectElement).value as AppSettings['theme'],
+      palette: (form.elements.namedItem('palette') as HTMLSelectElement).value as AppSettings['palette'],
       performanceMode: (form.elements.namedItem('performanceMode') as HTMLSelectElement).value as AppSettings['performanceMode'],
       openInBrowser: (form.elements.namedItem('openInBrowser') as HTMLInputElement).checked,
       autoUpdateCheck: (form.elements.namedItem('autoUpdateCheck') as HTMLInputElement).checked,
