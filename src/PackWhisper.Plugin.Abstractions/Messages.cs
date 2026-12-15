@@ -80,6 +80,22 @@ public sealed record TlsHello(
     public NetEventKind Kind => IsClientHello ? NetEventKind.TlsClientHello : NetEventKind.TlsServerHello;
 }
 
+/// <summary>Details of the first certificate of a server's chain (visible only before TLS 1.3, where it is encrypted).</summary>
+public sealed record TlsCertificateInfo(
+    string Subject,
+    string Issuer,
+    DateTimeOffset NotBefore,
+    DateTimeOffset NotAfter,
+    string KeyAlgorithm,
+    int KeySize,
+    string SignatureAlgorithm,
+    bool SelfSigned,
+    IReadOnlyList<string> Names,
+    int ChainLength) : IProtocolMessage
+{
+    public NetEventKind Kind => NetEventKind.TlsCertificate;
+}
+
 /// <param name="Version">QUIC version from a long header, e.g. "QUIC v1" (RFC 9000); null for short headers.</param>
 public sealed record QuicPacketInfo(string? Version, string PacketType, string? DestinationConnectionId) : IProtocolMessage
 {

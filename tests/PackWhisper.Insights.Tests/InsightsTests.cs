@@ -15,7 +15,7 @@ public class InsightsTests
 {
     private const string Client = "192.168.1.20", Server = "93.184.216.34";
 
-    private sealed class Script
+    internal sealed class Script
     {
         private readonly DissectionPipeline _pipeline = new(BuiltInDissectors.Create());
         private readonly NetEventEngine _engine = new(Guid.NewGuid(), streamAnalyzers: BuiltInDissectors.CreateStreamAnalyzers());

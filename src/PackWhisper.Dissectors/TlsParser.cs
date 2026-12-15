@@ -1,3 +1,4 @@
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using PackWhisper.Plugin.Abstractions;
 
@@ -40,6 +41,49 @@ public static class TlsParser
     /// Parses a complete ClientHello (type 1) or ServerHello (type 2) handshake message body.
     /// <paramref name="body"/> starts after the 4-byte handshake header.
     /// </summary>
+    /// <summary>Reads the first certificate of a TLS 1.2 Certificate message. Null when it cannot be parsed.</summary>
+    public static TlsCertificateInfo? ParseCertificate(ReadOnlySpan<byte> body)
+    {
+        if (body.Length < 6) return null;
+        var total = (body[0] << 16) | (body[1] << 8) | body[2];
+        var first = (body[3] << 16) | (body[4] << 8) | body[5];
+        if (first <= 0 || 6 + first > body.Length) return null;
+        var chain = 0;
+        for (var p = 3; p + 3 <= body.Length && p < 3 + total;)
+        {
+            var len = (body[p] << 16) | (body[p + 1] << 8) | body[p + 2];
+            if (len <= 0 || p + 3 + len > body.Length) break;
+            chain++;
+            p += 3 + len;
+        }
+
+        try
+        {
+            using var cert = new X509Certificate2(body.Slice(6, first).ToArray());
+            var names = new List<string>();
+            foreach (var ext in cert.Extensions)
+            {
+                if (ext.Oid?.Value != "2.5.29.17") continue;
+                // The text format differs by platform: "DNS Name=a.example" on Windows, "DNS:a.example" with OpenSSL.
+                foreach (var token in ext.Format(true).Split(new[] { '\n', ',' }, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var t = token.Trim();
+                    if (t.StartsWith("DNS Name=", StringComparison.OrdinalIgnoreCase)) names.Add(t[9..].Trim());
+                    else if (t.StartsWith("DNS:", StringComparison.OrdinalIgnoreCase)) names.Add(t[4..].Trim());
+                }
+            }
+
+            var keyName = cert.PublicKey.Oid.FriendlyName ?? cert.PublicKey.Oid.Value ?? "?";
+            var keySize = cert.PublicKey.GetRSAPublicKey()?.KeySize ?? cert.PublicKey.GetECDsaPublicKey()?.KeySize ?? 0;
+            return new TlsCertificateInfo(cert.Subject, cert.Issuer, cert.NotBefore.ToUniversalTime(), cert.NotAfter.ToUniversalTime(), keyName, keySize,
+                cert.SignatureAlgorithm.FriendlyName ?? cert.SignatureAlgorithm.Value ?? "?", cert.Subject == cert.Issuer, names.Take(20).ToArray(), Math.Max(chain, 1));
+        }
+        catch (System.Security.Cryptography.CryptographicException)
+        {
+            return null;
+        }
+    }
+
     public static TlsHello ParseHello(int handshakeType, ReadOnlySpan<byte> body)
     {
         var client = handshakeType == 1;
@@ -219,12 +263,13 @@ public sealed class TlsStreamAnalyzer : IStreamAnalyzer
         private readonly Direction _client = new();
         private readonly Direction _server = new();
 
-        public bool Done => (_client.Hello && _server.Hello) || _client.Failed || _server.Failed;
+        // The server direction goes on after its hello until the certificate was read (or cannot be read: TLS 1.3, encrypted).
+        public bool Done => (_client.Hello && _server.Hello && _server.CertificateDone) || _client.Failed || _server.Failed;
 
         public IReadOnlyList<IProtocolMessage> Feed(bool fromClient, ReadOnlySpan<byte> data)
         {
             var dir = fromClient ? _client : _server;
-            if (dir.Hello || dir.Failed) return [];
+            if (dir.Failed || (dir.Hello && (fromClient || dir.CertificateDone))) return [];
             dir.Records.AddRange(data.ToArray());
             var result = new List<IProtocolMessage>();
 
@@ -250,16 +295,19 @@ public sealed class TlsStreamAnalyzer : IStreamAnalyzer
 
             // 2. Parse complete handshake messages until the hello.
             var hs = dir.Handshake;
-            while (!dir.Hello && hs.Count >= 4)
+            while (!dir.CertificateDone && hs.Count >= 4)
             {
                 var length = (hs[1] << 16) | (hs[2] << 8) | hs[3];
                 if (hs.Count - 4 < length) break;
                 int type = hs[0];
-                if (type is 1 or 2)
+                if (!dir.Hello && type is 1 or 2)
                 {
                     try
                     {
-                        result.Add(TlsParser.ParseHello(type, hs.GetRange(4, length).ToArray()));
+                        var hello = TlsParser.ParseHello(type, hs.GetRange(4, length).ToArray());
+                        result.Add(hello);
+                        // TLS 1.3 sends the certificate encrypted, so there is nothing more to read.
+                        if (type == 2 && hello.Version.Contains("1.3", StringComparison.Ordinal)) dir.CertificateDone = true;
                     }
                     catch (Exception ex) when (ex is ArgumentOutOfRangeException or IndexOutOfRangeException)
                     {
@@ -267,10 +315,19 @@ public sealed class TlsStreamAnalyzer : IStreamAnalyzer
                     }
 
                     dir.Hello = true;
+                    if (type == 1) dir.CertificateDone = true;
                 }
+                else if (dir.Hello && type == 11)
+                {
+                    if (TlsParser.ParseCertificate(hs.GetRange(4, length).ToArray()) is { } info) result.Add(info);
+                    dir.CertificateDone = true;
+                }
+                else if (dir.Hello && type == 14) dir.CertificateDone = true; // ServerHelloDone: no certificate came
 
                 hs.RemoveRange(0, 4 + length);
             }
+
+            if (dir.Encrypted && dir.Hello) dir.CertificateDone = true;
 
             if (dir.Records.Count + dir.Handshake.Count > Limit) dir.Failed = true;
             return result;
@@ -281,6 +338,7 @@ public sealed class TlsStreamAnalyzer : IStreamAnalyzer
             public List<byte> Records { get; } = new();
             public List<byte> Handshake { get; } = new();
             public bool Hello { get; set; }
+            public bool CertificateDone { get; set; }
             public bool Failed { get; set; }
             public bool Encrypted { get; set; }
         }

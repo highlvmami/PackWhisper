@@ -35,6 +35,10 @@ public class Connection
     public SortedSet<string> Protocols { get; } = new(StringComparer.Ordinal);
     public string? TlsServerName { get; internal set; }
     public string? TlsVersion { get; internal set; }
+    /// <summary>Cipher suite the server selected, as a name when known.</summary>
+    public string? TlsCipher { get; internal set; }
+    /// <summary>First certificate of the server chain, when it was sent in the clear.</summary>
+    public TlsCertificateInfo? TlsCertificate { get; internal set; }
     public IReadOnlyList<string> Alpn { get; internal set; } = [];
     public string? QuicVersion { get; internal set; }
     public int HttpRequests { get; internal set; }

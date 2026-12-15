@@ -19,6 +19,8 @@ public enum NetEventKind
     IcmpEchoRequest, IcmpEchoReply, IcmpTimeExceeded, IcmpDestinationUnreachable, IcmpOther,
     DhcpDiscover, DhcpOffer, DhcpRequest, DhcpAck, DhcpOther,
     UdpDatagram, RttSample, SuspiciousActivity,
+    /// <summary>The certificate a TLS 1.2 (or older) server sent in the clear.</summary>
+    TlsCertificate,
 }
 
 /// <summary>Direction relative to this computer.</summary>

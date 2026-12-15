@@ -52,6 +52,14 @@ public static class AnalysisEndpoints
         a.MapGet("/trackers", (SessionManager s, GeoService geo, TrackerService trackers) =>
             Results.Ok(new { list = new { trackers.List.Name, trackers.List.Version, trackers.List.Count }, apps = TrackerReport.Analyze(Input(s, geo), trackers.List) }));
 
+        // Stage 16: story (12), timeline (13), latency (14), TCP diagnosis (15), TLS (16), DNS report (17).
+        a.MapGet("/story", (SessionManager s, GeoService geo) => Results.Ok(Story.Build(Input(s, geo))));
+        a.MapGet("/timeline", (SessionManager s, GeoService geo, int? buckets) => Results.Ok(Timeline.Build(Input(s, geo), buckets ?? 60)));
+        a.MapGet("/latency", (SessionManager s, GeoService geo) => Results.Ok(AppLatency.Build(Input(s, geo))));
+        a.MapGet("/tcp", (SessionManager s, GeoService geo) => Results.Ok(TcpDiagnosis.Build(Input(s, geo))));
+        a.MapGet("/tls", (SessionManager s, GeoService geo) => Results.Ok(TlsReport.Build(Input(s, geo))));
+        a.MapGet("/dnsreport", (SessionManager s, GeoService geo) => Results.Ok(DnsReport.Build(Input(s, geo))));
+
         // N4
         a.MapGet("/plaintext", (SessionManager s, GeoService geo) => Results.Ok(PlaintextWarnings.Analyze(Input(s, geo))));
 

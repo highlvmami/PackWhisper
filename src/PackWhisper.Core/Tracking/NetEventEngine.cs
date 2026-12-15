@@ -634,11 +634,16 @@ public sealed class NetEventEngine
                     else
                     {
                         tc.TlsVersion = hello.Version;
+                        if (hello.CipherSuites.Count > 0) tc.TlsCipher = hello.CipherSuites[0];
                         if (hello.Alpn.Count > 0) tc.Alpn = hello.Alpn;
                     }
                 }
 
                 summary = hello.IsClientHello ? $"TLS ClientHello SNI={hello.ServerName}" : $"TLS ServerHello {hello.Version}";
+                break;
+            case TlsCertificateInfo certificate:
+                if (ctx.Connection is { } cc) cc.TlsCertificate = certificate;
+                summary = $"TLS certificate {certificate.Subject}";
                 break;
             case HttpMessage http:
                 if (ctx.Connection is { } hc)

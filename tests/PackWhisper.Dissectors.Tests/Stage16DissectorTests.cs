@@ -295,3 +295,37 @@ public class Stage16DissectorTests
         Assert.Contains(p.Layers[^1].Fields, f => f.Key == "websocket.text" && f.Value == "hello");
     }
 }
+
+public class TlsCertificateTests
+{
+    private static byte[] Record(byte type, byte[] body) => [type, 3, 3, (byte)(body.Length >> 8), (byte)body.Length, .. body];
+
+    private static byte[] Handshake(byte type, byte[] body) => [type, (byte)(body.Length >> 16), (byte)(body.Length >> 8), (byte)body.Length, .. body];
+
+    [Fact]
+    public void Server_flight_yields_hello_cipher_and_certificate_details()
+    {
+        using var rsa = System.Security.Cryptography.RSA.Create(2048);
+        var request = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=test.example", rsa, System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1);
+        var san = new System.Security.Cryptography.X509Certificates.SubjectAlternativeNameBuilder();
+        san.AddDnsName("test.example");
+        request.CertificateExtensions.Add(san.Build());
+        using var cert = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-10), DateTimeOffset.UtcNow.AddDays(5));
+        var der = cert.RawData;
+
+        // ServerHello: version 1.2, random, empty session id, cipher 0xC02F (ECDHE-RSA-AES128-GCM-SHA256), compression 0.
+        byte[] serverHello = [3, 3, .. new byte[32], 0, 0xC0, 0x2F, 0];
+        var certMessage = new byte[] { (byte)((der.Length + 3) >> 16), (byte)((der.Length + 3) >> 8), (byte)(der.Length + 3), (byte)(der.Length >> 16), (byte)(der.Length >> 8), (byte)der.Length }.Concat(der).ToArray();
+        var flight = Record(22, [.. Handshake(2, serverHello), .. Handshake(11, certMessage), .. Handshake(14, [])]);
+
+        var parser = new TlsStreamAnalyzer().CreateParser();
+        var messages = parser.Feed(false, flight);
+        Assert.Contains(messages, m => m is PackWhisper.Plugin.Abstractions.TlsHello { IsClientHello: false } h && h.CipherSuites[0].Contains("ECDHE_RSA", StringComparison.Ordinal));
+        var info = Assert.Single(messages.OfType<PackWhisper.Plugin.Abstractions.TlsCertificateInfo>());
+        Assert.Equal("CN=test.example", info.Subject);
+        Assert.True(info.SelfSigned);
+        Assert.Equal(2048, info.KeySize);
+        Assert.Contains("test.example", info.Names);
+        Assert.InRange((info.NotAfter - DateTimeOffset.UtcNow).TotalDays, 4, 6);
+    }
+}
