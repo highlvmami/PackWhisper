@@ -135,11 +135,12 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 .left-panel, .right-panel { background: var(--panel); min-height: 0; overflow: hidden; }
 .left-panel { border-right: 1px solid var(--border); }
 .right-panel { border-left: 1px solid var(--border); overflow-y: auto; padding: 10px 14px; }
-.center { display: grid; grid-template-rows: auto 1fr; min-height: 0; min-width: 0; }
+.center { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.center > .file-tabs, .center > .tabs { flex: none; }
 .tabs { display: flex; gap: 2px; padding: 4px 6px 0; background: var(--panel); border-bottom: 1px solid var(--border); overflow-x: auto; }
 .tab { background: transparent !important; color: var(--muted) !important; border: none !important; border-bottom: 2px solid transparent !important; border-radius: 0; font-weight: 500 !important; white-space: nowrap; }
 .tab.active { color: var(--text) !important; border-bottom-color: var(--accent) !important; }
-.tab-pages { min-height: 0; position: relative; }
+.tab-pages { min-height: 0; position: relative; flex: 1 1 0; }
 .tab-page { position: absolute; inset: 0; overflow: hidden; }
 .empty { color: var(--muted); padding: 32px 16px; text-align: center; }
 .pl-row.future { opacity: .35; }
