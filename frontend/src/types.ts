@@ -101,6 +101,8 @@ export interface AppSocketsInfo {
   pids: number[];
   tcp: number;
   udp: number;
+  /** "chrome.exe ← explorer.exe": who started this application (Windows). */
+  ancestors?: string | null;
 }
 
 export interface TcpEventDetails {

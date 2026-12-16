@@ -3,7 +3,7 @@
 // (live capture on Windows); files have no process information.
 import { t } from '../i18n';
 import { escapeHtml, formatBytes } from '../format';
-import type { ConnectionInfo } from '../types';
+import type { AppSocketsInfo, ConnectionInfo } from '../types';
 
 export type GroupBy = 'none' | 'app' | 'domain';
 const MAX_RENDERED = 600;
@@ -16,6 +16,10 @@ export class ConnectionList {
   private queued = false;
   private readonly body: HTMLElement;
   private readonly head: HTMLElement;
+  private apps: AppSocketsInfo[] = [];
+  private followed: string | null = null;
+  /** Called when the user picks an application to follow (null = all applications). */
+  onFollow: ((name: string | null) => void) | null = null;
 
   constructor(host: HTMLElement, private readonly onSelect: (key: string) => void) {
     host.classList.add('connection-list');
@@ -58,22 +62,56 @@ export class ConnectionList {
     this.queue();
   }
 
+  /** Applications with open sockets (live capture on Windows); feeds the follow selector. */
+  setApps(apps: AppSocketsInfo[]): void {
+    const names = (list: AppSocketsInfo[]) => list.map((a) => `${a.name}|${a.ancestors ?? ''}`).join(';');
+    if (names(apps) === names(this.apps)) return;
+    this.apps = apps;
+    this.renderHead();
+  }
+
+  /** The followed application, set from outside when the display filter changes. */
+  setFollowed(name: string | null): void {
+    if (name === this.followed) return;
+    this.followed = name;
+    this.renderHead();
+  }
+
   retranslate(): void {
     this.renderHead();
     this.queue();
   }
 
   private renderHead(): void {
+    const names = [...new Set(this.apps.map((a) => a.name))].sort((a, b) => a.localeCompare(b));
+    if (this.followed && !names.includes(this.followed)) names.unshift(this.followed);
+    const chain = this.apps.find((a) => a.name === this.followed)?.ancestors;
+    const follow = names.length > 0 || this.followed
+      ? `<label class="muted">${escapeHtml(t('connections.follow'))}
+          <select data-follow>
+            <option value="">${escapeHtml(t('connections.followNone'))}</option>
+            ${names.map((n) => `<option value="${escapeHtml(n)}" ${n === this.followed ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}
+          </select>
+        </label>
+        ${chain ? `<div class="muted cl-tree" title="${escapeHtml(t('connections.followTree'))}">${escapeHtml(chain)}</div>` : ''}`
+      : '';
     this.head.innerHTML = `
       <strong>${escapeHtml(t('connections.title'))}</strong>
       <label class="muted">${escapeHtml(t('connections.groupBy'))}
         <select data-group>
           ${(['none', 'app', 'domain'] as const).map((g) => `<option value="${g}" ${g === this.groupBy ? 'selected' : ''}>${escapeHtml(t(`connections.group.${g}`))}</option>`).join('')}
         </select>
-      </label>`;
+      </label>
+      ${follow}`;
     this.head.querySelector<HTMLSelectElement>('[data-group]')!.onchange = (e) => {
       this.groupBy = (e.target as HTMLSelectElement).value as GroupBy;
       this.queue();
+    };
+    const sel = this.head.querySelector<HTMLSelectElement>('[data-follow]');
+    if (sel) sel.onchange = () => {
+      this.followed = sel.value || null;
+      this.renderHead();
+      this.onFollow?.(this.followed);
     };
   }
 

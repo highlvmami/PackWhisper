@@ -6,7 +6,7 @@ using PackWhisper.Plugin.Abstractions;
 namespace PackWhisper.Capture.Processes;
 
 /// <summary>A running application with the local ports it currently uses.</summary>
-public sealed record AppSockets(string Name, IReadOnlyList<int> ProcessIds, IReadOnlyList<int> TcpPorts, IReadOnlyList<int> UdpPorts);
+public sealed record AppSockets(string Name, IReadOnlyList<int> ProcessIds, IReadOnlyList<int> TcpPorts, IReadOnlyList<int> UdpPorts, string? Ancestors = null);
 
 /// <summary>
 /// Maps local sockets to processes (A5) by polling the operating system's socket tables.
@@ -23,6 +23,7 @@ public sealed class ProcessMap : IProcessResolver, IDisposable
 
     private readonly Func<IReadOnlyList<SocketOwner>> _readTable;
     private readonly Func<int, (string Name, string? Path)?> _describe;
+    private readonly Func<IReadOnlyDictionary<int, int>> _readParents;
     private readonly Dictionary<int, (string Name, string? Path)?> _processes = new();
     private readonly object _refreshGate = new();
     private readonly Timer? _timer;
@@ -33,8 +34,10 @@ public sealed class ProcessMap : IProcessResolver, IDisposable
     /// <param name="readTable">Reads the socket table; defaults to the Windows IP Helper API.</param>
     /// <param name="describe">Name and executable path of a process id.</param>
     /// <param name="autoRefresh">Poll in the background (live capture); false for tests.</param>
-    public ProcessMap(Func<IReadOnlyList<SocketOwner>>? readTable = null, Func<int, (string, string?)?>? describe = null, bool autoRefresh = true)
+    public ProcessMap(Func<IReadOnlyList<SocketOwner>>? readTable = null, Func<int, (string, string?)?>? describe = null, bool autoRefresh = true,
+        Func<IReadOnlyDictionary<int, int>>? readParents = null)
     {
+        _readParents = readParents ?? ParentProcesses.Snapshot;
         _readTable = readTable ?? DefaultReader;
         _describe = describe ?? DescribeProcess;
         Refresh();
@@ -67,6 +70,8 @@ public sealed class ProcessMap : IProcessResolver, IDisposable
     public IReadOnlyList<AppSockets> Applications()
     {
         SafeRefresh();
+        IReadOnlyDictionary<int, int> parents;
+        try { parents = _readParents(); } catch (Exception ex) when (ex is not OutOfMemoryException) { parents = new Dictionary<int, int>(); }
         return _table.Values.SelectMany(x => x)
             .Select(s => (Socket: s, Info: Describe(s.ProcessId)))
             .Where(x => x.Info is not null && x.Socket.ProcessId > 4)
@@ -74,7 +79,8 @@ public sealed class ProcessMap : IProcessResolver, IDisposable
             .Select(g => new AppSockets(g.Key,
                 g.Select(x => x.Socket.ProcessId).Distinct().Order().ToArray(),
                 g.Where(x => x.Socket.Transport == ProtocolIds.Tcp).Select(x => x.Socket.LocalPort).Distinct().Order().ToArray(),
-                g.Where(x => x.Socket.Transport == ProtocolIds.Udp).Select(x => x.Socket.LocalPort).Distinct().Order().ToArray()))
+                g.Where(x => x.Socket.Transport == ProtocolIds.Udp).Select(x => x.Socket.LocalPort).Distinct().Order().ToArray(),
+                g.Select(x => ParentProcesses.Chain(x.Socket.ProcessId, parents, pid => Describe(pid)?.Name)).FirstOrDefault(c => c is not null)))
             .OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }

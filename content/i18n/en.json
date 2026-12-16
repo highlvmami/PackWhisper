@@ -648,7 +648,10 @@
       "closed": "Closed",
       "reset": "Reset",
       "flow": "Flow"
-    }
+    },
+    "follow": "Follow application",
+    "followNone": "All applications",
+    "followTree": "Who started this application (parent processes)"
   },
   "arrows": {
     "category": {

@@ -648,7 +648,10 @@
       "closed": "Kapandı",
       "reset": "RST",
       "flow": "Akış"
-    }
+    },
+    "follow": "Uygulamayı izle",
+    "followNone": "Tüm uygulamalar",
+    "followTree": "Bu uygulamayı kimin başlattığı (üst süreçler)"
   },
   "arrows": {
     "category": {

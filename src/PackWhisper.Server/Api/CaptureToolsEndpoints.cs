@@ -38,7 +38,7 @@ public static class CaptureToolsEndpoints
 
         // ---- A5: applications ----
         api.MapGet("/apps", (SessionManager s) =>
-            Results.Ok(s.Processes?.Applications().Select(a => new { a.Name, pids = a.ProcessIds, tcp = a.TcpPorts.Count, udp = a.UdpPorts.Count })
+            Results.Ok(s.Processes?.Applications().Select(a => new { a.Name, pids = a.ProcessIds, tcp = a.TcpPorts.Count, udp = a.UdpPorts.Count, ancestors = a.Ancestors })
                        .ToArray() ?? []));
 
         api.MapGet("/apps/{pid:int}/icon", (int pid, SessionManager s, ServerOptions options) =>

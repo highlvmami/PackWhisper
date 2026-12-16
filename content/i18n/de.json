@@ -466,7 +466,10 @@
       "closed": "Geschlossen",
       "reset": "Zurückgesetzt",
       "flow": "Datenfluss"
-    }
+    },
+    "follow": "Anwendung verfolgen",
+    "followNone": "Alle Anwendungen",
+    "followTree": "Wer diese Anwendung gestartet hat (übergeordnete Prozesse)"
   },
   "arrows": {
     "category": {

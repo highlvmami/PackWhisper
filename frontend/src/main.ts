@@ -235,6 +235,10 @@ const store = new SessionStore();
 const playback = new Playback();
 const list = new PacketList($('[data-list]'), 5000, (n) => void selectPacket(n, 'list'));
 const connections = new ConnectionList($('[data-connections]'), (key) => void selectConnection(key));
+connections.onFollow = (name) => {
+  ui.filter.value = name ? `app:${name.replace(/\.exe$/i, '')}` : '';
+  applyFilter(ui.filter.value);
+};
 const arrows = new ArrowDiagram($('[data-arrows]'), {
   onSelect: (arrow) => {
     setExplain({ kind: 'arrow', arrow });
@@ -1213,6 +1217,16 @@ async function selectConnection(key: string, switchTab = true): Promise<void> {
   }
 }
 
+/** The application a plain `app:name` filter follows, matched to a known application name. */
+function followedApp(text: string): string | null {
+  const m = /^\s*app:(\S+)\s*$/i.exec(text);
+  if (!m) return null;
+  const want = m[1].toLowerCase();
+  const names = new Set<string>();
+  for (const c of store.connections.values()) if (c.app) names.add(c.app);
+  return [...names].find((n) => n.toLowerCase().replace(/\.exe$/, '') === want) ?? null;
+}
+
 function applyFilter(text: string): void {
   state.filterText = text;
   const parsed = parseFilter(text);
@@ -1223,6 +1237,7 @@ function applyFilter(text: string): void {
     return;
   }
   ui.filter.title = t('filter.help');
+  connections.setFollowed(followedApp(text));
   state.filter = parsed.empty ? null : parsed.test;
   const test = parsed.test;
   list.setFilter(parsed.empty ? null : (row) => test(rowTarget(row, rowContext(row))));
@@ -1719,6 +1734,11 @@ async function boot(): Promise<void> {
   setInterval(() => {
     if (state.session?.state !== 'running' && !document.hidden) void loadInterfaces();
   }, 3000);
+  // Applications with open sockets feed the "follow application" selector (Windows only).
+  setInterval(() => {
+    if (document.hidden || state.session?.sourceKind !== 'live') return;
+    api.apps().then((apps) => connections.setApps(apps)).catch(() => undefined);
+  }, 5000);
 }
 
 void boot();
