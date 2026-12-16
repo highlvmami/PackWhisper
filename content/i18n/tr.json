@@ -2351,7 +2351,10 @@
     "glossary": {
       "search": "Ara",
       "about": "Açıklamalardaki altı çizili terimlerin üzerine gelince kısa tanımı görürsün; tıklarsan burası açılır.",
-      "none": "Eşleşen terim yok."
+      "none": "Eşleşen terim yok.",
+      "showPackets": "{count} paketi göster",
+      "noMatch": "Açık yakalamada bu terimi taşıyan paket yok.",
+      "noCapture": "Paketleri görmek için bir yakalama açın."
     }
   },
   "report": {

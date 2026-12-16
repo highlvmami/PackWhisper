@@ -265,6 +265,11 @@ const charts = new ChartsView($('[data-charts]'), {
 const lab = new LabView($('[data-lab]'));
 const toolsView = new ToolsView($('[data-tools]'));
 const learnView = new LearnView($('[data-learn]'), (mode) => setAppMode(mode));
+learnView.capture = {
+  rows: () => list.allRows(),
+  context: rowContext,
+  show: (filter) => { setAppMode(state.session?.sourceKind === 'live' ? 'live' : 'file'); showTab('packets'); useFilter(filter); },
+};
 const analyses = new AnalysisView($('[data-analyses]'), {
   selectedConnection: () => state.selectedConnection,
   packetRows: () => list.allRows(),

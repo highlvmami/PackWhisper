@@ -2107,7 +2107,10 @@
     "glossary": {
       "search": "Buscar",
       "about": "Pasa el cursor por los términos subrayados de las explicaciones para ver una definición breve; haz clic en uno para abrirlo aquí.",
-      "none": "Ningún término coincide."
+      "none": "Ningún término coincide.",
+      "showPackets": "Mostrar {count} paquetes",
+      "noMatch": "Ningún paquete de la captura abierta contiene este término.",
+      "noCapture": "Abra una captura para ver sus paquetes."
     }
   },
   "report": {

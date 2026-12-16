@@ -2,6 +2,8 @@
 // Nothing here is scored or saved: no points, badges or progress files.
 import { api } from '../api';
 import { escapeHtml } from '../format';
+import { countMatches, filterForTerm } from '../glossaryFilters';
+import type { PacketRow } from '../types';
 import { glossaryTerms, loadGlossary, pick, termHtml } from '../glossary';
 import { t } from '../i18n';
 import type { Lesson, LessonStep, Position, QuizQuestion } from '../learnTypes';
@@ -42,6 +44,9 @@ export class LearnView {
   private focusTerm: string | null = null;
   private started = false;
   private error = '';
+
+  /** Lets a glossary term jump to the packets of the open capture that carry it. */
+  capture: { rows(): readonly PacketRow[]; context(row: PacketRow): { app: string | null; bookmarked: boolean }; show(filter: string): void } | null = null;
 
   constructor(private readonly host: HTMLElement, private readonly go: (mode: 'lab' | 'tools') => void) {}
 
@@ -158,7 +163,18 @@ export class LearnView {
     const list = glossaryTerms().filter((g) => !q || [pick(g.term), pick(g.short), pick(g.long), ...(g.aliases ?? [])].some((x) => x.toLowerCase().includes(q)));
     if (list.length === 0) return `<p class="muted">${escapeHtml(t('learn.glossary.none'))}</p>`;
     return `<dl class="glossary-list">${list.map((g) => `<div class="glossary-entry" data-entry="${escapeHtml(g.id)}"><dt>${escapeHtml(pick(g.term))}</dt>
-      <dd><b>${escapeHtml(pick(g.short))}</b> ${escapeHtml(pick(g.long))}${g.kurose ? ` <span class="muted">${escapeHtml(t('explain.kurose', { section: g.kurose }))}</span>` : ''}</dd></div>`).join('')}</dl>`;
+      <dd><b>${escapeHtml(pick(g.short))}</b> ${escapeHtml(pick(g.long))}${g.kurose ? ` <span class="muted">${escapeHtml(t('explain.kurose', { section: g.kurose }))}</span>` : ''}${this.jumpHtml(g.id)}</dd></div>`).join('')}</dl>`;
+  }
+
+  /** "Show packets with this" button for terms a packet can carry, with the number of matches in the open capture. */
+  private jumpHtml(id: string): string {
+    if (!this.capture || !filterForTerm(id)) return '';
+    const rows = this.capture.rows();
+    if (rows.length === 0) return `<div class="muted">${escapeHtml(t('learn.glossary.noCapture'))}</div>`;
+    const n = countMatches(id, rows, this.capture.context);
+    return n > 0
+      ? `<div><button type="button" class="ghost" data-term-packets="${escapeHtml(id)}">${escapeHtml(t('learn.glossary.showPackets', { count: n }))}</button></div>`
+      : `<div class="muted">${escapeHtml(t('learn.glossary.noMatch'))}</div>`;
   }
 
   // ----- behaviour -----
@@ -181,11 +197,19 @@ export class LearnView {
     }));
     q('[data-quiz-next]')?.addEventListener('click', () => { if (this.quiz) { this.quiz.index++; this.quiz.chosen = null; this.render(); } });
 
+    this.bindJump();
     q<HTMLInputElement>('[data-search]')?.addEventListener('input', (e) => {
       this.search = (e.target as HTMLInputElement).value;
       const main = this.host.querySelector('.learn-main');
-      if (main) main.innerHTML = this.glossaryHtml();
+      if (main) { main.innerHTML = this.glossaryHtml(); this.bindJump(); }
     });
+  }
+
+  private bindJump(): void {
+    this.host.querySelectorAll<HTMLButtonElement>('[data-term-packets]').forEach((b) => b.addEventListener('click', () => {
+      const f = filterForTerm(b.dataset.termPackets!);
+      if (f) this.capture?.show(f);
+    }));
   }
 
   private async openLesson(id: string): Promise<void> {

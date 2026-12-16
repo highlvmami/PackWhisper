@@ -2107,7 +2107,10 @@
     "glossary": {
       "search": "Suchen",
       "about": "Fahre in Erklärungen über unterstrichene Begriffe, um eine kurze Definition zu sehen; klicke auf einen, um ihn hier zu öffnen.",
-      "none": "Kein passender Begriff."
+      "none": "Kein passender Begriff.",
+      "showPackets": "{count} Pakete anzeigen",
+      "noMatch": "Kein Paket der geöffneten Aufnahme enthält diesen Begriff.",
+      "noCapture": "Öffnen Sie eine Aufnahme, um die Pakete zu sehen."
     }
   },
   "report": {

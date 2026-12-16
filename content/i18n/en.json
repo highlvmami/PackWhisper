@@ -2351,7 +2351,10 @@
     "glossary": {
       "search": "Search",
       "about": "Hover underlined terms in explanations for a short definition; click one to open it here.",
-      "none": "No matching term."
+      "none": "No matching term.",
+      "showPackets": "Show {count} packets",
+      "noMatch": "No packet in the open capture carries this term.",
+      "noCapture": "Open a capture to see its packets."
     }
   },
   "report": {
