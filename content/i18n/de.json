@@ -1980,6 +1980,13 @@
         "ipv4Only": "VLSM funktioniert nur für IPv4.",
         "requests": "Schreibe die Anforderungen als „Name Anzahl“.",
         "noRoom": "Es passt nicht in dieses Netzwerk."
+      },
+      "draw": {
+        "bits": "Adressbits",
+        "parts": "Teile (maßstäblich im Netz)",
+        "network": "Netzbits",
+        "host": "Hostbits",
+        "free": "Frei"
       }
     },
     "ip": {

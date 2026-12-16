@@ -2217,6 +2217,13 @@
         "ipv4Only": "VLSM works for IPv4 only.",
         "requests": "Write the requests as 'name count'.",
         "noRoom": "It does not fit in this network."
+      },
+      "draw": {
+        "bits": "Address bits",
+        "parts": "Parts (to scale within the network)",
+        "network": "Network bits",
+        "host": "Host bits",
+        "free": "Free"
       }
     },
     "ip": {

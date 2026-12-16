@@ -19,6 +19,7 @@
 | 15 | Ek özellikler | Dosya çıkarma, TLS çözme, RTP, yeni protokoller, kayıt düzenleme, yolculuk animasyonu | Tamam |
 | 16 | Protokoller, analizler, kullanım | 40 yeni protokol, "ne oldu" özeti, zaman çizelgesi, gecikme, TCP/TLS/DNS raporları, IO grafiği, yakalama sihirbazı, kayıtlı süzgeçler, dosya sekmeleri, yeni laboratuvarlar, sessiz kurulum | Tamam (HTTP/3, FTP çıkarma, MLD, Wi-Fi izleme kipi yok) |
 | 17 | Araçlar ve ulaşılabilirlik | Hız ve bufferbloat testi, Wi-Fi analizi, ağ envanteri, izleyici geçmişi ve düz metin uyarıları, örnek eklentiler, komut satırı tamamlama ve PowerShell modülü, renk körlüğü paleti, karşılaştırma raporu, Almanca ve İspanyolca (otomatik çeviri) | Tamam (Wi-Fi ve hız testi gerçek ağda denenmedi) |
+| 18 | İzleme ve özetler | Uygulamayı izle ve süreç ağacı, canlı "şu an ne oluyor" şeridi, klasördeki yakalamaların özet tablosu, sözlük teriminden pakete geçiş, görsel alt ağ çizimi | Tamam (süreç ağacı gerçek Windows'ta denenmedi) |
 
 <details>
 <summary><b>P grubu: profesyonel cila</b></summary>

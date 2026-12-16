@@ -2217,6 +2217,13 @@
         "ipv4Only": "VLSM yalnızca IPv4 için.",
         "requests": "İstekleri 'ad sayı' biçiminde yaz.",
         "noRoom": "Bu ağa sığmıyor."
+      },
+      "draw": {
+        "bits": "Adresin bitleri",
+        "parts": "Bölümler (ağa göre ölçekli)",
+        "network": "Ağ bitleri",
+        "host": "Konak bitleri",
+        "free": "Boş"
       }
     },
     "ip": {

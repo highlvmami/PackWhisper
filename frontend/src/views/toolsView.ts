@@ -4,6 +4,7 @@ import { routeMapSvg } from './routeMap';
 import { api, ApiError } from '../api';
 import { escapeHtml } from '../format';
 import { t } from '../i18n';
+import { bitsDrawing, partsDrawing } from '../subnetDrawing';
 import type { InventoryDevice, SpeedResult, WifiReport, DnsStep, DnsTrace, LanScan, LanSubnet, PingRun, SubnetInfo, SubnetResponse, ToolsStatus, TraceResponse } from '../toolsTypes';
 import { theme } from './chartKit';
 
@@ -277,7 +278,11 @@ export class ToolsView {
         ? `<p class="tool-error">${escapeHtml(t(r.split.errorKey ?? 'errors.generic'))}</p>`
         : `<h3>${escapeHtml(t('tools.subnet.parts'))}</h3><table class="lab-table"><thead><tr><th>${escapeHtml(t('tools.subnet.name'))}</th><th>${escapeHtml(t('tools.subnet.f.network'))}</th><th>${escapeHtml(t('tools.subnet.f.first'))} – ${escapeHtml(t('tools.subnet.f.last'))}</th><th>${escapeHtml(t('tools.subnet.f.usable'))}</th></tr></thead><tbody>${r.split.parts.map((p) => partRow(p.name, p.subnet)).join('')}</tbody></table>`;
     }
-    return `<h3>${escapeHtml(s.input || `${s.address}/${s.prefix}`)}</h3>${main}${split}`;
+    const bits = bitsDrawing(s.binaryAddress, s.prefix, { network: t('tools.subnet.draw.network'), host: t('tools.subnet.draw.host') });
+    const blocks = r.split && !r.split.errorKey && !r.split.error && r.split.parts.length > 0
+      ? `<h3>${escapeHtml(t('tools.subnet.draw.parts'))}</h3>${partsDrawing(s, r.split.parts, t('tools.subnet.draw.free'))}`
+      : '';
+    return `<h3>${escapeHtml(s.input || `${s.address}/${s.prefix}`)}</h3><h3>${escapeHtml(t('tools.subnet.draw.bits'))}</h3>${bits}${main}${split}${blocks}`;
   }
 
   private ipHtml(r: import('../toolsTypes').IpInfoResult): string {
