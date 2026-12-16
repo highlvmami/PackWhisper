@@ -685,3 +685,7 @@ abbr.term { text-decoration: underline dotted var(--accent); text-underline-offs
 .sd-free { fill: transparent; stroke-dasharray: 4 3; stroke: var(--muted); }
 .sd-p0 { fill: #3b82f6; } .sd-p1 { fill: #f59e0b; } .sd-p2 { fill: #10b981; }
 .sd-p3 { fill: #a855f7; } .sd-p4 { fill: #ef4444; } .sd-p5 { fill: #06b6d4; }
+.subnet-parts .sd-text { fill: #fff; }
+.subnet-parts .sd-label { fill: #fff; fill-opacity: .85; }
+.subnet-parts .sd-free ~ .sd-text { fill: var(--text); }
+.subnet-parts .sd-free ~ .sd-label { fill: var(--muted); fill-opacity: 1; }

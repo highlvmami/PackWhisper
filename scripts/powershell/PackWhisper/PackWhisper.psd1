@@ -1,6 +1,6 @@
 @{
     RootModule        = 'PackWhisper.psm1'
-    ModuleVersion     = '0.18.0'
+    ModuleVersion     = '0.18.1'
     GUID              = '3b1f5c0e-6d52-4d0a-9e1b-7a4b2c8f9d10'
     Author            = 'highlvmami'
     Description       = 'PowerShell commands for reading and processing capture files with the pwhisper command line tool.'
