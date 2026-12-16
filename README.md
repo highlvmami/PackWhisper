@@ -23,11 +23,11 @@ PackWhisper, bilgisayarının ağ trafiğini yakalayıp ders kitabındaki çizim
 
 Canlı yakalama için Npcap, ya da hazır `.pcap` ve `.pcapng` dosyaları kullanılır; Npcap olmadan dosya açma, demo kayıtları, laboratuvar ve araçlar çalışır. Her bağlantı oklarla çizilir, her paket katmanlarına ve baytlarına ayrılır, yanındaki panel seçtiğin şeyi açıklar. Hız, gecikme, protokol dağılımı ve konuşulan ülkeler grafik ve haritayla gösterilir.
 
-Çözümleme tarafında Wireshark tarzı süzgeçler, akışı takip etme, uzman bilgisi, konuşma tabloları, iki yakalamayı karşılaştırma, uyarı kuralları ve ağ sağlığı geçmişi vardır. İstersen bir SSLKEYLOGFILE ile TLS içeriğini çözebilir, HTTP yanıtlarındaki dosyaları çıkarabilir ve RTP çağrılarını inceleyebilirsin.
+Yaklaşık 70 protokol çözülür: DNS, TLS, HTTP/2, QUIC, SIP, SSH el sıkışması, MQTT, WireGuard, BGP ve daha fazlası. Analizler sayfası bir yakalamayı "ne oldu" özetiyle sade cümlelere döker; ayrıca zaman çizelgesi, uygulama başına gecikme, TCP tanısı, TLS ve DNS raporları, IO grafiği, Wireshark tarzı süzgeçler, akışı takip etme, uzman bilgisi, iki yakalamayı karşılaştırma, uyarı kuralları ve ağ sağlığı geçmişi sunar. Gizlilik sayfası şifresiz alışverişleri açıklar ve uygulamaların izleyici alan adlarına ne kadar bağlandığını zaman içinde gösterir. İstersen bir SSLKEYLOGFILE ile TLS içeriğini çözebilir, HTTP yanıtlarındaki dosyaları çıkarabilir ve RTP çağrılarını inceleyebilirsin. Yakalama sihirbazı, kayıtlı süzgeçler ve süzgeç oluşturucu yeni başlayanlara yardım eder.
 
-Laboratuvarda TCP, paket kaybı, yönlendirme, NAT, anahtarlama, DNS önbelleği ve HTTP sürümleri benzetimlerle adım adım izlenir. Araçlar bölümünde ping, DNS sorgusu, yol izleme, alt ağ hesaplayıcı ve (yalnızca onayınla) yerel ağ keşfi bulunur. Öğrenme bölümünde dersler, sınavlar ve sözlük yer alır; puan ya da rozet yoktur.
+Laboratuvarda TCP, paket kaybı, yönlendirme, NAT, anahtarlama, DNS önbelleği, HTTP sürümleri, TLS el sıkışması ve sahte yanıtlara karşı savunmalar benzetimlerle adım adım izlenir (saldırı yoktur, hiçbir sahte paket gönderilmez). Araçlar bölümünde ping, DNS sorgusu, yol izleme, alt ağ hesaplayıcı, hız ve bufferbloat testi, Wi-Fi kanal analizi ve (yalnızca onayınla) adlandırılabilen, yeni cihazları belirten yerel ağ envanteri bulunur. Öğrenme bölümünde dersler, sınavlar ve sözlük yer alır; puan ya da rozet yoktur.
 
-Paylaşmak için yakalamayı anonimleştirip dışa aktarabilir, rapor üretebilirsin. `pwhisper` komut satırı aracı aynı işleri pencere açmadan yapar. Arayüz Türkçe ve İngilizcedir; Almanca ve İspanyolca ilk sürümde otomatik çeviridir; eklentiler ve profiller desteklenir.
+Paylaşmak için yakalamayı anonimleştirip dışa aktarabilir, rapor üretebilirsin. `pwhisper` komut satırı aracı aynı işleri pencere açmadan yapar; PowerShell, Bash ve Zsh için sekme tamamlama ve bir PowerShell modülü vardır. Arayüz Türkçe ve İngilizcedir; Almanca ve İspanyolca ilk sürümde otomatik çeviridir. Eklentiler (`samples/plugins` altında şablon var), profiller, renk körlüğüne uygun palet ve yüksek karşıtlık teması desteklenir.
 
 ## Ekran görüntüleri
 
@@ -48,7 +48,7 @@ Paylaşmak için yakalamayı anonimleştirip dışa aktarabilir, rapor üretebil
 2. Canlı yakalama için [Npcap](https://npcap.com/#download) gerekir (en az 1.70). Lisansı birlikte dağıtıma izin vermediği için sihirbaz seni resmi sayfaya yönlendirir, sen kurarsın.
 3. Uygulama her açılışta yeni sürüm arar ve tek tıkla günceller. Sihirbazı yeniden çalıştırınca onarım, bileşen ekleme ve kaldırma seçenekleri çıkar.
 
-Kurulumsuz kullanım için sürüm sayfasında taşınabilir bir zip, internetsiz bilgisayarlar için tam paket vardır. Gereksinim Windows 10 veya 11 (x64); arayüz Microsoft Edge WebView2 ile açılır, yoksa varsayılan tarayıcıda açılır. Sürümler henüz kod imzalı olmadığı için SmartScreen uyarı verirse "Ek bilgi" ve "Yine de çalıştır" seçilir.
+Sessiz kurulum için [docs/SILENT_INSTALL.md](docs/SILENT_INSTALL.md) dosyasına bak. Kurulumsuz kullanım için sürüm sayfasında taşınabilir bir zip, internetsiz bilgisayarlar için tam paket vardır. Gereksinim Windows 10 veya 11 (x64); arayüz Microsoft Edge WebView2 ile açılır, yoksa varsayılan tarayıcıda açılır. Sürümler henüz kod imzalı olmadığı için SmartScreen uyarı verirse "Ek bilgi" ve "Yine de çalıştır" seçilir.
 
 ## Kaynaktan derleme
 
@@ -63,7 +63,7 @@ dotnet run --project src/PackWhisper.Desktop
 
 Testler için `dotnet test` ve `cd frontend; npm test` komutları kullanılır. Komut satırı aracı: `dotnet run --project src/PackWhisper.Cli -- help`.
 
-Mimari, eklenti geliştirme, sürüm çıkarma ve performans notları [docs](docs) klasöründedir: [ARCHITECTURE](docs/ARCHITECTURE.md), [PLUGINS](docs/PLUGINS.md), [RELEASE](docs/RELEASE.md), [PERFORMANCE](docs/PERFORMANCE.md), [SIMULATIONS](docs/SIMULATIONS.md). Aşama listesi ve bilinen sınırlamalar [docs/ROADMAP.md](docs/ROADMAP.md) dosyasındadır. Katkı vermek için [CONTRIBUTING.md](CONTRIBUTING.md), güvenlik bildirimi için [SECURITY.md](SECURITY.md) dosyalarına bak.
+Mimari, eklenti geliştirme, sürüm çıkarma ve performans notları [docs](docs) klasöründedir: [ARCHITECTURE](docs/ARCHITECTURE.md), [PLUGINS](docs/PLUGINS.md), [CLI](docs/CLI.md), [RELEASE](docs/RELEASE.md), [PERFORMANCE](docs/PERFORMANCE.md), [SIMULATIONS](docs/SIMULATIONS.md). Aşama listesi ve bilinen sınırlamalar [docs/ROADMAP.md](docs/ROADMAP.md) dosyasındadır. Katkı vermek için [CONTRIBUTING.md](CONTRIBUTING.md), güvenlik bildirimi için [SECURITY.md](SECURITY.md) dosyalarına bak.
 
 ## Katkıda bulunmak
 

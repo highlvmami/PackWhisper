@@ -16,15 +16,28 @@ PackWhisper captures your computer's real network traffic and explains it the wa
 
 Capture live traffic with Npcap or open `.pcap` and `.pcapng` files; without Npcap, files, the demo captures, the lab and the tools still work. Every connection is drawn as an arrow diagram, every packet is split into its layers and bytes, and a side panel explains whatever you select. Throughput, latency, protocol shares and the countries you talk to are shown as charts and a map.
 
-For analysis there are Wireshark-style filters, follow stream, expert information, conversation tables, capture comparison, alerts and a network health history. With an SSLKEYLOGFILE you can decrypt TLS, you can extract files from HTTP responses, and you can inspect RTP calls.
+About 70 protocols are decoded, among them DNS, TLS, HTTP/2, QUIC, SIP, the SSH handshake, MQTT, WireGuard and BGP. The Analyses page turns a capture into plain sentences with a "what happened" summary, and adds a timeline, latency per application, TCP diagnosis, TLS and DNS reports, an IO graph, Wireshark-style filters, follow stream, expert information, capture comparison, alerts and a network health history. The Privacy page explains unencrypted exchanges and shows over time how many tracker domains each application contacts. With an SSLKEYLOGFILE you can decrypt TLS, you can extract files from HTTP responses, and you can inspect RTP calls. A capture wizard, saved filters and a filter builder help beginners.
 
-The lab simulates TCP, packet loss, routing, NAT, switching, DNS caching and HTTP versions step by step. The tools include ping, DNS lookup, traceroute, a subnet calculator and local network discovery (only with your consent). The learning section has lessons, quizzes and a glossary, with no points or badges.
+The lab simulates TCP, packet loss, routing, NAT, switching, DNS caching, HTTP versions, the TLS handshake and the defences against forged answers step by step (nothing offensive; no forged packet is ever sent). The tools include ping, DNS lookup, traceroute, a subnet calculator, a speed and bufferbloat test, a Wi-Fi channel analysis and local network discovery (only with your consent) that remembers devices, lets you name them and points out new ones. The learning section has lessons, quizzes and a glossary, with no points or badges.
 
-To share a capture you can anonymise it and export it, or create a report. The `pwhisper` command line tool does the same jobs without a window. The interface is available in Turkish and English, with first machine-translated German and Spanish versions, and plugins and profiles are supported.
+To share a capture you can anonymise it and export it, or create a report. The `pwhisper` command line tool does the same jobs without a window, with tab completion for PowerShell, Bash and Zsh and a PowerShell module. The interface is available in Turkish and English, with first machine-translated German and Spanish versions. Plugins (a template lives in `samples/plugins`), profiles, a colour-blind friendly palette and a high contrast theme are supported.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/arrows.png" alt="Arrow diagram" /><p align="center">Arrow diagram: an HTTP connection from handshake to close</p></td>
+    <td width="50%"><img src="docs/images/onion.png" alt="Packet layers and hex" /><p align="center">Packet layers and hex view</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/packets.png" alt="Packet list" /><p align="center">Packet list, filter and timeline</p></td>
+    <td width="50%"><img src="docs/images/light.png" alt="Light theme" /><p align="center">Light theme</p></td>
+  </tr>
+</table>
 
 ## Install
 
-Download and run the [setup wizard](https://github.com/highlvmami/PackWhisper/releases/latest/download/PackWhisper-Setup.exe). It is small because it downloads the app during setup. Live capture needs [Npcap](https://npcap.com/#download) 1.70 or newer; PackWhisper never installs it silently or bundles it, and everything else works without it. Windows 10 or 11 (x64) is required. Releases are not code signed yet, so SmartScreen may ask you to choose "More info" and "Run anyway".
+Download and run the [setup wizard](https://github.com/highlvmami/PackWhisper/releases/latest/download/PackWhisper-Setup.exe). It is small because it downloads the app during setup. Live capture needs [Npcap](https://npcap.com/#download) 1.70 or newer; PackWhisper never installs it silently or bundles it, and everything else works without it. A portable zip and a full offline package are on the release page, and [docs/SILENT_INSTALL.en.md](docs/SILENT_INSTALL.en.md) describes unattended setup. Windows 10 or 11 (x64) is required; the interface opens in Microsoft Edge WebView2, or in the default browser if that is missing. Releases are not code signed yet, so SmartScreen may ask you to choose "More info" and "Run anyway".
 
 ## Build from source
 
@@ -62,7 +75,7 @@ See [PRIVACY.en.md](PRIVACY.en.md) and [SECURITY.en.md](SECURITY.en.md).
 
 ## Contributing
 
-I would be glad to build PackWhisper together with others. Reporting a bug, adding a protocol dissector, fixing a translation ([docs/TRANSLATING.en.md](docs/TRANSLATING.en.md)) or making an explanation simpler all help, and a small fix is as welcome as a new feature. If you have an idea, open an issue first and we can talk it through. Start with [CONTRIBUTING.en.md](CONTRIBUTING.en.md); security problems go through [SECURITY.en.md](SECURITY.en.md). Architecture notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the plugin guide in [docs/PLUGINS.md](docs/PLUGINS.md) and the release process in [docs/RELEASE.md](docs/RELEASE.md).
+I would be glad to build PackWhisper together with others. Reporting a bug, adding a protocol dissector, fixing a translation ([docs/TRANSLATING.en.md](docs/TRANSLATING.en.md)) or making an explanation simpler all help, and a small fix is as welcome as a new feature. If you have an idea, open an issue first and we can talk it through. Start with [CONTRIBUTING.en.md](CONTRIBUTING.en.md); security problems go through [SECURITY.en.md](SECURITY.en.md). Architecture notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the plugin guide in [docs/PLUGINS.en.md](docs/PLUGINS.en.md), the command line guide in [docs/CLI.en.md](docs/CLI.en.md) and the release process in [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Code signing policy
 
