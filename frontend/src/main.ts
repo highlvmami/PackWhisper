@@ -26,6 +26,7 @@ import { connectLive } from './live';
 import { onLanguageChange, setLanguage, t } from './i18n';
 import { escapeHtml, formatBytes, formatNumber } from './format';
 import { PacketList } from './views/packetList';
+import { openFolderDialog } from './views/folderDialog';
 import { byteSnapshot, liveNow } from './liveNow';
 import { ConnectionList, displayName } from './views/connectionList';
 import { ArrowDiagram } from './views/arrowDiagram';
@@ -445,6 +446,7 @@ function registerCommands(): void {
   commands.add(
     { id: 'captureWizard', label: 'cmd.captureWizard', icon: 'start', run: () => openCaptureWizard(ui.smallDialog, state.interfaces, state.selectedInterface, (id, plan) => void startWizardCapture(id, plan)), enabled: () => !ui.start.disabled, keywords: 'sihirbaz wizard yakala capture başlat' },
     { id: 'open', label: 'cmd.open', keys: 'Ctrl+O', icon: 'open', run: () => void chooseFile(), enabled: () => state.upload === null, keywords: 'dosya file pcap yükle' },
+    { id: 'folderSummary', label: 'cmd.folderSummary', icon: 'open', run: () => openFolderDialog(ui.smallDialog, (p, r) => api.folderSummary(p, r)), keywords: 'klasör folder dizin özet summary pcap toplu' },
     { id: 'tlsKeys', label: 'cmd.tlsKeys', icon: 'open', run: () => void loadTlsKeys(), keywords: 'tls ssl anahtar key log sslkeylogfile şifre çöz decrypt' },
     { id: 'report', label: 'cmd.report', icon: 'export', run: () => void makeReport(), enabled: () => !ui.save.disabled, keywords: 'rapor report pdf yazdır print' },
     { id: 'save', label: 'cmd.save', keys: 'Ctrl+S', icon: 'save', run: () => openSave(), enabled: () => !ui.save.disabled, keywords: 'export dışa aktar pcapng oturum' },
@@ -691,7 +693,7 @@ const SEP = { separator: true } as const;
 const menuBar = new MenuBar(ui.menubar, [
   {
     id: 'file', label: 'menu.file',
-    entries: () => [cmd('captureWizard'), cmd('open'), recentSubmenuEntries(), cmd('save'), cmd('report'), cmd('exportPng'), cmd('exportSvg'), cmd('exportGif'), SEP, cmd('settings')].flat(),
+    entries: () => [cmd('captureWizard'), cmd('open'), cmd('folderSummary'), recentSubmenuEntries(), cmd('save'), cmd('report'), cmd('exportPng'), cmd('exportSvg'), cmd('exportGif'), SEP, cmd('settings')].flat(),
   },
   { id: 'edit', label: 'menu.edit', entries: () => [cmd('copyRow'), cmd('bookmark'), cmd('markPacket'), cmd('nextMark'), cmd('prevMark'), cmd('timeRef'), cmd('diff'), SEP, cmd('alerts'), cmd('profiles'), cmd('focusFilter'), cmd('clearFilter'), SEP, cmd('gotoPacket'), cmd('palette')] },
   {

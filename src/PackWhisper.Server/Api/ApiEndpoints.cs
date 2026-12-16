@@ -152,6 +152,7 @@ public static class ApiEndpoints
         api.MapHealthApi();
         api.MapProfilesApi();
         api.MapDemoApi();
+        api.MapFolderApi();
         api.MapLearnApi();
 
         api.MapGet("/settings", async (ISettingsStore store) => Results.Ok(await store.LoadAsync()));

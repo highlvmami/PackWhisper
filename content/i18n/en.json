@@ -194,6 +194,9 @@
       "notFound": "Profile not found.",
       "default": "The default profile cannot be deleted.",
       "file": "This file is not a valid PackWhisper profile."
+    },
+    "folder": {
+      "notFound": "Folder not found."
     }
   },
   "desktop": {
@@ -890,7 +893,8 @@
     "tour": "Start the tour",
     "tlsKeys": "Load TLS key log…",
     "journey": "Show the journey of this packet",
-    "captureWizard": "Capture wizard…"
+    "captureWizard": "Capture wizard…",
+    "folderSummary": "Summarise captures in a folder…"
   },
   "palette": {
     "title": "Command palette",
@@ -2614,5 +2618,33 @@
     "deviceError": "Enter a valid address or host name.",
     "start": "Start capture",
     "stopped": "The {n} minutes are over; the capture was stopped."
+  },
+  "folder": {
+    "title": "Captures in a folder",
+    "help": "Type a folder path; every capture file is read and summarised in one table. Files are only read, no packet content is kept.",
+    "placeholder": "C:\\Captures",
+    "path": "Folder path",
+    "recursive": "Include subfolders",
+    "run": "Summarise",
+    "csv": "Save as CSV",
+    "working": "Analysing files, a large folder can take a while…",
+    "totals": "{files} files, {packets} packets, {bytes}",
+    "failed": "{count} files could not be read.",
+    "truncated": "Showing the first 200 files.",
+    "unreadable": "unreadable",
+    "none": "This folder has no pcap, pcapng or cap files.",
+    "col": {
+      "file": "File",
+      "sizeBytes": "Size",
+      "durationSeconds": "Duration",
+      "packets": "Packets",
+      "connections": "Connections",
+      "bytes": "Data",
+      "avgRttMs": "Avg RTT",
+      "retransmissionPercent": "Retransmissions",
+      "quality": "Quality",
+      "topApp": "Top application",
+      "topProtocol": "Top protocol"
+    }
   }
 }

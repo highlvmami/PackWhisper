@@ -193,6 +193,9 @@
       "notFound": "Perfil no encontrado.",
       "default": "No se puede eliminar el perfil predeterminado.",
       "file": "Este archivo no es un perfil válido de PackWhisper."
+    },
+    "folder": {
+      "notFound": "Carpeta no encontrada."
     }
   },
   "desktop": {
@@ -685,7 +688,8 @@
     "tour": "Iniciar el recorrido",
     "tlsKeys": "Cargar registro de claves TLS…",
     "journey": "Mostrar el recorrido de este paquete",
-    "captureWizard": "Asistente de captura…"
+    "captureWizard": "Asistente de captura…",
+    "folderSummary": "Resumir capturas de una carpeta…"
   },
   "palette": {
     "title": "Paleta de comandos",
@@ -2369,5 +2373,33 @@
     "deviceError": "Introduce una dirección o un nombre de host válidos.",
     "start": "Iniciar captura",
     "stopped": "Han pasado los {n} minutos; la captura se detuvo."
+  },
+  "folder": {
+    "title": "Capturas de una carpeta",
+    "help": "Escriba la ruta de una carpeta; cada archivo de captura se lee y se resume en una sola tabla. Los archivos solo se leen, no se guarda contenido de paquetes.",
+    "placeholder": "C:\\Capturas",
+    "path": "Ruta de la carpeta",
+    "recursive": "Incluir subcarpetas",
+    "run": "Resumir",
+    "csv": "Guardar como CSV",
+    "working": "Analizando archivos, una carpeta grande puede tardar…",
+    "totals": "{files} archivos, {packets} paquetes, {bytes}",
+    "failed": "No se pudieron leer {count} archivos.",
+    "truncated": "Se muestran los primeros 200 archivos.",
+    "unreadable": "ilegible",
+    "none": "Esta carpeta no tiene archivos pcap, pcapng ni cap.",
+    "col": {
+      "file": "Archivo",
+      "sizeBytes": "Tamaño",
+      "durationSeconds": "Duración",
+      "packets": "Paquetes",
+      "connections": "Conexiones",
+      "bytes": "Datos",
+      "avgRttMs": "RTT medio",
+      "retransmissionPercent": "Retransmisiones",
+      "quality": "Calidad",
+      "topApp": "Aplicación principal",
+      "topProtocol": "Protocolo principal"
+    }
   }
 }

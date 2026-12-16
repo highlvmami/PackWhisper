@@ -1,5 +1,6 @@
 // Thin REST client. Authentication is the HttpOnly session cookie set by the launch URL,
 // so requests only work from the window that opened the app (see AccessTokenMiddleware).
+import type { FolderResult } from './folderSummary';
 import type { HealthRecord } from './healthHistory';
 import type {
   ApiErrorBody, AppInfo, AppSettings, AppSocketsInfo, Bookmark, CaptureFilterCheck, CaptureFilterPreset, ConnectionInfo, NetEventDto, CaptureInterface, NpcapStatus, PacketDetail, PacketRow, PluginEntry, SessionStatus, UpdateStatus,
@@ -125,6 +126,7 @@ export const api = {
   checkCaptureFilter: (expression: string) => request<CaptureFilterCheck>('POST', '/api/capture/filters/check', { expression }),
   appCaptureFilter: (name: string) => request<{ expression: string; tcpPorts: number; udpPorts: number }>('POST', '/api/capture/filters/app', { name }),
   apps: () => request<AppSocketsInfo[]>('GET', '/api/apps'),
+  folderSummary: (path: string, recursive: boolean) => request<FolderResult>('POST', '/api/folder/summary', { path, recursive }),
   bookmarks: () => request<Bookmark[]>('GET', '/api/bookmarks'),
   setBookmark: (kind: Bookmark['kind'], target: string, note: string) => request<Bookmark>('PUT', '/api/bookmarks', { kind, target, note }),
   removeBookmark: (id: string) => request<void>('DELETE', `/api/bookmarks/${id}`),

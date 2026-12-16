@@ -193,6 +193,9 @@
       "notFound": "Profil nicht gefunden.",
       "default": "Das Standardprofil kann nicht gelöscht werden.",
       "file": "Diese Datei ist kein gültiges PackWhisper-Profil."
+    },
+    "folder": {
+      "notFound": "Ordner nicht gefunden."
     }
   },
   "desktop": {
@@ -685,7 +688,8 @@
     "tour": "Rundgang starten",
     "tlsKeys": "TLS-Schlüsselprotokoll laden…",
     "journey": "Die Reise dieses Pakets zeigen",
-    "captureWizard": "Aufnahme-Assistent…"
+    "captureWizard": "Aufnahme-Assistent…",
+    "folderSummary": "Aufnahmen in einem Ordner zusammenfassen…"
   },
   "palette": {
     "title": "Befehlspalette",
@@ -2369,5 +2373,33 @@
     "deviceError": "Gib eine gültige Adresse oder einen gültigen Hostnamen ein.",
     "start": "Aufnahme starten",
     "stopped": "Die {n} Minuten sind vorbei; die Aufnahme wurde beendet."
+  },
+  "folder": {
+    "title": "Aufnahmen in einem Ordner",
+    "help": "Geben Sie einen Ordnerpfad ein; jede Aufnahmedatei wird gelesen und in einer Tabelle zusammengefasst. Die Dateien werden nur gelesen, Paketinhalt wird nicht gespeichert.",
+    "placeholder": "C:\\Aufnahmen",
+    "path": "Ordnerpfad",
+    "recursive": "Unterordner einbeziehen",
+    "run": "Zusammenfassen",
+    "csv": "Als CSV speichern",
+    "working": "Dateien werden analysiert, ein großer Ordner kann dauern…",
+    "totals": "{files} Dateien, {packets} Pakete, {bytes}",
+    "failed": "{count} Dateien konnten nicht gelesen werden.",
+    "truncated": "Die ersten 200 Dateien werden angezeigt.",
+    "unreadable": "nicht lesbar",
+    "none": "In diesem Ordner gibt es keine pcap-, pcapng- oder cap-Dateien.",
+    "col": {
+      "file": "Datei",
+      "sizeBytes": "Größe",
+      "durationSeconds": "Dauer",
+      "packets": "Pakete",
+      "connections": "Verbindungen",
+      "bytes": "Daten",
+      "avgRttMs": "Ø RTT",
+      "retransmissionPercent": "Neuübertragungen",
+      "quality": "Qualität",
+      "topApp": "Häufigste Anwendung",
+      "topProtocol": "Häufigstes Protokoll"
+    }
   }
 }

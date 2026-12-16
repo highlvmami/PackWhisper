@@ -194,6 +194,9 @@
       "notFound": "Profil bulunamadı.",
       "default": "Varsayılan profil silinemez.",
       "file": "Bu dosya geçerli bir PackWhisper profili değil."
+    },
+    "folder": {
+      "notFound": "Klasör bulunamadı."
     }
   },
   "desktop": {
@@ -890,7 +893,8 @@
     "tour": "Gezintiyi başlat",
     "tlsKeys": "TLS anahtar günlüğünü yükle…",
     "journey": "Paketin yolculuğunu göster",
-    "captureWizard": "Yakalama sihirbazı…"
+    "captureWizard": "Yakalama sihirbazı…",
+    "folderSummary": "Klasördeki yakalamaları özetle…"
   },
   "palette": {
     "title": "Komut paleti",
@@ -2614,5 +2618,33 @@
     "deviceError": "Geçerli bir adres veya makine adı yazın.",
     "start": "Yakalamayı başlat",
     "stopped": "{n} dakika doldu; yakalama durduruldu."
+  },
+  "folder": {
+    "title": "Klasördeki yakalamalar",
+    "help": "Bir klasör yolu yazın; her yakalama dosyası okunur ve tek tabloda özetlenir. Dosyalar yalnızca okunur, paket içeriği saklanmaz.",
+    "placeholder": "C:\\Yakalamalar",
+    "path": "Klasör yolu",
+    "recursive": "Alt klasörler dahil",
+    "run": "Özetle",
+    "csv": "CSV olarak kaydet",
+    "working": "Dosyalar çözümleniyor, büyük klasörler biraz sürebilir…",
+    "totals": "{files} dosya, {packets} paket, {bytes}",
+    "failed": "{count} dosya okunamadı.",
+    "truncated": "İlk 200 dosya gösterildi.",
+    "unreadable": "okunamadı",
+    "none": "Bu klasörde pcap, pcapng veya cap dosyası yok.",
+    "col": {
+      "file": "Dosya",
+      "sizeBytes": "Boyut",
+      "durationSeconds": "Süre",
+      "packets": "Paket",
+      "connections": "Bağlantı",
+      "bytes": "Veri",
+      "avgRttMs": "Ort. RTT",
+      "retransmissionPercent": "Yeniden gönderim",
+      "quality": "Kalite",
+      "topApp": "En çok uygulama",
+      "topProtocol": "En çok protokol"
+    }
   }
 }
