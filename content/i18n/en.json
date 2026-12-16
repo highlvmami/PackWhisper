@@ -92,7 +92,10 @@
     "bufferHelp": "Ring buffer: when the limit is reached the oldest packets are dropped from memory. Change the limit in Settings → Capture.",
     "evicted": "Oldest {count} packets dropped",
     "captureFilter": "Capture filter: {filter}",
-    "bookmarks": "★ {count}"
+    "bookmarks": "★ {count}",
+    "now": "Now: {name} · {rate}",
+    "nowIdle": "Now: no traffic",
+    "nowProblem": "Latest problem: {summary}"
   },
   "npcap": {
     "notInstalled": {

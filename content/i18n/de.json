@@ -91,7 +91,10 @@
     "buffer": "Puffer: {used} / {limit} MB",
     "bufferHelp": "Ringpuffer: Ist das Limit erreicht, werden die ältesten Pakete aus dem Speicher entfernt. Das Limit änderst du unter Einstellungen → Aufnahme.",
     "evicted": "Älteste {count} Pakete verworfen",
-    "captureFilter": "Aufnahmefilter: {filter}"
+    "captureFilter": "Aufnahmefilter: {filter}",
+    "now": "Jetzt: {name} · {rate}",
+    "nowIdle": "Jetzt: kein Datenverkehr",
+    "nowProblem": "Letztes Problem: {summary}"
   },
   "npcap": {
     "notInstalled": {

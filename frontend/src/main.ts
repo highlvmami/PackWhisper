@@ -26,6 +26,7 @@ import { connectLive } from './live';
 import { onLanguageChange, setLanguage, t } from './i18n';
 import { escapeHtml, formatBytes, formatNumber } from './format';
 import { PacketList } from './views/packetList';
+import { byteSnapshot, liveNow } from './liveNow';
 import { ConnectionList, displayName } from './views/connectionList';
 import { ArrowDiagram } from './views/arrowDiagram';
 import { OnionView } from './views/onionView';
@@ -925,6 +926,27 @@ function renderControls(): void {
   renderStart();
 }
 
+let nowStrip: { text: string; problem: string | null } | null = null;
+let nowBaseline = new Map<string, number>();
+let nowSeq = 0;
+
+/** "What is happening now" (live capture): busiest application in the last seconds and the latest problem. */
+function updateNowStrip(): void {
+  const s = state.session;
+  const active = s?.sourceKind === 'live' && s.state === 'running';
+  if (!active) {
+    if (nowStrip) { nowStrip = null; nowBaseline = new Map(); renderStatus(); }
+    return;
+  }
+  const events = [...store.events.values()].flat();
+  const r = liveNow(store.connections.values(), nowBaseline, 3, events, nowSeq);
+  nowBaseline = byteSnapshot(store.connections.values());
+  nowSeq = events.reduce((m, e) => Math.max(m, e.seq), nowSeq);
+  const text = r.talker ? t('status.now', { name: r.talker.name, rate: `${formatBytes(r.bytesPerSecond)}/s` }) : t('status.nowIdle');
+  nowStrip = { text, problem: r.problem?.summary ?? nowStrip?.problem ?? null };
+  renderStatus();
+}
+
 function renderStatus(): void {
   const s = state.session;
   const stateName = s?.state ?? 'idle';
@@ -932,6 +954,7 @@ function renderStatus(): void {
     `<span class="state state-${stateName}">${escapeHtml(t(`status.state.${stateName}`))}${s?.sourceName ? ` · ${escapeHtml(s.sourceName)}` : ''}</span>`,
     `<span>${escapeHtml(t('status.packets', { count: formatNumber(s?.packets ?? 0) }))} (${formatBytes(s?.bytes ?? 0)})</span>`,
     `<span>${escapeHtml(t('status.rate', { rate: formatNumber(s?.packetsPerSecond ?? 0) }))}</span>`,
+    ...(nowStrip ? [`<span class="live-now" aria-live="off">${escapeHtml(nowStrip.text)}</span>`, ...(nowStrip.problem ? [`<span class="warn" title="${escapeHtml(nowStrip.problem)}">${escapeHtml(t('status.nowProblem', { summary: nowStrip.problem.length > 60 ? `${nowStrip.problem.slice(0, 57)}...` : nowStrip.problem }))}</span>`] : [])] : []),
     `<span>${escapeHtml(t('status.tracking', { connections: formatNumber(s?.connections ?? 0), events: formatNumber(s?.events ?? 0) }))}</span>`,
     `<span>${escapeHtml(t('status.memory', { mb: formatNumber((s?.managedMemoryBytes ?? 0) / 1048576) }))}</span>`,
   ];
@@ -1734,6 +1757,7 @@ async function boot(): Promise<void> {
   setInterval(() => {
     if (state.session?.state !== 'running' && !document.hidden) void loadInterfaces();
   }, 3000);
+  setInterval(updateNowStrip, 3000);
   // Applications with open sockets feed the "follow application" selector (Windows only).
   setInterval(() => {
     if (document.hidden || state.session?.sourceKind !== 'live') return;

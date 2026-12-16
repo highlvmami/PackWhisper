@@ -91,7 +91,10 @@
     "buffer": "Búfer: {used} / {limit} MB",
     "bufferHelp": "Búfer circular: al alcanzar el límite se descartan de la memoria los paquetes más antiguos. Cambia el límite en Ajustes → Captura.",
     "evicted": "Se descartaron los {count} paquetes más antiguos",
-    "captureFilter": "Filtro de captura: {filter}"
+    "captureFilter": "Filtro de captura: {filter}",
+    "now": "Ahora: {name} · {rate}",
+    "nowIdle": "Ahora: sin tráfico",
+    "nowProblem": "Último problema: {summary}"
   },
   "npcap": {
     "notInstalled": {

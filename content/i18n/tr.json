@@ -92,7 +92,10 @@
     "bufferHelp": "Halka tampon: sınıra ulaşınca en eski paketler bellekten atılır. Sınırı Ayarlar → Yakalama bölümünden değiştirebilirsin.",
     "evicted": "En eski {count} paket atıldı",
     "captureFilter": "Yakalama filtresi: {filter}",
-    "bookmarks": "★ {count}"
+    "bookmarks": "★ {count}",
+    "now": "Şimdi: {name} · {rate}",
+    "nowIdle": "Şimdi: trafik yok",
+    "nowProblem": "Son sorun: {summary}"
   },
   "npcap": {
     "notInstalled": {
